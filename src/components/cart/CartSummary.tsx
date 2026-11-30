@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useEffect, useRef, useState } from "react";
 import { useDispatch } from "react-redux";
 import Title from "../Title";
@@ -14,6 +16,7 @@ import { FaSignInAlt } from "react-icons/fa";
 import { resetCart } from "@/redux/aweGiftSlice";
 import toast from "react-hot-toast";
 import { useAuthModal } from "@/components/auth/AuthModalProvider";
+import { useTranslations } from "next-intl";
 
 interface Props {
   cart: ProductType[];
@@ -31,6 +34,8 @@ const CartSummary = ({ cart }: Props) => {
   const router = useRouter();
   const dispatch = useDispatch();
   const { openAuthModal } = useAuthModal();
+  const storefront = useTranslations("Storefront");
+  const cartTranslations = useTranslations("Cart");
 
   const userRole = session?.user?.role as UserRole;
   const canPlaceOrder = hasPermission(userRole, "canCreateOrders");
@@ -52,12 +57,12 @@ const CartSummary = ({ cart }: Props) => {
     }
 
     if (!canPlaceOrder) {
-      toast.error("You don't have permission to place orders.");
+      toast.error(storefront("noOrderPermission"));
       return;
     }
 
     if (!selectedAddress) {
-      toast.error("Please select a delivery address before placing your order.");
+      toast.error(storefront("selectAddress"));
       return;
     }
 
@@ -172,7 +177,7 @@ const CartSummary = ({ cart }: Props) => {
       }
     } catch (error) {
       console.error("Error placing order:", error);
-      toast.error("Failed to place order. Please try again.");
+      toast.error(storefront("orderFailed"));
     } finally {
       setPlacing(false);
     }
@@ -182,7 +187,7 @@ const CartSummary = ({ cart }: Props) => {
 
   return (
     <section className="rounded-lg bg-gray-100 px-4 py-6 sm:p-10 lg:col-span-5 mt-16 lg:mt-0 overflow-hidden">
-      <Title>Cart Summary</Title>
+      <Title>{storefront("cartSummary")}</Title>
 
       {/* Show different content based on authentication status */}
       {session?.user ? (
@@ -200,7 +205,7 @@ const CartSummary = ({ cart }: Props) => {
               <div className="flex items-center text-orange-800">
                 <FiAlertCircle className="text-orange-600 text-lg mr-2" />
                 <span className="text-sm font-medium">
-                  Please select a delivery address to proceed with checkout
+                  {storefront("selectAddressToContinue")}
                 </span>
               </div>
             </div>
@@ -213,11 +218,10 @@ const CartSummary = ({ cart }: Props) => {
             <FaSignInAlt className="text-blue-600 text-lg mr-3 mt-0.5" />
             <div className="flex-1">
               <h3 className="text-blue-800 font-medium mb-2">
-                Login Required to Place Order
+                {storefront("loginRequired")}
               </h3>
               <p className="text-blue-700 text-sm mb-3">
-                You can browse and add items to your cart, but you&apos;ll need
-                to sign in to complete your purchase and access checkout.
+                {storefront("loginToPlaceOrder")}
               </p>
               <Button
                 size="sm"
@@ -225,7 +229,7 @@ const CartSummary = ({ cart }: Props) => {
                 className="gap-2 active:scale-95 active:bg-accent-color"
               >
                 <FaSignInAlt className="w-3 h-3" />
-                Sign in to continue
+                {storefront("signInToContinue")}
               </Button>
             </div>
           </div>
@@ -235,7 +239,7 @@ const CartSummary = ({ cart }: Props) => {
 
       <div className="mt-5 flex flex-col gap-3">
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <Title className="text-lg font-medium">Sub Total</Title>
+          <Title className="text-lg font-medium">{cartTranslations("subtotal")}</Title>
           <PriceFormat amount={totalAmt} />
         </div>
         {/* <div className="flex items-center justify-between">
@@ -243,7 +247,7 @@ const CartSummary = ({ cart }: Props) => {
           <PriceFormat amount={discountAmt} />
         </div> */}
         <div className="border-t border-gray-300 pt-3 flex items-center justify-between flex-wrap gap-2">
-          <Title className="text-lg font-bold">Total Amount</Title>
+          <Title className="text-lg font-bold">{cartTranslations("total")}</Title>
           <PriceFormat
             amount={totalAmt}
             className="text-lg font-bold text-theme-color"
@@ -256,18 +260,18 @@ const CartSummary = ({ cart }: Props) => {
           disabled={isCheckoutDisabled}
         >
           {!session?.user ? (
-            "Sign in to Place Order"
+            storefront("signInToPlaceOrder")
           ) : !canPlaceOrder ? (
-            "You don't have permission to place orders"
+            storefront("noOrderPermission")
           ) : placing ? (
             <>
               <FiLoader className="animate-spin mr-2" />
-              Placing Order...
+              {storefront("placingOrder")}
             </>
           ) : (!addressLoading && !selectedAddress) ? (
-            "Select Address to Place Order"
+            storefront("selectAddressToPlaceOrder")
           ) : (
-            "Place Order"
+            storefront("placeOrder")
           )}
         </Button>
       </div>

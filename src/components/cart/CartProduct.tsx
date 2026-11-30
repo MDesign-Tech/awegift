@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 import { ProductType } from "../../../type";
 import Link from "next/link";
@@ -8,12 +10,32 @@ import { useDispatch } from "react-redux";
 import { removeFromCart } from "@/redux/aweGiftSlice";
 import toast from "react-hot-toast";
 import { FaCheck } from "react-icons/fa";
+import { useLocale, useTranslations } from "next-intl";
+import { getLocalizedCategoryName } from "@/lib/category-localization";
+import {
+  getLocalizedProductText,
+  getProductLocale,
+} from "@/lib/product-localization";
 
 const CartProduct = ({ product }: { product: ProductType }) => {
   const dispatch = useDispatch();
+  const storefront = useTranslations("Storefront");
+  const locale = getProductLocale(useLocale());
+  const localizedTitle = getLocalizedProductText(
+    product,
+    locale,
+    "title",
+  );
+  const localizedCategories = (product.categories || []).map((name) =>
+    getLocalizedCategoryName({ name }, locale),
+  );
   const handleRemoveProduct = () => {
     dispatch(removeFromCart({ id: product?.id, variationId: product?.selectedVariationId }));
-    toast.success(`${product?.title.substring(0, 20)} deleted successfully!`);
+    toast.success(
+      storefront("removedSuccessfully", {
+        product: localizedTitle.substring(0, 20),
+      }),
+    );
   };
   return (
     <div className="flex py-6 sm:py-10 overflow-hidden">
@@ -50,15 +72,15 @@ const CartProduct = ({ product }: { product: ProductType }) => {
         <div className="relative pr-9 sm:grid sm:grid-cols-4 sm:gap-x-6 sm:pr-0">
           <div className="flex flex-col gap-1 col-span-3">
             <h3 className="text-base font-semibold w-full truncate">
-              {product?.title.substring(0, 80)}
+              {localizedTitle.substring(0, 80)}
             </h3>
             <p className="text-xs">
-              Brand: <span className="font-medium">{product?.brand}</span>
+              {storefront("brand")}: <span className="font-medium">{product?.brand}</span>
             </p>
             <p className="text-xs">
-              Category: <span className="font-medium">{product?.categories && product.categories.length > 0 ? product.categories.join(", ") : "No category"}</span>
+              {storefront("category")}: <span className="font-medium">{localizedCategories.length ? localizedCategories.join(", ") : storefront("noCategory")}</span>
             </p>
-            {product.selectedVariationName && <p className="text-xs">Option: <span className="font-medium">{product.selectedVariationName}</span></p>}
+            {product.selectedVariationName && <p className="text-xs">{storefront("option")}: <span className="font-medium">{product.selectedVariationName}</span></p>}
             <div className="flex flex-wrap items-center gap-4 mt-2">
               <PriceFormat
                 amount={Number(product?.price ?? 0) * product?.quantity!}

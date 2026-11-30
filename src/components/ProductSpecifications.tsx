@@ -1,5 +1,8 @@
+"use client";
+
 import { ProductType } from "../../type";
 import { FiPackage, FiShield, FiInfo } from "react-icons/fi";
+import { useTranslations } from "next-intl";
 import {
   getProductMinimumOrderQuantity,
   getProductStockLimit,
@@ -10,46 +13,48 @@ interface ProductSpecificationsProps {
 }
 
 const ProductSpecifications = ({ product }: ProductSpecificationsProps) => {
+  const t = useTranslations("Storefront");
+  const details = useTranslations("ProductDetails");
   const specifications = [
     {
       icon: <FiPackage className="w-5 h-5 text-theme-color" />,
-      label: "Weight",
-      value: `${product?.weight || "N/A"} kg`,
+      label: t("weight"),
+      value: `${product?.weight || details("notAvailable")} kg`,
     },
     {
       icon: <FiShield className="w-5 h-5 text-purple-600" />,
-      label: "Warranty",
-      value: product?.warrantyInformation || "Standard warranty",
+      label: t("warranty"),
+      value: product?.warrantyInformation || details("standardWarranty"),
     },
     {
       icon: <FiInfo className="w-5 h-5 text-orange-600" />,
-      label: "Return Policy",
-      value: product?.returnPolicy || "30-day return policy",
+      label: t("returnPolicy"),
+      value: product?.returnPolicy || details("defaultReturnPolicy"),
     },
   ];
 
   const additionalSpecs = [
-    { label: "SKU", value: product?.sku || "N/A" },
+    { label: t("sku"), value: product?.sku || details("notAvailable") },
     {
-      label: "Minimum Order",
+      label: t("minimumOrder"),
       value:
         product.isUnlimitedMinimumOrderQuantity === true
-          ? "No minimum"
-          : `${getProductMinimumOrderQuantity(product)} unit(s)`,
+          ? t("noMinimum")
+          : `${getProductMinimumOrderQuantity(product)} ${details("unit")}`,
     },
     {
-      label: "Stock",
+      label: t("stock"),
       value:
         getProductStockLimit(product) === null
-          ? "Unlimited"
-          : `${getProductStockLimit(product)} available`,
+          ? t("unlimited")
+          : `${getProductStockLimit(product)} ${t("available")}`,
     },
   ];
 
   return (
     <div className="py-8 bg-white border-t border-gray-200">
       <h3 className="text-xl font-bold text-gray-900 mb-6">
-        Product Specifications
+        {t("productSpecifications")}
       </h3>
 
       {/* Key Specifications with Icons */}
@@ -70,7 +75,7 @@ const ProductSpecifications = ({ product }: ProductSpecificationsProps) => {
 
       {/* Additional Specifications Table */}
       <div className="bg-gray-50 rounded-lg p-6">
-        <h4 className="font-semibold text-gray-900 mb-4">Additional Details</h4>
+        <h4 className="font-semibold text-gray-900 mb-4">{t("additionalDetails")}</h4>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {additionalSpecs.map((spec, index) => (
             <div
@@ -87,16 +92,16 @@ const ProductSpecifications = ({ product }: ProductSpecificationsProps) => {
       {/* Dimensions if available */}
       {product?.dimensions && (
         <div className="mt-6 bg-light-bg rounded-lg p-6">
-          <h4 className="font-semibold text-gray-900 mb-4">Dimensions</h4>
+          <h4 className="font-semibold text-gray-900 mb-4">{t("dimensions")}</h4>
           <div className="grid grid-cols-3 gap-4 text-center">
             <div>
-              <p className="text-sm text-gray-600">Width</p>
+              <p className="text-sm text-gray-600">{t("width")}</p>
               <p className="font-semibold text-gray-900">
                 {product.dimensions.width}&quot;{" "}
               </p>
             </div>
             <div>
-              <p className="text-sm text-gray-600">Height</p>
+              <p className="text-sm text-gray-600">{t("height")}</p>
               <p className="font-semibold text-gray-900">
                 {product.dimensions.height}&quot;
               </p>

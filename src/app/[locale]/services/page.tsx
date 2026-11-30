@@ -1,18 +1,25 @@
 import Container from "@/components/Container";
 import { generateSEO } from "@/lib/seo";
 import type { Metadata } from "next";
+import { getLocale, getTranslations } from "next-intl/server";
 
-export const metadata: Metadata = generateSEO({
-  title: "Printing & Branding Services | AweGift",
-  description:
-    "AweGift's printing and branding services information is being prepared. Contact our team for details about personalized products and business inquiries in Rwanda.",
-  url: "/services",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const t = await getTranslations({ locale, namespace: "ServicesPage" });
+  return generateSEO({
+    title: `${t("title")} | AweGift`,
+    description: t("underConstruction"),
+    url: "/services",
+  });
+}
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const locale = await getLocale();
+  const t = await getTranslations({ locale, namespace: "ServicesPage" });
   return (
     <Container className="py-4 md:py-8">
-      <h1>Services Page - Under Construction</h1>
+      <h1>{t("title")}</h1>
+      <p>{t("underConstruction")}</p>
     </Container>
   )
 }

@@ -21,6 +21,7 @@ import {
   isValidProductQuantity,
 } from "@/lib/productLimits";
 import { getProductUnitPrice } from "@/lib/productPricing";
+import { useTranslations } from "next-intl";
 
 interface PropsType {
   product?: ProductType;
@@ -38,6 +39,8 @@ const AddToCartButton = ({
   showQuantity = true,
 }: PropsType) => {
   const dispatch = useDispatch();
+  const storefront = useTranslations("Storefront");
+  const common = useTranslations("Common");
   const { cart } = useSelector((state: StateType) => state?.aweGift);
   const [existingProduct, setExistingProduct] = useState<ProductType | null>(
     null
@@ -61,11 +64,11 @@ const AddToCartButton = ({
 
   const handleAddToCart = async () => {
     if (product?.variations?.length && !product.selectedVariationId) {
-      toast.error("Choose a product option first.");
+      toast.error(storefront("chooseOptionFirst"));
       return;
     }
     if (product?.pricingType === "range" || product?.pricingType === "request") {
-      toast.error("This product is available by quotation only.");
+      toast.error(storefront("quotationOnly"));
       return;
     }
     const sellingPrice = product ? getProductUnitPrice(product) : null;
@@ -75,7 +78,7 @@ const AddToCartButton = ({
         ? currentQuantity + 1
         : getProductMinimumOrderQuantity(product);
       if (!isValidProductQuantity(product, nextQuantity)) {
-        toast.error("The requested quantity is not available.");
+        toast.error(storefront("quantityUnavailable"));
         return;
       }
       setIsAdding(true);
@@ -85,7 +88,9 @@ const AddToCartButton = ({
       setTimeout(() => {
         setIsAdding(false);
         setJustAdded(true);
-        toast.success(`${product?.title.substring(0, 15)}... added to cart!`, {
+        toast.success(storefront("addedToCart", {
+          product: `${product?.title?.substring(0, 15) || ""}...`,
+        }), {
           duration: 2000,
           style: {
             background: "#10B981",
@@ -97,7 +102,7 @@ const AddToCartButton = ({
         setTimeout(() => setJustAdded(false), 2000);
       }, 300);
     } else {
-      toast.error("Product is out of stock!", {
+      toast.error(storefront("outOfStock"), {
         style: {
           background: "#EF4444",
           color: "white",
@@ -112,11 +117,11 @@ const AddToCartButton = ({
       !product ||
       nextQuantity > maximumQuantity
     ) {
-      toast.error("Maximum available quantity reached.");
+      toast.error(storefront("maximumQuantityReached"));
       return;
     }
     dispatch(increaseQuantity({ id: product.id, variationId: product.selectedVariationId }));
-    toast.success(`Quantity increased!`, {
+    toast.success(storefront("quantityIncreased"), {
       duration: 1500,
       style: {
         background: "#10B981",
@@ -131,7 +136,7 @@ const AddToCartButton = ({
       isValidProductQuantity(product, (existingProduct?.quantity || 0) - 1)
     ) {
       dispatch(decreaseQuantity({ id: product.id, variationId: product.selectedVariationId }));
-      toast.success(`Quantity decreased!`, {
+      toast.success(storefront("quantityDecreased"), {
         duration: 1500,
         style: {
           background: "#F59E0B",
@@ -139,7 +144,9 @@ const AddToCartButton = ({
         },
       });
     } else {
-      toast.error(`Minimum quantity is ${getProductMinimumOrderQuantity(product || {})}`, {
+      toast.error(storefront("minimumQuantity", {
+        quantity: getProductMinimumOrderQuantity(product || {}),
+      }), {
         style: {
           background: "#EF4444",
           color: "white",
@@ -163,7 +170,10 @@ const AddToCartButton = ({
       if (quantityDraft) {
         const maximum = getProductMaximumOrderQuantity(existingProduct || {});
         toast.error(
-          `Enter a whole quantity from ${getProductMinimumOrderQuantity(existingProduct || {})} to ${maximum}.`
+          storefront("quantityRange", {
+            minimum: getProductMinimumOrderQuantity(existingProduct || {}),
+            maximum,
+          })
         );
       }
     }
@@ -201,7 +211,7 @@ const AddToCartButton = ({
   const maximumQuantity = getProductMaximumOrderQuantity(product || {});
 
   if (product?.variations?.length && !product.selectedVariationId) {
-    return <Link href={`/products/${encodeURIComponent(product.id)}`} className={twMerge("flex items-center justify-center rounded-lg border-2 border-theme-color px-4 py-2 font-medium text-theme-color", getSizeStyles(), className)}>Choose options</Link>;
+    return <Link href={`/products/${encodeURIComponent(product.id)}`} className={twMerge("flex items-center justify-center rounded-lg border-2 border-theme-color px-4 py-2 font-medium text-theme-color", getSizeStyles(), className)}>{storefront("chooseOptions")}</Link>;
   }
 
   return (
@@ -215,7 +225,7 @@ const AddToCartButton = ({
             className,
           )}
         >
-          <span>Request a Quote</span>
+          <span>{storefront("requestQuote")}</span>
         </Link>
       ) : existingProduct && showQuantity ? (
         <div className="flex items-center justify-center gap-2 bg-white rounded-lg border border-gray-200 p-1 shadow-sm">
@@ -235,7 +245,7 @@ const AddToCartButton = ({
               type="text"
               inputMode="numeric"
               pattern="[0-9]*"
-              aria-label={`Quantity of ${product?.title}`}
+              aria-label={storefront("quantityOf", { product: product?.title || "" })}
               value={quantityDraft}
               onChange={(event) => handleQuantityChange(event.target.value)}
               onBlur={commitQuantity}
@@ -244,7 +254,7 @@ const AddToCartButton = ({
               }}
               className="w-10 rounded bg-transparent text-center text-sm font-semibold text-gray-800 focus:outline-none focus:ring-1 focus:ring-theme-color"
             />
-            <span className="text-xs text-gray-500">in cart</span>
+            <span className="text-xs text-gray-500">{storefront("inCart")}</span>
           </div>
 
           <button
@@ -276,19 +286,19 @@ const AddToCartButton = ({
           {isAdding ? (
             <>
               <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-              <span>Adding...</span>
+              <span>{storefront("adding")}</span>
             </>
           ) : justAdded ? (
             <>
               <FaCheck className="w-4 h-4" />
-              <span>Added!</span>
+              <span>{storefront("added")}</span>
             </>
           ) : isOutOfStock ? (
-            <span>Out of Stock</span>
+            <span>{storefront("outOfStock")}</span>
           ) : (
             <>
               <FaShoppingCart className="w-4 h-4" />
-              <span>Add to Cart</span>
+              <span>{common("addToCart")}</span>
             </>
           )}
 

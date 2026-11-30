@@ -16,7 +16,6 @@ export default function LanguageDropdown() {
   function changeLanguage(nextLocale: Locale) {
     if (nextLocale === locale) return;
     setLocale(nextLocale);
-    document.cookie = `NEXT_LOCALE=${nextLocale}; Path=/; Max-Age=31536000; SameSite=Lax`;
   }
 
   return (

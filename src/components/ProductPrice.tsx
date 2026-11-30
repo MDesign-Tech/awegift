@@ -1,6 +1,9 @@
+"use client";
+
 import PriceFormat from "./PriceFormat";
 import type { ProductType } from "../../type";
 import { getProductPriceBounds } from "@/lib/productPricing";
+import { useTranslations } from "next-intl";
 
 interface ProductPriceProps {
   product: Partial<ProductType>;
@@ -13,8 +16,9 @@ function PriceRange({ min, max }: { min: number; max: number }) {
 }
 
 export default function ProductPrice({ product, regularPrice, className = "" }: ProductPriceProps) {
+  const storefront = useTranslations("Storefront");
   if (product.pricingType === "request") {
-    return <div className={`font-semibold text-gray-800 ${className}`}>Price on Request</div>;
+    return <div className={`font-semibold text-gray-800 ${className}`}>{storefront("priceOnRequest")}</div>;
   }
 
   const pricingProduct = product.price === undefined && regularPrice !== undefined
@@ -22,7 +26,7 @@ export default function ProductPrice({ product, regularPrice, className = "" }: 
     : product;
   const regular = getProductPriceBounds(pricingProduct, { includeDiscount: false });
   const selling = getProductPriceBounds(pricingProduct);
-  if (!regular || !selling) return <div className={`font-semibold text-gray-800 ${className}`}>Price on Request</div>;
+  if (!regular || !selling) return <div className={`font-semibold text-gray-800 ${className}`}>{storefront("priceOnRequest")}</div>;
 
   const discounted = (product.discount || 0) > 0;
   return (

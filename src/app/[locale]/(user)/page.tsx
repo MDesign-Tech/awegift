@@ -10,8 +10,12 @@ import { SITE_URL } from "@/lib/seo";
 import { Suspense } from "react";
 import CategoriesSkeleton from "@/components/skeletons/CategoriesSkeleton";
 import ProductSectionSkeleton from "@/components/skeletons/ProductSectionSkeleton";
+import { getLocale, getTranslations } from "next-intl/server";
 
-export default function Home() {
+export default async function Home() {
+  const locale = await getLocale();
+  const homeTranslations = await getTranslations({ locale, namespace: "Home" });
+  const homeSections = await getTranslations({ locale, namespace: "HomeSections" });
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -40,7 +44,7 @@ export default function Home() {
         url: `${SITE_URL}/`,
         name: "AweGift",
         publisher: { "@id": `${SITE_URL}/#organization` },
-        inLanguage: "en",
+        inLanguage: locale,
         potentialAction: {
           "@type": "SearchAction",
           target: `${SITE_URL}/products?search={search_term_string}`,
@@ -93,8 +97,8 @@ export default function Home() {
       <Suspense
         fallback={
           <ProductSectionSkeleton
-            title="Products"
-            subtitle="Our most popular products loved by customers"
+            title={homeTranslations("featured")}
+            subtitle={homeSections("featuredDescription")}
           />
         }
       >

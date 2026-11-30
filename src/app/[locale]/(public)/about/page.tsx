@@ -2,25 +2,30 @@ import Container from "@/components/Container";
 import Link from "next/link";
 import { generateSEO } from "@/lib/seo";
 import type { Metadata } from "next";
+import { getLocale, getTranslations } from "next-intl/server";
 
-export const metadata: Metadata = generateSEO({
-  title: "About AweGift | Our Story",
-  description:
-    "Learn about AweGift, a Rwanda-based online showroom for personalized products, custom printing, branding, packaging and corporate supplies.",
-  url: "/about",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("AboutPage");
+  return generateSEO({
+    title: `${t("title")} | AweGift`,
+    description: t("subtitle"),
+    url: "/about",
+  });
+}
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const locale = await getLocale();
+  const t = await getTranslations({ locale, namespace: "AboutPage" });
   return (
     <Container className="py-4 md:py-8">
       <div className="">
         {/* Header Section */}
         <div className="text-center mb-12">
           <h1 className="text-3xl lg:text-4xl font-bold mb-4">
-            About AweGift
+            {t("title")}
           </h1>
           <p className="text-light-text text-lg">
-            Your trusted multipurpose eCommerce platform for quality products
+            {t("subtitle")}
           </p>
         </div>
 
@@ -29,51 +34,40 @@ export default function AboutPage() {
           {/* Our Story */}
           <section className="bg-light-bg rounded-lg p-6 lg:p-8">
             <h2 className="text-2xl font-semibold text-theme-color mb-4">
-              Our Story
+              {t("storyTitle")}
             </h2>
             <p className="text-light-text leading-relaxed mb-4">
-              Founded in 2024, AweGift has emerged as a leading multipurpose
-              eCommerce platform dedicated to providing customers with
-              high-quality products and exceptional shopping experiences. We
-              believe that online shopping should be simple, secure, and
-              enjoyable for everyone.
+              {t("storyFirst")}
             </p>
             <p className="text-light-text leading-relaxed">
-              Our journey began with a simple mission: to bridge the gap between
-              quality products and customers worldwide. Today, we serve
-              thousands of satisfied customers with a diverse range of products
-              across multiple categories.
+              {t("storySecond")}
             </p>
           </section>
 
           {/* Our Mission */}
           <section className="bg-theme-white border border-border-color rounded-lg p-6 lg:p-8">
             <h2 className="text-2xl font-semibold text-theme-color mb-4">
-              Our Mission
+              {t("missionTitle")}
             </h2>
             <p className="text-light-text leading-relaxed">
-              To provide customers with access to high-quality products at
-              competitive prices while delivering outstanding customer service.
-              We strive to create a seamless shopping experience that exceeds
-              expectations and builds lasting relationships with our customers.
+              {t("missionBody")}
             </p>
           </section>
 
           {/* What Sets Us Apart */}
           <section className="bg-light-bg rounded-lg p-6 lg:p-8">
             <h2 className="text-2xl font-semibold text-theme-color mb-6">
-              What Sets Us Apart
+              {t("differentTitle")}
             </h2>
             <div className="grid md:grid-cols-2 gap-6">
               <div className="flex items-start gap-3">
                 <div className="w-3 h-3 bg-theme-color rounded-full mt-2 flex-shrink-0"></div>
                 <div>
                   <h3 className="font-semibold text-gray-800 mb-1">
-                    Quality Assurance
+                    {t("qualityTitle")}
                   </h3>
                   <p className="text-light-text text-sm">
-                    Every product is carefully selected and tested to ensure the
-                    highest quality standards.
+                    {t("qualityBody")}
                   </p>
                 </div>
               </div>
@@ -81,11 +75,10 @@ export default function AboutPage() {
                 <div className="w-3 h-3 bg-theme-color rounded-full mt-2 flex-shrink-0"></div>
                 <div>
                   <h3 className="font-semibold text-gray-800 mb-1">
-                    Fast Delivery
+                    {t("deliveryTitle")}
                   </h3>
                   <p className="text-light-text text-sm">
-                    Quick and reliable delivery to get your products to you as
-                    soon as possible.
+                    {t("deliveryBody")}
                   </p>
                 </div>
               </div>
@@ -93,11 +86,10 @@ export default function AboutPage() {
                 <div className="w-3 h-3 bg-theme-color rounded-full mt-2 flex-shrink-0"></div>
                 <div>
                   <h3 className="font-semibold text-gray-800 mb-1">
-                    Customer Support
+                    {t("supportTitle")}
                   </h3>
                   <p className="text-light-text text-sm">
-                    24/7 customer service to assist you with any questions or
-                    concerns.
+                    {t("supportBody")}
                   </p>
                 </div>
               </div>
@@ -105,11 +97,10 @@ export default function AboutPage() {
                 <div className="w-3 h-3 bg-theme-color rounded-full mt-2 flex-shrink-0"></div>
                 <div>
                   <h3 className="font-semibold text-gray-800 mb-1">
-                    Secure Shopping
+                    {t("secureTitle")}
                   </h3>
                   <p className="text-light-text text-sm">
-                    Advanced security measures to protect your personal and
-                    payment information.
+                    {t("secureBody")}
                   </p>
                 </div>
               </div>
@@ -119,36 +110,29 @@ export default function AboutPage() {
           {/* Our Team */}
           <section className="bg-theme-white border border-border-color rounded-lg p-6 lg:p-8">
             <h2 className="text-2xl font-semibold text-theme-color mb-4">
-              Our Team
+              {t("teamTitle")}
             </h2>
             <p className="text-light-text leading-relaxed mb-4">
-              Behind AweGift is a passionate team of designers, developers, and
-              customer service professionals who work tirelessly to improve your
-              shopping experience. We are committed to innovation, quality, and
-              customer satisfaction.
+              {t("teamFirst")}
             </p>
             <p className="text-light-text leading-relaxed">
-              Our diverse team brings together expertise from various fields
-              including e-commerce, technology, logistics, and customer
-              relations to create a comprehensive shopping platform that meets
-              all your needs.
+              {t("teamSecond")}
             </p>
           </section>
 
           {/* Call to Action */}
           <section className="text-center bg-sky-color/10 rounded-lg p-6 lg:p-8">
             <h2 className="text-2xl font-semibold text-theme-color mb-4">
-              Ready to Shop?
+              {t("shopTitle")}
             </h2>
             <p className="text-light-text mb-6">
-              Explore our wide range of products and experience the AweGift
-              difference today.
+              {t("shopBody")}
             </p>
             <Link
               href="/products"
               className="inline-block bg-theme-color text-theme-white px-6 py-3 rounded-lg hover:bg-theme-color/90 transition-colors duration-200 font-medium"
             >
-              Browse Products
+              {t("browseProducts")}
             </Link>
           </section>
         </div>

@@ -10,10 +10,15 @@ import ProductPrice from "../ProductPrice";
 import { ProductType } from "../../../type";
 import { motion, AnimatePresence } from "framer-motion";
 import {useTranslations} from "next-intl";
+import { useLocale } from "next-intl";
+import { getLocalizedCategoryName } from "@/lib/category-localization";
+import { getProductLocale, getLocalizedProductText } from "@/lib/product-localization";
 
 const SearchInput = () => {
   const t = useTranslations('Navigation');
   const common = useTranslations('Common');
+  const storefront = useTranslations("Storefront");
+  const locale = getProductLocale(useLocale());
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
   const [isDesktopInputFocused, setIsDesktopInputFocused] = useState(false);
 
@@ -113,8 +118,7 @@ const SearchInput = () => {
       {!isLoading && hasSearched && filteredProducts?.length === 0 && (
         <div className="py-8 px-5 text-center">
           <p className="text-gray-600">
-            No results found for{" "}
-            <span className="font-bold text-black">&quot;{search}&quot;</span>
+            {storefront("noResultsForQuery", { query: search })}
           </p>
         </div>
       )}
@@ -133,7 +137,7 @@ const SearchInput = () => {
                 {item?.thumbnail || item?.images?.[0] ? (
                   <Image
                     src={item?.thumbnail || item?.images?.[0]}
-                    alt={item?.title}
+                    alt={getLocalizedProductText(item, locale, "title")}
                     width={40}
                     height={40}
                     className="w-full h-full object-cover"
@@ -144,10 +148,12 @@ const SearchInput = () => {
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold text-gray-800 truncate group-hover:text-theme-color transition-colors">
-                  {item?.title}
+                  {getLocalizedProductText(item, locale, "title")}
                 </p>
                 <p className="text-xs text-gray-500 truncate">
-                  {item?.categories?.[0] || "Product"}
+                  {item?.categories?.[0]
+                    ? getLocalizedCategoryName({ name: item.categories[0] }, locale)
+                    : storefront("noCategory")}
                 </p>
               </div>
               <ProductPrice product={item} className="text-sm" />
@@ -161,7 +167,7 @@ const SearchInput = () => {
         <div className="p-2">
           <div className="px-3 py-2">
             <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">
-              Trending Now
+              {storefront("trendingNow")}
             </p>
           </div>
           {suggestedProducts.map((item: ProductType) => (
@@ -173,7 +179,7 @@ const SearchInput = () => {
             >
               <div className="w-2 h-2 rounded-full bg-theme-color"></div>
               <p className="text-sm font-medium text-gray-700 flex-1 truncate">
-                {item?.title}
+                {getLocalizedProductText(item, locale, "title")}
               </p>
               <ProductPrice product={item} className="text-xs" />
             </Link>

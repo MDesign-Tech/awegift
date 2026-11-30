@@ -1,4 +1,11 @@
+"use client";
+
 import { ServiceType } from "@/./../type";
+import { useLocale } from "next-intl";
+import {
+  getLocalizedProductText,
+  getProductLocale,
+} from "@/lib/product-localization";
 
 interface ServiceCardProps {
   service: ServiceType;
@@ -6,13 +13,24 @@ interface ServiceCardProps {
 }
 
 const ServiceCard = ({ service, className }: ServiceCardProps) => {
+  const locale = getProductLocale(useLocale());
+  const localizedTitle = getLocalizedProductText(
+    service,
+    locale,
+    "title",
+  );
+  const localizedDescription = getLocalizedProductText(
+    service,
+    locale,
+    "description",
+  );
   return (
     <div className="bg-white rounded-xl overflow-hidden group ">
       {/* Image Section */}
       <div className="relative aspect-[4/3] overflow-hidden">
         <img
           src={service.image}
-          alt={service.title}
+          alt={localizedTitle}
           className="w-full h-full object-cover rounded-xl"
           onError={(e) => {
             const target = e.target as HTMLImageElement;
@@ -44,10 +62,10 @@ const ServiceCard = ({ service, className }: ServiceCardProps) => {
       {/* Content Section */}
       <div className="p-6">
         <h3 className="font-semibold text-lg text-card-foreground group-hover:text-accent-color transition-colors duration-200 line-clamp-2 mb-3">
-          {service.title}
+          {localizedTitle}
         </h3>
         <p className="text-muted-foreground text-sm leading-relaxed line-clamp-3">
-          {service.description}
+          {localizedDescription}
         </p>
       </div>
     </div>

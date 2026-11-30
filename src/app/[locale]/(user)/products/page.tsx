@@ -6,6 +6,8 @@ import Link from "next/link";
 import { generateSEO } from "@/lib/seo";
 import type { Metadata } from "next";
 import {getLocale, getTranslations} from "next-intl/server";
+import { getLocalizedCategoryName } from "@/lib/category-localization";
+import { getProductLocale } from "@/lib/product-localization";
 
 interface Props {
   searchParams: Promise<{
@@ -44,10 +46,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     !params.page;
   const categoryLabel = categories
     .map((category) =>
-      category
-        .split("-")
-        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-        .join(" ")
+      getLocalizedCategoryName({ slug: category }, getProductLocale(locale))
     )
     .join(", ");
   const title = isCategoryLanding

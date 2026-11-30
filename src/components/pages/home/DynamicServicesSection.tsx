@@ -6,8 +6,10 @@ import ServicesSectionSkeleton from "@/components/ServicesSectionSkeleton";
 import Container from "@/components/Container";
 import { ServiceType } from "@/../../type";
 import { servicesData } from "@/constants/services";
+import { useTranslations } from "next-intl";
 
 const DynamicServicesSection: React.FC = () => {
+  const t = useTranslations("ServicesPage");
   const [services, setServices] = useState<ServiceType[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -38,8 +40,8 @@ const DynamicServicesSection: React.FC = () => {
   if (loading) {
     return (
       <ServicesSectionSkeleton
-        title="Our Services"
-        subtitle="Discover our comprehensive range of creative and technical services designed to bring your vision to life."
+        title={t("title")}
+        subtitle={t("description")}
       />
     );
   }
@@ -50,15 +52,15 @@ const DynamicServicesSection: React.FC = () => {
         <Container>
           <div className="text-center mb-12">
             <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-              Our Services
+              {t("title")}
             </h2>
             <p className="text-gray-600 max-w-2xl mx-auto">
-              Discover our comprehensive range of creative and technical services designed to bring your vision to life.
+              {t("description")}
             </p>
           </div>
           <div className="text-center py-10">
             <p className="text-gray-500 text-lg">
-              No services available at the moment.
+              {t("noServices")}
             </p>
           </div>
         </Container>
@@ -68,9 +70,9 @@ const DynamicServicesSection: React.FC = () => {
 
   return (
     <ServicesSection
-      title="Our Services"
+      title={t("title")}
       services={services}
-      subtitle="Discover our comprehensive range of creative and technical services designed to bring your vision to life."
+      subtitle={t("description")}
       viewMoreLink="/services"
     />
   );

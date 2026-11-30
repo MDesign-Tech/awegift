@@ -8,28 +8,33 @@ import Link from "next/link";
 import { CategoryType } from "../../../../../type";
 import JsonLd from "@/components/JsonLd";
 import { SITE_URL } from "@/lib/seo";
+import { getLocale, getTranslations } from "next-intl/server";
 
 type CategoryWithCount = CategoryType & { productCount: number };
 type EnrichedCategory = CategoryWithCount & { count: number };
 
-export const metadata: Metadata = generateSEO({
-  title: "Product Categories | AweGift",
-  description:
-    "Browse AweGift product categories, including personalized products, printing, branding, packaging and corporate supplies in Rwanda.",
-  keywords: [
-    "gift categories",
-    "personalized gifts",
-    "luxury gifts",
-    "custom presents",
-    "birthday gifts",
-    "anniversary gifts",
-    "wedding gifts",
-    "shop by category",
-  ],
-  url: "/categories",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const nav = await getTranslations({ locale, namespace: "Navigation" });
+  const products = await getTranslations({ locale, namespace: "Products" });
+  return generateSEO({
+    title: `${nav("categories")} | AweGift`,
+    description: products("seoDescription"),
+    keywords: [
+      "gift categories",
+      "personalized gifts",
+      "custom presents",
+      "wedding gifts",
+      "shop by category",
+    ],
+    url: "/categories",
+  });
+}
 
 export default async function CategoriesPage() {
+  const locale = await getLocale();
+  const nav = await getTranslations({ locale, namespace: "Navigation" });
+  const storefront = await getTranslations({ locale, namespace: "Storefront" });
   // Fetch categories with product counts from API
   const categoriesData = await getData(`/api/categories`) as CategoryWithCount[];
 
@@ -41,6 +46,7 @@ export default async function CategoriesPage() {
       url: category.image || "",
       description: category.description || "",
       count: category.productCount || 0,
+      localizedContent: category.localizedContent,
     })) || [];
   const structuredData = {
     "@context": "https://schema.org",
@@ -74,10 +80,10 @@ export default async function CategoriesPage() {
       <div className="mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-            Categories
+            {nav("categories")}
           </h1>
           <p className="text-lg text-gray-600 max-w-2xl">
-            Discover our wide range of product categories.
+            {storefront("categoryIntroduction")}
           </p>
         </div>
 
@@ -86,11 +92,11 @@ export default async function CategoriesPage() {
           <ol className="flex items-center space-x-2 text-gray-500">
             <li>
               <Link href="/" className="hover:text-gray-700 transition-colors">
-                Home
+                {nav("home")}
               </Link>
             </li>
             <li>/</li>
-            <li className="text-gray-900 font-medium">Categories</li>
+            <li className="text-gray-900 font-medium">{nav("categories")}</li>
           </ol>
         </nav>
       </div>

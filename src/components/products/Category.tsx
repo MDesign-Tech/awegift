@@ -3,7 +3,9 @@ import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FaChevronDown } from "react-icons/fa";
-import {useTranslations} from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { getLocalizedCategoryName } from "@/lib/category-localization";
+import { getProductLocale } from "@/lib/product-localization";
 
 interface CategoryProps {
   categories?: Array<{
@@ -17,6 +19,9 @@ interface CategoryProps {
 
 const Category = ({ categories = [], totalProducts = 0 }: CategoryProps) => {
   const t = useTranslations('Navigation');
+  const storefront = useTranslations("Storefront");
+  const products = useTranslations("Products");
+  const locale = getProductLocale(useLocale());
   const [isOpen, setIsOpen] = useState(true); // Open by default
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -95,7 +100,7 @@ const Category = ({ categories = [], totalProducts = 0 }: CategoryProps) => {
                     }}
                     className="ml-2 text-sm font-medium text-gray-900 hover:text-theme-color transition-colors flex-1 text-left"
                   >
-                    All ({totalProducts})
+                    {products("all")} ({totalProducts})
                   </button>
                 </div>
 
@@ -117,7 +122,7 @@ const Category = ({ categories = [], totalProducts = 0 }: CategoryProps) => {
                         onClick={() => handleCategoryClick(category.slug)}
                         className="ml-2 text-sm font-medium text-gray-900 hover:text-theme-color transition-colors flex-1 text-left"
                       >
-                        {category.name} ({count})
+                        {getLocalizedCategoryName(category, locale)} ({count})
                       </button>
                     </div>
                   );

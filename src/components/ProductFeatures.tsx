@@ -1,3 +1,5 @@
+"use client";
+
 import {
   FiTruck,
   FiShield,
@@ -6,53 +8,51 @@ import {
   FiAward,
   FiCreditCard,
 } from "react-icons/fi";
-import PriceFormat from "./PriceFormat";
+import { useTranslations } from "next-intl";
 
 const ProductFeatures = () => {
+  const t = useTranslations("Storefront");
+  const details = useTranslations("ProductDetails");
   const features = [
     {
       icon: <FiTruck className="w-8 h-8 text-theme-color" />,
-      title: "Free Shipping",
-      description: (
-        <span>
-          Free delivery on orders over <PriceFormat amount={1000} />
-        </span>
-      ),
+      title: t("freeShipping"),
+      description: details("freeDeliveryOnOrders", { amount: "1,000 RWF" }),
       bgColor: "bg-light-bg",
       borderColor: "border-border-color",
     },
     {
       icon: <FiShield className="w-8 h-8 text-green-600" />,
-      title: "Secure Payment",
-      description: "100% secure payment protection",
+      title: t("securePayment"),
+      description: t("securePaymentDescription"),
       bgColor: "bg-green-50",
       borderColor: "border-green-200",
     },
     {
       icon: <FiRefreshCw className="w-8 h-8 text-orange-600" />,
-      title: "Easy Returns",
-      description: "1-day hassle-free returns",
+      title: t("easyReturns"),
+      description: t("easyReturnsDescription"),
       bgColor: "bg-orange-50",
       borderColor: "border-orange-200",
     },
     {
       icon: <FiHeadphones className="w-8 h-8 text-purple-600" />,
-      title: "24/7 Support",
-      description: "Round-the-clock customer service",
+      title: t("support247"),
+      description: t("support247Description"),
       bgColor: "bg-purple-50",
       borderColor: "border-purple-200",
     },
     {
       icon: <FiAward className="w-8 h-8 text-yellow-600" />,
-      title: "Quality Guarantee",
-      description: "Premium quality assurance",
+      title: t("qualityGuarantee"),
+      description: t("qualityGuaranteeDescription"),
       bgColor: "bg-yellow-50",
       borderColor: "border-yellow-200",
     },
     {
       icon: <FiCreditCard className="w-8 h-8 text-indigo-600" />,
-      title: "Flexible Payment",
-      description: "Multiple payment options available",
+      title: t("flexiblePayment"),
+      description: t("flexiblePaymentDescription"),
       bgColor: "bg-indigo-50",
       borderColor: "border-indigo-200",
     },
@@ -62,10 +62,10 @@ const ProductFeatures = () => {
     <div className="py-12 bg-white">
       <div className="text-center mb-8">
         <h3 className="text-2xl font-bold text-gray-900 mb-2">
-          Why Choose Us?
+          {t("whyChooseUs")}
         </h3>
         <p className="text-gray-600">
-          We provide the best shopping experience for our customers
+          {t("shoppingExperience")}
         </p>
       </div>
 

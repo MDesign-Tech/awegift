@@ -7,8 +7,9 @@ import { FaStar, FaHeart, FaWhatsapp } from "react-icons/fa";
 import ProductActionsClient from "./ProductActionsClient";
 import { isProductAvailable } from "@/lib/productLimits";
 import Image from "next/image";
-import {useLocale} from "next-intl";
-import {getLocalizedProductText} from "@/lib/product-localization";
+import { useLocale, useTranslations } from "next-intl";
+import { getProductLocale, getLocalizedProductText } from "@/lib/product-localization";
+import { getLocalizedCategoryName } from "@/lib/category-localization";
 
 interface Props {
   product: ProductType;
@@ -16,10 +17,13 @@ interface Props {
 }
 
 const EnhancedProductCard = ({ product, view = "grid" }: Props) => {
-  const locale = useLocale() as 'en' | 'fr' | 'rw';
-  const localizedProduct = product as unknown as Record<string, unknown>;
-  const localizedTitle = getLocalizedProductText(localizedProduct, locale, 'title');
-  const localizedDescription = getLocalizedProductText(localizedProduct, locale, 'description');
+  const storefront = useTranslations("Storefront");
+  const locale = getProductLocale(useLocale());
+  const localizedTitle = getLocalizedProductText(product, locale, 'title');
+  const localizedDescription = getLocalizedProductText(product, locale, 'description');
+  const localizedCategory = product.categories?.[0]
+    ? getLocalizedCategoryName({ name: product.categories[0] }, locale)
+    : "";
   const regularPrice = product?.price;
   // const discountedPrice =
   //   product?.price - (product?.price * product?.discountPercentage) / 100;
@@ -86,7 +90,7 @@ const EnhancedProductCard = ({ product, view = "grid" }: Props) => {
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-2">
                 <p className="text-sm text-gray-500 uppercase tracking-wide truncate">
-                  {product?.categories && product.categories.length > 0 ? product.categories[0] : "No category"}
+                  {localizedCategory || storefront("noCategory")}
                 </p>
                 <div className="flex bg-light-bg px-2 py-1 rounded-full items-center gap-1 flex-shrink-0">
                   <a
@@ -199,7 +203,7 @@ const EnhancedProductCard = ({ product, view = "grid" }: Props) => {
       <div className="p-5">
         <div className="flex items-center justify-between mb-2">
           <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">
-            {product?.categories && product.categories.length > 0 ? product.categories[0] : "No category"}
+            {localizedCategory || storefront("noCategory")}
           </p>
           <div className="flex bg-light-bg px-2 py-1 rounded-full items-center gap-1">
             <a

@@ -12,8 +12,9 @@ import { useSession } from "next-auth/react";
 import { addToFavorite } from "@/redux/aweGiftSlice";
 import toast from "react-hot-toast";
 import Image from "next/image";
-import {useLocale} from "next-intl";
-import {getLocalizedProductText} from "@/lib/product-localization";
+import { useLocale, useTranslations } from "next-intl";
+import { getProductLocale, getLocalizedProductText } from "@/lib/product-localization";
+import { getLocalizedCategoryName } from "@/lib/category-localization";
 
 interface Props {
   product: ProductType;
@@ -21,11 +22,15 @@ interface Props {
 
 const ProductCard = ({ product }: Props) => {
   const dispatch = useDispatch();
+  const storefront = useTranslations("Storefront");
   const { data: session } = useSession();
   const { favorite } = useSelector((state: StateType) => state?.aweGift);
   const [isFavorite, setIsFavorite] = useState(false);
-  const locale = useLocale() as 'en' | 'fr' | 'rw';
-  const localizedTitle = getLocalizedProductText(product as unknown as Record<string, unknown>, locale, 'title');
+  const locale = getProductLocale(useLocale());
+  const localizedTitle = getLocalizedProductText(product, locale, 'title');
+  const localizedCategory = product.categories?.[0]
+    ? getLocalizedCategoryName({ name: product.categories[0] }, locale)
+    : "";
 
   const regularPrice = product?.price;
 
@@ -100,7 +105,7 @@ const ProductCard = ({ product }: Props) => {
       <div className="p-5">
         <div className="flex items-center justify-between mb-2">
           <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">
-            {product?.categories && product.categories.length > 0 ? product.categories[0] : "No category"}
+            {localizedCategory || storefront("noCategory")}
           </p>
           <div className="flex bg-light-bg px-2 py-1 rounded-full items-center gap-1">
             <a

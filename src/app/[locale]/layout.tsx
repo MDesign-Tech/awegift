@@ -4,9 +4,7 @@ import {notFound} from 'next/navigation';
 import {routing} from '@/i18n/routing';
 import {getTranslations} from 'next-intl/server';
 import {headers} from 'next/headers';
-import {cookies} from 'next/headers';
 import {SITE_URL} from '@/lib/seo';
-import InternationalizationProvider, {type Locale} from '@/components/InternationalizationProvider';
 
 export async function generateMetadata({params}: {params: Promise<{locale: string}>}) {
   const {locale} = await params;
@@ -35,11 +33,5 @@ export default async function LocaleLayout({
   const {locale} = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  const savedLocale = (await cookies()).get('NEXT_LOCALE')?.value;
-  const initialLocale = hasLocale(routing.locales, savedLocale) ? savedLocale : locale;
-  return (
-    <InternationalizationProvider initialLocale={initialLocale as Locale}>
-      {children}
-    </InternationalizationProvider>
-  );
+  return children;
 }

@@ -1,25 +1,43 @@
+"use client";
+
 import Container from "./Container";
 import { logo } from "@/assets";
 import SocialLink from "./SocialLink";
 import Title from "./Title";
 import { FaFacebook } from "react-icons/fa";
-import { InfoNavigation, navigation } from "@/constants";
 import Link from "next/link";
 import Image from "next/image";
 import { GoDotFill } from "react-icons/go";
 import { BsEnvelopeAt } from "react-icons/bs";
 import { GrLocation } from "react-icons/gr";
-import {getTranslations} from "next-intl/server";
+import { useTranslations } from "next-intl";
 
-const Footer = async () => {
-  const t = await getTranslations('Footer');
-  const p = await getTranslations('Pages');
+const navigationLinks = [
+  { key: "home", href: "/" },
+  { key: "products", href: "/products" },
+  { key: "services", href: "/services" },
+  { key: "categories", href: "/categories" },
+  { key: "contact", href: "/contact" },
+] as const;
+
+const informationLinks = [
+  { label: "aboutTitle", href: "/about" },
+  { label: "contactTitle", href: "/contact" },
+  { label: "requestQuote", href: "/quote" },
+  { label: "faqTitle", href: "/faqs" },
+] as const;
+
+const Footer = () => {
+  const t = useTranslations("Footer");
+  const nav = useTranslations("Navigation");
+  const pages = useTranslations("Pages");
+  const contact = useTranslations("FooterContact");
   return (
     <div className="bg-light-bg py-10 lg:py-20">
       <Container className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
         <div className="flex flex-col items-start gap-y-5">
-          <Link href={"/"}>
-            <Image src={logo} alt="logo" width={112} height={40} />
+          <Link href="/">
+            <Image src={logo} alt="AweGift" width={112} height={40} />
           </Link>
           <p>{t('tagline')}</p>
           <SocialLink />
@@ -27,14 +45,14 @@ const Footer = async () => {
         <div>
           <Title>{t('quickLinks')}</Title>
           <div className="mt-3 flex flex-col gap-y-2">
-            {navigation?.map((item) => (
+            {navigationLinks.map((item) => (
               <Link
-                key={item?.title}
-                href={item?.href}
+                key={item.key}
+                href={item.href}
                 className="flex items-center gap-x-2 text-gray-700 hover:text-theme-color duration-200 font-medium"
               >
                 <GoDotFill size={10} />
-                {item?.title}
+                {nav(item.key)}
               </Link>
             ))}
           </div>
@@ -42,32 +60,34 @@ const Footer = async () => {
         <div>
           <Title>{t('help')}</Title>
           <div className="mt-3 flex flex-col gap-y-2">
-            {InfoNavigation?.map((item) => (
+            {informationLinks.map((item) => (
               <Link
-                key={item?.title}
-                href={item?.href}
+                key={item.label}
+                href={item.href}
                 className="flex items-center gap-x-2 text-gray-700 hover:text-theme-color duration-200 font-medium"
               >
                 <GoDotFill size={10} />
-                {item?.title}
+                {item.label === "requestQuote" ? nav(item.label) : pages(item.label)}
               </Link>
             ))}
           </div>
         </div>
         <div>
-          <Title>{p('contactTitle')}</Title>
+          <Title>{pages('contactTitle')}</Title>
           <div className="mt-3">
             <div>
-              <p className="text-sm">{p('contactIntro')}</p>
+              <p className="text-sm">{pages('contactIntro')}</p>
+              <p className="text-sm text-gray-600">{contact('phoneLabel')}</p>
               <Title>+250 781 990 310</Title>
             </div>
             <div className="mt-3">
               <p className="text-base flex items-center gap-x-3 text-gray-600">
-                <BsEnvelopeAt /> support@awegift.com
+                <BsEnvelopeAt />
+                <span>{contact('emailLabel')}: support@awegift.com</span>
               </p>
               <p className="text-base flex items-center gap-x-3 text-gray-600">
                 <GrLocation />
-                Kigali, Rwanda
+                <span>{contact('addressLabel')}: {contact('address')}</span>
               </p>
             </div>
           </div>
@@ -83,13 +103,13 @@ const Footer = async () => {
               href="/privacy-policy"
               className="text-gray-700 hover:text-theme-color transition-colors duration-200"
             >
-            {p('privacyTitle')}
+            {pages('privacyTitle')}
             </Link>
             <Link
               href="/terms"
               className="text-gray-700 hover:text-theme-color transition-colors duration-200"
             >
-            {p('termsTitle')}
+            {pages('termsTitle')}
             </Link>
           </div>
         </Container>

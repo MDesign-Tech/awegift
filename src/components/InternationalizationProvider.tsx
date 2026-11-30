@@ -1,15 +1,13 @@
 "use client";
 
-import { createContext, useContext, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
-import en from "../../messages/en.json";
-import fr from "../../messages/fr.json";
-import rw from "../../messages/rw.json";
+import { usePathname, useRouter } from "next/navigation";
+import { getMessages } from "@/i18n/messages";
 
 export type Locale = "en" | "fr" | "rw";
 
-const translations = { en, fr, rw };
 const LanguageContext = createContext<{
   locale: Locale;
   setLocale: (locale: Locale) => void;
@@ -31,10 +29,29 @@ export default function InternationalizationProvider({
   children: ReactNode;
 }) {
   const [locale, setLocale] = useState(initialLocale);
+  const pathname = usePathname();
+  const router = useRouter();
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
+
+  const changeLocale = useCallback((nextLocale: Locale) => {
+    if (nextLocale === locale) return;
+
+    document.cookie = `NEXT_LOCALE=${nextLocale}; Path=/; Max-Age=31536000; SameSite=Lax${window.location.protocol === "https:" ? "; Secure" : ""}`;
+    setLocale(nextLocale);
+
+    const pathWithoutLocale = pathname.replace(/^\/(en|fr|rw)(?=\/|$)/, "");
+    const localizedPath = `/${nextLocale}${pathWithoutLocale === "/" ? "" : pathWithoutLocale}`;
+    router.replace(`${localizedPath}${window.location.search}${window.location.hash}`, {
+      scroll: false,
+    });
+  }, [locale, pathname, router]);
 
   return (
-    <LanguageContext.Provider value={{ locale, setLocale }}>
-      <NextIntlClientProvider locale={locale} messages={translations[locale]}>
+    <LanguageContext.Provider value={{ locale, setLocale: changeLocale }}>
+      <NextIntlClientProvider locale={locale} messages={getMessages(locale)}>
         {children}
       </NextIntlClientProvider>
     </LanguageContext.Provider>

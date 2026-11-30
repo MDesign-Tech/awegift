@@ -6,7 +6,9 @@ import { FaWhatsapp } from "react-icons/fa";
 import { FiChevronDown } from "react-icons/fi";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import {useTranslations} from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { getLocalizedCategoryName } from "@/lib/category-localization";
+import { getProductLocale } from "@/lib/product-localization";
 
 interface CategoryItem {
   id?: string;
@@ -24,6 +26,8 @@ const bottomLinks = [
 
 const BottomHeader = () => {
   const t = useTranslations('Navigation');
+  const storefront = useTranslations('Storefront');
+  const locale = getProductLocale(useLocale());
   const pathname = usePathname();
   const [categories, setCategories] = useState<CategoryItem[]>([]);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -96,22 +100,22 @@ const BottomHeader = () => {
                           {category.image ? (
                             <img
                               src={category.image}
-                              alt={category.name}
+                              alt={getLocalizedCategoryName(category, locale)}
                               className="h-full w-full object-cover"
                               loading="lazy"
                             />
                           ) : (
                             <div className="flex h-full w-full items-center justify-center text-xs text-gray-500">
-                              No image
+                              {storefront('noImage')}
                             </div>
                           )}
                         </div>
-                        <span>{category.name}</span>
+                        <span>{getLocalizedCategoryName(category, locale)}</span>
                       </Link>
                     ))
                   ) : (
                     <div className="px-4 py-3 text-sm text-gray-500">
-                      No categories available.
+                      {storefront('noCategoriesAvailable')}
                     </div>
                   )}
                 </div>
@@ -121,7 +125,7 @@ const BottomHeader = () => {
                   className="block w-full px-4 py-3 text-sm font-semibold text-center text-gray-900 bg-gray-50 hover:bg-gray-100 transition-colors duration-200"
                   onClick={() => setIsDropdownOpen(false)}
                 >
-                  All categories
+                  {storefront('allCategories')}
                 </Link>
               </div>
             )}

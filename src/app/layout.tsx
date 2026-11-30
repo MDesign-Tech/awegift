@@ -3,6 +3,9 @@ import "./globals.css";
 import Providers from "../components/Providers";
 import { generateSEO, SITE_URL } from "@/lib/seo";
 import { getLocale } from "next-intl/server";
+import { hasLocale } from "next-intl";
+import { routing } from "@/i18n/routing";
+import InternationalizationProvider, { type Locale } from "@/components/InternationalizationProvider";
 
 const baseMetadata = generateSEO({
   title: "AweGift | Personalized Products, Printing & Branding in Rwanda",
@@ -45,7 +48,10 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const locale = await getLocale();
+  const requestedLocale = await getLocale();
+  const locale = hasLocale(routing.locales, requestedLocale)
+    ? requestedLocale
+    : routing.defaultLocale;
   return (
     <html lang={locale} data-theme="light" suppressHydrationWarning>
       <head>
@@ -69,7 +75,9 @@ export default async function RootLayout({
         />
       </head>
       <body suppressHydrationWarning>
-        <Providers>{children}</Providers>
+        <InternationalizationProvider initialLocale={locale as Locale}>
+          <Providers>{children}</Providers>
+        </InternationalizationProvider>
       </body>
     </html>
   );

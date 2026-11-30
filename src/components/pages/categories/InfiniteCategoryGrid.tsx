@@ -3,6 +3,9 @@
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { FiArrowRight, FiPackage } from "react-icons/fi";
+import { useLocale, useTranslations } from "next-intl";
+import { getLocalizedCategoryName } from "@/lib/category-localization";
+import { getProductLocale } from "@/lib/product-localization";
 
 interface Category {
   slug: string;
@@ -10,6 +13,7 @@ interface Category {
   url: string;
   description: string;
   count?: number;
+  localizedContent?: unknown;
 }
 
 interface InfiniteCategoryGridProps {
@@ -38,13 +42,11 @@ const CategorySkeleton = () => (
 
 const CategoryCard: React.FC<{ category: Category; index: number }> = ({
   category,
-  index,
 }) => {
-  const categoryName = category.name
-    .replace(/([A-Z])/g, " $1")
-    .replace(/^./, (str) => str.toUpperCase());
+  const locale = getProductLocale(useLocale());
+  const storefront = useTranslations("Storefront");
+  const categoryName = getLocalizedCategoryName(category, locale);
   const categorySlug = category.slug;
-  const description = category.description || "Discover amazing products in this category";
   const productCount = category.count || 0;
   const isDisabled = productCount === 0;
 
@@ -103,7 +105,7 @@ const CategoryCard: React.FC<{ category: Category; index: number }> = ({
               : "bg-gradient-to-r from-theme-color to-accent-color transform group-hover:scale-110"
           }`}
         >
-          {productCount} items
+          {storefront("itemsCount", { count: productCount })}
         </div>
 
         {/* Category Icon with Enhanced Animation - Only for enabled categories */}
@@ -118,7 +120,7 @@ const CategoryCard: React.FC<{ category: Category; index: number }> = ({
           <div className="absolute inset-0 bg-gray-900/30 flex items-center justify-center">
             <div className="bg-white/90 backdrop-blur-sm rounded-full px-4 py-2">
               <span className="text-gray-700 text-sm font-medium">
-                Out of Stock
+                {storefront("outOfStock")}
               </span>
             </div>
           </div>
@@ -186,6 +188,7 @@ const InfiniteCategoryGrid: React.FC<InfiniteCategoryGridProps> = ({
   totalProducts = 0,
   allProducts = [],
 }) => {
+  const storefront = useTranslations("Storefront");
   // allCategories is the full dataset (from API). categories is the paginated slice shown.
   const activeCategories = (initialCategories || []).filter(
     (category) => (category.count || 0) > 0
@@ -255,7 +258,7 @@ const InfiniteCategoryGrid: React.FC<InfiniteCategoryGridProps> = ({
       {categories.length === 0 ? (
         <div className="rounded-2xl bg-gray-50 py-12 text-center">
           <p className="text-lg text-gray-600">
-            No categories with available products are currently listed.
+            {storefront("noCategoriesWithProducts")}
           </p>
         </div>
       ) : (
@@ -281,24 +284,25 @@ const InfiniteCategoryGrid: React.FC<InfiniteCategoryGridProps> = ({
         {loading && (
           <div className="flex items-center justify-center gap-2">
             <div className="w-6 h-6 border-2 border-theme-color border-t-transparent rounded-full animate-spin"></div>
-            <span className="text-light-text">Loading more categories...</span>
+            <span className="text-light-text">{storefront("loadingMoreCategories")}</span>
           </div>
         )}
 
         {activeCategories.length > 0 && !hasMore && !loading && (
           <div className="bg-gradient-to-r from-theme-color/10 to-accent-color/10 rounded-2xl p-8">
             <div className="text-2xl font-bold text-light-text mb-2">
-              🎉 You&apos;ve seen it all!
+              🎉 {storefront("allCategoriesSeen")}
             </div>
             <p className="text-light-text mb-6">
-              You&apos;ve explored all our {activeCategories.length}{" "}
-              categories. Ready to start shopping?
+              {storefront("exploredCategories", {
+                count: activeCategories.length,
+              })}
             </p>
             <Link
               href="/products"
               className="inline-flex items-center gap-2 bg-theme-color hover:bg-accent-color text-theme-white px-6 py-3 rounded-lg font-medium transition-colors duration-200"
             >
-              Browse All Products
+              {storefront("browseAllProducts")}
               <FiArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -309,24 +313,23 @@ const InfiniteCategoryGrid: React.FC<InfiniteCategoryGridProps> = ({
       {hasMore && !loading && (
         <div className="text-center mt-12 bg-gradient-to-r from-theme-color/10 to-accent-color/10 rounded-2xl p-8">
           <h3 className="text-2xl font-bold text-light-text mb-2">
-            Can&apos;t find what you&apos;re looking for?
+            {storefront("cannotFindProduct")}
           </h3>
           <p className="text-light-text mb-6">
-            Browse all our products or use our search feature to find exactly
-            what you need.
+            {storefront("browseOrSearch")}
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link
               href="/products"
               className="bg-theme-color hover:bg-accent-color text-theme-white px-6 py-3 rounded-lg font-medium transition-colors duration-200"
             >
-              View All Products
+              {storefront("viewAllProducts")}
             </Link>
             <Link
               href="/products?search="
               className="bg-theme-white hover:bg-light-bg text-light-text px-6 py-3 rounded-lg font-medium border border-border-color transition-colors duration-200"
             >
-              Search Products
+              {storefront("searchProducts")}
             </Link>
           </div>
         </div>

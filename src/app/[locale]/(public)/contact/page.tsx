@@ -3,25 +3,27 @@ import ContactForm from "@/components/pages/ContactForm";
 import { generateSEO } from "@/lib/seo";
 import type { Metadata } from "next";
 import { FiClock, FiMail, FiMapPin, FiPhone } from "react-icons/fi";
+import { getLocale, getTranslations } from "next-intl/server";
 
-export const metadata: Metadata = generateSEO({
-  title: "Contact AweGift | Get in Touch",
-  description:
-    "Contact AweGift in Kigali, Rwanda for help with personalized products, custom printing, branding, corporate supplies or an order.",
-  url: "/contact",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("ContactPage");
+  return generateSEO({
+    title: `${t("getInTouch")} | AweGift`,
+    description: t("intro"),
+    url: "/contact",
+  });
+}
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const locale = await getLocale();
+  const t = await getTranslations({ locale, namespace: "ContactPage" });
   return (
     <Container className="py-4 md:py-8">
       <div className="max-w-6xl mx-auto">
         {/* Header Section */}
         <div className="text-center mb-12">
-          {/* <Title className="text-3xl lg:text-4xl font-bold mb-4">
-            Contact Us
-          </Title> */}
           <h1 className="text-light-text text-lg">
-            We&apos;d love to hear from you. Get in touch with our team.
+            {t("intro")}
           </h1>
         </div>
 
@@ -29,7 +31,7 @@ export default function ContactPage() {
           {/* Contact Information */}
           <div>
             <h2 className="text-2xl font-semibold text-theme-color mb-6">
-              Get in Touch
+              {t("getInTouch")}
             </h2>
             {/* <p className="text-light-text mb-8">
               Have questions about our products or services? Need help with an
@@ -43,9 +45,9 @@ export default function ContactPage() {
                   <FiMapPin className="w-6 h-6 text-theme-color" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-gray-800 mb-1">Address</h3>
+                  <h3 className="font-semibold text-gray-800 mb-1">{t("address")}</h3>
                   <p className="text-light-text">
-                    KN 78 St, Kigali - Rwabda
+                    {t("addressValue")}
                   </p>
                 </div>
               </div>
@@ -55,7 +57,7 @@ export default function ContactPage() {
                   <FiPhone className="w-6 h-6 text-theme-color" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-gray-800 mb-1">Phone</h3>
+                  <h3 className="font-semibold text-gray-800 mb-1">{t("phone")}</h3>
                   <p className="text-light-text">+250 781 990 310</p>
                 </div>
               </div>
@@ -65,7 +67,7 @@ export default function ContactPage() {
                   <FiMail className="w-6 h-6 text-theme-color" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-gray-800 mb-1">Email</h3>
+                  <h3 className="font-semibold text-gray-800 mb-1">{t("email")}</h3>
                   <p className="text-light-text">support@aweegift.com</p>
                 </div>
               </div>
@@ -76,10 +78,10 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <h3 className="font-semibold text-gray-800 mb-1">
-                    Business Hours
+                    {t("businessHours")}
                   </h3>
                   <div className="text-light-text text-sm">
-                    <p>Monday - Sunday: 9:00 AM - 6:00 PM</p>
+                    <p>{t("businessHoursValue")}</p>
                   </div>
                 </div>
               </div>
@@ -89,7 +91,7 @@ export default function ContactPage() {
           {/* Contact Form */}
           <div className="bg-theme-white border border-border-color rounded-lg p-6 lg:p-8">
             <h2 className="text-2xl font-semibold text-theme-color mb-6">
-              Send us a Message
+              {t("sendMessage")}
             </h2>
             <ContactForm />
           </div>

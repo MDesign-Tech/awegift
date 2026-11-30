@@ -5,6 +5,7 @@ import { ServiceType } from "@/../../type";
 import Button from "@/components/ui/Button";
 import Link from "next/link";
 import Container from "@/components/Container";
+import { useTranslations } from "next-intl";
 
 interface ServicesSectionProps {
   title: string;
@@ -21,6 +22,7 @@ const ServicesSection = ({
   subtitle,
   showViewMore = true,
 }: ServicesSectionProps) => {
+  const t = useTranslations("ServicesPage");
   return (
     <section className="bg-gradient-to-b from-gray-50 to-white">
       <Container className="py-4 sm:py-8">
@@ -40,7 +42,7 @@ const ServicesSection = ({
                 size="md"
                 className="transition-all duration-300"
               >
-                Go to page
+                {t("viewAll")}
               </Button>
             </Link>
           )}
@@ -55,7 +57,7 @@ const ServicesSection = ({
         ) : (
           <div className="text-center py-10">
             <p className="text-gray-500 text-lg">
-              No services available at the moment.
+              {t("noServices")}
             </p>
           </div>
         )}

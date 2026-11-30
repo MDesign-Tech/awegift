@@ -2,8 +2,13 @@ import type { ProductType } from "../../../../type";
 import { getCatalogProducts } from "@/lib/firebase/catalogCache";
 import { isProductPubliclyVisible } from "@/lib/productPricing";
 import ProductSection from "./ProductSection";
+import { getLocale, getTranslations } from "next-intl/server";
 
 export default async function Products() {
+  const locale = await getLocale();
+  const home = await getTranslations({ locale, namespace: "Home" });
+  const sections = await getTranslations({ locale, namespace: "HomeSections" });
+
   try {
     const products = await getCatalogProducts<ProductType>();
     const featuredProducts = products.filter(
@@ -12,8 +17,8 @@ export default async function Products() {
 
     return (
       <ProductSection
-        title="Products"
-        subtitle="Our most popular products loved by customers"
+        title={home("featured")}
+        subtitle={sections("featuredDescription")}
         products={featuredProducts}
         viewMoreLink="/products"
       />
@@ -22,8 +27,8 @@ export default async function Products() {
     console.error("Error fetching homepage featured products:", error);
     return (
       <ProductSection
-        title="Products"
-        subtitle="Our most popular products loved by customers"
+        title={home("featured")}
+        subtitle={sections("featuredDescription")}
         products={[]}
         viewMoreLink="/products"
       />

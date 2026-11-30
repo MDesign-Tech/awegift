@@ -22,6 +22,12 @@ export interface ProductVariation {
 export interface ProductType {
   id: string;
   title: string;
+  localizedContent?: Partial<
+    Record<
+      "en" | "fr" | "rw",
+      { name?: string; title?: string; description?: string }
+    >
+  >;
   slug?: string;
   shortDescription?: string;
   description: string;
@@ -270,6 +276,9 @@ export interface CategoryType {
   slug: string;
   description: string;
   image: string;
+  localizedContent?: Partial<
+    Record<"en" | "fr" | "rw", { name?: string; description?: string }>
+  >;
   isFeatured?: boolean;
   productCount?: number;
   meta?: {
@@ -539,4 +548,7 @@ export interface ServiceType {
   description: string;
   image: string;
   icon?: string;
+  localizedContent?: Partial<
+    Record<"en" | "fr" | "rw", { title?: string; description?: string }>
+  >;
 }

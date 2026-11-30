@@ -9,40 +9,26 @@ import {
   FiHelpCircle,
   FiSearch,
 } from "react-icons/fi";
-
-const faqCategories = [
-  {
-    id: "general",
-    title: "Frequently Asked Questions",
-    icon: "❓",
-    faqs: [
-      {
-        question: "What is AweGift?",
-        answer:
-          "AweGift is an online marketplace that offers a wide range of customized gifts, creative products, and unique items for every occasion. We connect customers with high-quality products designed to make gifting simple, personal, and memorable.",
-      },
-      {
-        question: "How fast is delivery?",
-        answer:
-          "Delivery times depend on your location and the type of product ordered. Standard delivery: 1–3 business days (within Kigali). Nationwide delivery: 2–5 business days. Customized products may take a bit longer due to production time.",
-      },
-      {
-        question: "What payment methods do you accept?",
-        answer:
-          "Pay securely through PawaPay using a supported mobile money provider in Rwanda.",
-      },
-      {
-        question: "How do I return a product?",
-        answer:
-          "If you're not satisfied with your purchase, you can request a return within a specified period (e.g., 3–7 days after delivery). The item must be unused and in its original condition. Customized items may not be eligible for return unless defective. Contact our support team to initiate the return process.",
-      },
-    ],
-  },
-];
+import { useTranslations } from "next-intl";
 
 export default function FAQClient() {
+  const t = useTranslations("FAQ");
+  const storefront = useTranslations("Storefront");
   const [openFAQ, setOpenFAQ] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
+  const faqCategories = [
+    {
+      id: "general",
+      title: t("title"),
+      icon: "❓",
+      faqs: [
+        { question: t("whatIsAweGift"), answer: t("whatIsAweGiftAnswer") },
+        { question: t("deliveryQuestion"), answer: t("deliveryAnswer") },
+        { question: t("paymentQuestion"), answer: t("paymentAnswer") },
+        { question: t("returnsQuestion"), answer: t("returnsAnswer") },
+      ],
+    },
+  ];
 
   const toggleFAQ = (faqId: string) => {
     setOpenFAQ(openFAQ === faqId ? null : faqId);
@@ -67,10 +53,10 @@ export default function FAQClient() {
         <div className="text-center mb-12">
           <div className="text-center mb-12">
             <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-              Frequently Asked Questions
+              {t("title")}
             </h1>
             <p className="text-gray-600 max-w-2xl mx-auto">
-              Everything you need to know about shopping on AweGift
+              {storefront("faqIntro")}
             </p>
           </div>
 
@@ -79,7 +65,7 @@ export default function FAQClient() {
             <FiSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-light-text w-5 h-5" />
             <input
               type="text"
-              placeholder="Search FAQs..."
+              placeholder={storefront("searchFaqs")}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full pl-10 pr-4 py-3 border border-border-color rounded-lg focus:ring-2 focus:ring-theme-color focus:border-transparent outline-none transition-colors"
@@ -92,7 +78,7 @@ export default function FAQClient() {
             /* Search Results */
             <div>
               <h2 className="text-2xl font-semibold text-theme-color mb-6">
-                Search Results for &ldquo;{searchTerm}&rdquo;
+                {storefront("faqSearchResults", { query: searchTerm })}
               </h2>
               {filteredCategories.length > 0 ? (
                 <div className="space-y-8">
@@ -143,10 +129,10 @@ export default function FAQClient() {
                 <div className="text-center py-12">
                   <FiHelpCircle className="w-16 h-16 text-light-text mx-auto mb-4" />
                   <h3 className="text-xl font-semibold text-gray-800 mb-2">
-                    No results found
+                    {storefront("faqNoResults")}
                   </h3>
                   <p className="text-light-text">
-                    Try different keywords or refine your search.
+                    {storefront("faqTryKeywords")}
                   </p>
                 </div>
               )}
@@ -194,24 +180,23 @@ export default function FAQClient() {
       {/* Contact Section */}
       <div className="mt-16 text-center bg-sky-color/10 rounded-lg p-8">
         <h2 className="text-2xl font-semibold text-theme-color mb-4">
-          Still have questions?
+          {storefront("stillHaveQuestions")}
         </h2>
         <p className="text-light-text mb-6">
-          Can&apos;t find what you&apos;re looking for? Our customer support team is here
-          to help.
+          {storefront("faqContactIntro")}
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <a
             href="/contact"
             className="inline-block bg-theme-color text-theme-white px-6 py-3 rounded-lg hover:bg-theme-color/90 transition-colors duration-200 font-medium"
           >
-            Contact Support
+            {storefront("contactSupport")}
           </a>
           <a
             href="mailto:support@awegift.com"
             className="inline-block bg-theme-white text-theme-color border-2 border-theme-color px-6 py-3 rounded-lg hover:bg-theme-color hover:text-theme-white transition-colors duration-200 font-medium"
           >
-            Email Us
+            {storefront("emailUs")}
           </a>
         </div>
       </div>

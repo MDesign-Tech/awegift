@@ -17,6 +17,8 @@ import JsonLd from "@/components/JsonLd";
 import { SITE_URL } from "@/lib/seo";
 import {getLocale, getTranslations} from 'next-intl/server';
 import {getLocalizedProductText} from '@/lib/product-localization';
+import { getLocalizedCategoryName } from "@/lib/category-localization";
+import { getProductLocale } from "@/lib/product-localization";
 
 interface Props {
   params: Promise<{
@@ -26,10 +28,14 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
+  const locale = getProductLocale(await getLocale());
   try {
     const product: ProductType = await getData(`/api/products/${id}`);
-    const title = `${product.title} | AweGift`;
-    const description = product.description || product.title;
+    const productTitle = getLocalizedProductText(product, locale, "title");
+    const title = `${productTitle} | AweGift`;
+    const description =
+      getLocalizedProductText(product, locale, "description") ||
+      productTitle;
     const image = product.images?.[0] || product.thumbnail || undefined;
     return generateSEO({
       title,
@@ -49,8 +55,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 const SingleProductPage = async ({ params }: Props) => {
   const { id } = await params;
-  const locale = await getLocale() as 'en' | 'fr' | 'rw';
+  const locale = getProductLocale(await getLocale());
   const nav = await getTranslations('Navigation');
+  const storefront = await getTranslations("Storefront");
   let product: ProductType;
   try {
     product = await getData(`/api/products/${id}`);
@@ -60,9 +67,8 @@ const SingleProductPage = async ({ params }: Props) => {
     }
     throw error;
   }
-  const localizedProduct = product as unknown as Record<string, unknown>;
-  const productTitle = getLocalizedProductText(localizedProduct, locale, 'title');
-  const productDescription = getLocalizedProductText(localizedProduct, locale, 'description');
+  const productTitle = getLocalizedProductText(product, locale, 'title');
+  const productDescription = getLocalizedProductText(product, locale, 'description');
 
   // Fetch related products for the same category
   const allProductsData = await getData(`/api/products?limit=0`);
@@ -159,11 +165,13 @@ const SingleProductPage = async ({ params }: Props) => {
               <span className="font-bold">Brand:</span> <span className="font-medium">{product?.brand}</span>
             </p> */}
             <p>
-              <span className="font-bold">Categories: </span> 
+              <span className="font-bold">{storefront("category")}: </span> 
               <span className="font-medium capitalize">
                 {product?.categories && product.categories.length > 0
-                  ? product.categories.join(", ")
-                  : "No category"}
+                  ? product.categories.map((category) =>
+                      getLocalizedCategoryName({ name: category }, locale)
+                    ).join(", ")
+                  : storefront("noCategory")}
               </span>
             </p>
 

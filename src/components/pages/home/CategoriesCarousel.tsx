@@ -4,6 +4,9 @@ import React, { useState, useEffect, useRef } from "react";
 import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
 import Link from "next/link";
 import Container from "@/components/Container";
+import { useLocale, useTranslations } from "next-intl";
+import { getLocalizedCategoryName } from "@/lib/category-localization";
+import { getProductLocale } from "@/lib/product-localization";
 
 import type { CategoryType } from "../../../../type";
 
@@ -30,6 +33,9 @@ interface CategoriesCarouselProps {
 const CategoriesCarousel: React.FC<CategoriesCarouselProps> = ({
   categories,
 }) => {
+  const locale = getProductLocale(useLocale());
+  const storefront = useTranslations("Storefront");
+  const common = useTranslations("Common");
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [startX, setStartX] = useState(0);
@@ -135,10 +141,10 @@ const CategoriesCarousel: React.FC<CategoriesCarouselProps> = ({
         {/* Header */}
         <div className="text-center mb-12">
           <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-            Shop by Category
+            {storefront("shopByCategory")}
           </h2>
           <p className="text-gray-600 max-w-2xl mx-auto">
-            Discover our diverse range of products across various categories
+            {storefront("categoryIntroduction")}
           </p>
         </div>
 
@@ -157,7 +163,7 @@ const CategoriesCarousel: React.FC<CategoriesCarouselProps> = ({
                         ? "bg-gray-100 cursor-not-allowed opacity-50"
                         : "bg-white shadow-lg hover:shadow-xl hover:bg-gray-50 cursor-pointer"
                     }`}
-                    aria-label="Previous categories"
+                    aria-label={common("previous")}
                   >
                     <FaArrowLeft
                       className={`transition-colors duration-300 ${
@@ -176,7 +182,7 @@ const CategoriesCarousel: React.FC<CategoriesCarouselProps> = ({
                         ? "bg-gray-100 cursor-not-allowed opacity-50"
                         : "bg-white shadow-lg hover:shadow-xl hover:bg-gray-50 cursor-pointer"
                     }`}
-                    aria-label="Next categories"
+                    aria-label={common("next")}
                   >
                     <FaArrowRight
                       className={`transition-colors duration-300 ${
@@ -230,7 +236,7 @@ const CategoriesCarousel: React.FC<CategoriesCarouselProps> = ({
                                   src={
                                     (category as any).image || category.image
                                   }
-                                  alt={category.name}
+                                  alt={getLocalizedCategoryName(category, locale)}
                                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                                   loading="lazy"
                                 />
@@ -256,7 +262,7 @@ const CategoriesCarousel: React.FC<CategoriesCarouselProps> = ({
                           {/* Category Info */}
                           <div className="text-center space-y-1 px-2">
                             <h3 className="font-semibold text-gray-900 group-hover:text-theme-color transition-colors duration-300 text-sm">
-                              {category.name}
+                              {getLocalizedCategoryName(category, locale)}
                             </h3>
                           </div>
                         </div>
@@ -299,7 +305,7 @@ const CategoriesCarousel: React.FC<CategoriesCarouselProps> = ({
                           {(category as any).image || category.image ? (
                             <img
                               src={(category as any).image || category.image}
-                              alt={category.name}
+                              alt={getLocalizedCategoryName(category, locale)}
                               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                               loading="lazy"
                             />
@@ -318,7 +324,7 @@ const CategoriesCarousel: React.FC<CategoriesCarouselProps> = ({
                       </div>
                       <div className="text-center space-y-1 px-2">
                         <h3 className="font-semibold text-gray-900 group-hover:text-theme-color transition-colors duration-300 text-sm">
-                          {category.name}
+                          {getLocalizedCategoryName(category, locale)}
                         </h3>
                       </div>
                     </div>
@@ -330,7 +336,7 @@ const CategoriesCarousel: React.FC<CategoriesCarouselProps> = ({
         ) : (
           <div className="text-center py-10">
             <p className="text-gray-500 text-lg">
-              No categories available at the moment.
+              {storefront("noCategoriesAtMoment")}
             </p>
           </div>
         )}
@@ -340,7 +346,7 @@ const CategoriesCarousel: React.FC<CategoriesCarouselProps> = ({
             href="/categories"
             className="inline-flex items-center px-4 py-2 md:px-6 md:py-3 bg-theme-color text-white rounded-full hover:bg-accent-color transition-colors duration-300 shadow-md hover:shadow-lg"
           >
-            View All Categories
+            {storefront("viewAllCategories")}
             <FaArrowRight className="ml-2" />
           </Link>
         </div>

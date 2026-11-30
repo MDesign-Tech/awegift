@@ -10,7 +10,8 @@
     "deploy:check": "./deploy-check.sh",
     "deploy:cf": "wrangler pages deploy .next --project-name=awegift-commerce --compatibility-date=2024-08-20",
     "type-check": "tsc --noEmit",
-    "test": "node --conditions=react-server --import tsx --test tests/payments/pawapay.test.ts tests/productLimits.test.ts tests/productPricing.test.ts tests/productSuggestions.test.ts tests/theme.test.ts tests/whatsapp-order.test.ts"
+    "check:translations": "tsx scripts/check-translations.ts",
+    "test": "node --conditions=react-server --import tsx --test tests/payments/pawapay.test.ts tests/productLimits.test.ts tests/productPricing.test.ts tests/productSuggestions.test.ts tests/theme.test.ts tests/translations.test.ts tests/whatsapp-order.test.ts"
   },
   "dependencies": {
     "@google/genai": "^2.6.0",
