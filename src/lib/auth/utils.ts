@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { adminDb } from "../firebase/admin";
 import { emailService } from "../email/service";
 import { SITE_URL } from "@/lib/seo";
+import { databaseFailureMessage, getDatabaseFailureKind, type DatabaseFailureKind } from "@/lib/firebase/errorHandling";
 
 /**
  * Generate a secure random token
@@ -86,6 +87,7 @@ export async function verifyEmailToken(token: string): Promise<{ success: boolea
     const verificationRef = adminDb.collection("verificationTokens");
     const querySnapshot = await verificationRef
       .where("token", "==", token)
+      .limit(1)
       .get();
 
     if (querySnapshot.empty) {
@@ -113,14 +115,18 @@ export async function verifyEmailToken(token: string): Promise<{ success: boolea
     return { success: true, userId: verificationData.userId };
   } catch (error) {
     console.error("Error verifying email token:", error);
-    return { success: false, error: "Failed to verify email" };
+    const kind = getDatabaseFailureKind(error);
+    return {
+      success: false,
+      error: kind === "other" ? "Failed to verify email" : databaseFailureMessage(kind),
+    };
   }
 }
 
 /**
  * Verify OTP
  */
-export async function verifyOTP(email: string, otp: string): Promise<{ success: boolean; userId?: string; error?: string }> {
+export async function verifyOTP(email: string, otp: string): Promise<{ success: boolean; userId?: string; error?: string; code?: DatabaseFailureKind }> {
   try {
     const verificationRef = adminDb.collection("verificationTokens").doc(email);
     const verificationDoc = await verificationRef.get();
@@ -164,7 +170,12 @@ export async function verifyOTP(email: string, otp: string): Promise<{ success: 
     return { success: true, userId: verificationData.userId };
   } catch (error) {
     console.error("Error verifying OTP:", error);
-    return { success: false, error: "Failed to verify email" };
+    const kind = getDatabaseFailureKind(error);
+    return {
+      success: false,
+      error: kind === "other" ? "Failed to verify email" : databaseFailureMessage(kind),
+      ...(kind !== "other" ? { code: kind } : {}),
+    };
   }
 }
 
@@ -208,6 +219,7 @@ export async function verifyPasswordResetToken(token: string): Promise<{ success
     const usersRef = adminDb.collection("users");
     const querySnapshot = await usersRef
       .where("passwordResetToken", "==", token)
+      .limit(1)
       .get();
 
     if (querySnapshot.empty) {

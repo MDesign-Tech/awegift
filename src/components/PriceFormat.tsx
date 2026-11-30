@@ -16,7 +16,7 @@ interface Props {
 const PriceFormat = ({ amount, className, fromCurrency = "RWF" }: Props) => {
   const { selectedCurrency, convertPrice } = useCurrency();
 
-  if (!amount)
+  if (amount === undefined || amount === null || !Number.isFinite(amount))
     return <span className={twMerge("font-medium", className)}>-</span>;
 
   const convertedAmount = convertPrice(amount, fromCurrency);

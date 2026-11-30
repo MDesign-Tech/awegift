@@ -14,6 +14,7 @@ import {
 import { signOut } from "next-auth/react";
 import { getDefaultDashboardRoute, getRoleDisplayName } from "@/lib/rbac/roles";
 import { useNotifications } from "@/components/NotificationProvider";
+import ThemeSelector from "@/components/ThemeSelector";
 
 interface UserProfileDropdownProps {
   user: {
@@ -181,7 +182,7 @@ const UserProfileDropdown = ({ user }: UserProfileDropdownProps) => {
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <div className="absolute top-full right-0 pt-1 w-40 md:w-48">
+        <div className="absolute top-full right-0 pt-1 w-[min(17rem,calc(100vw-2rem))]">
           <div className="bg-white border border-gray-200 rounded-lg shadow-lg z-50 py-2 animate-in fade-in-0 zoom-in-95 duration-200">
             {/* User Info Header */}
             <div className="px-4 py-2 border-b border-gray-100">
@@ -189,6 +190,10 @@ const UserProfileDropdown = ({ user }: UserProfileDropdownProps) => {
                 {user?.name?.split(' ')[0]?.slice(0, 10)}
               </p>
               <p className="text-xs text-gray-500 truncate">{user?.email}</p>
+            </div>
+
+            <div className="mx-3 my-2 border-b border-gray-100 pb-3">
+              <ThemeSelector />
             </div>
 
             {/* Menu Items */}

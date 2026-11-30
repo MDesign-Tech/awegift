@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { signIn, useSession } from "next-auth/react";
 import { FaGoogle, FaEye, FaEyeSlash } from "react-icons/fa";
 import { toast } from "react-hot-toast";
 import { requestEmailVerificationModal } from "@/lib/authModal";
+import {useTranslations} from "next-intl";
 
 interface RegisterFormProps {
   onSuccess?: (email: string) => void | Promise<void>;
@@ -22,10 +23,13 @@ export default function RegisterForm({
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const registrationInFlight = useRef(false);
   const { data: session } = useSession();
+  const t = useTranslations('Auth');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (registrationInFlight.current) return;
 
     if (session) {
       toast.error("You are already logged in.");
@@ -37,6 +41,7 @@ export default function RegisterForm({
       return;
     }
 
+    registrationInFlight.current = true;
     setIsLoading(true);
 
     try {
@@ -73,22 +78,27 @@ export default function RegisterForm({
         toast.error(data.error || "Registration failed");
       }
     } catch (error) {
-      toast.error("Something went wrong");
+      toast.error("Unable to reach the registration service. Check your connection and try again.");
     } finally {
+      registrationInFlight.current = false;
       setIsLoading(false);
     }
   };
 
   const handleOAuthSignIn = async (provider: "google") => {
+    if (registrationInFlight.current) return;
     if (session) {
       toast.error("You are already logged in.");
       return;
     }
 
+    registrationInFlight.current = true;
     try {
       await signIn(provider, { callbackUrl: "/" });
     } catch (error) {
-      toast.error("OAuth sign in failed");
+      toast.error("Google sign-in could not be completed. Please try again.");
+    } finally {
+      registrationInFlight.current = false;
     }
   };
 
@@ -100,7 +110,7 @@ export default function RegisterForm({
             htmlFor="name"
             className="block text-sm font-medium text-gray-700"
           >
-            Full Name
+            {t('name')}
           </label>
           <div className="mt-1">
             <input
@@ -112,7 +122,7 @@ export default function RegisterForm({
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md placeholder-gray-400 focus:outline-none focus:ring-theme-color focus:border-theme-color"
-              placeholder="Enter your full name"
+              placeholder={t('enterName')}
             />
           </div>
         </div>
@@ -122,7 +132,7 @@ export default function RegisterForm({
             htmlFor="email"
             className="block text-sm font-medium text-gray-700"
           >
-            Email address
+            {t('email')}
           </label>
           <div className="mt-1">
             <input
@@ -134,7 +144,7 @@ export default function RegisterForm({
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md placeholder-gray-400 focus:outline-none focus:ring-theme-color focus:border-theme-color"
-              placeholder="Enter your email"
+              placeholder={t('enterEmail')}
             />
           </div>
         </div>
@@ -144,7 +154,7 @@ export default function RegisterForm({
             htmlFor="password"
             className="block text-sm font-medium text-gray-700"
           >
-            Password
+            {t('password')}
           </label>
           <div className="mt-1 relative">
             <input
@@ -156,7 +166,7 @@ export default function RegisterForm({
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="appearance-none block w-full px-3 py-2 pr-10 border border-gray-300 rounded-md placeholder-gray-400 focus:outline-none focus:ring-theme-color focus:border-theme-color"
-              placeholder="Enter your password"
+              placeholder={t('enterPassword')}
               minLength={6}
             />
             <button
@@ -172,7 +182,7 @@ export default function RegisterForm({
             </button>
           </div>
           <p className="mt-1 text-xs text-gray-500">
-            Password must be at least 6 characters long
+            {t('passwordMin')}
           </p>
         </div>
 
@@ -181,7 +191,7 @@ export default function RegisterForm({
             htmlFor="confirmPassword"
             className="block text-sm font-medium text-gray-700"
           >
-            Confirm Password
+            {t('confirmPassword')}
           </label>
           <div className="mt-1 relative">
             <input
@@ -193,7 +203,7 @@ export default function RegisterForm({
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               className="appearance-none block w-full px-3 py-2 pr-10 border border-gray-300 rounded-md placeholder-gray-400 focus:outline-none focus:ring-theme-color focus:border-theme-color"
-              placeholder="Confirm your password"
+              placeholder={t('confirmPassword')}
             />
             <button
               type="button"
@@ -215,7 +225,7 @@ export default function RegisterForm({
             disabled={isLoading}
             className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-theme-color hover:bg-accent-color focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-theme-color disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {isLoading ? "Creating account..." : "Create account"}
+            {isLoading ? t('creatingAccount') : t('signUp')}
           </button>
         </div>
       </form>
@@ -227,7 +237,7 @@ export default function RegisterForm({
           </div>
           <div className="relative flex justify-center text-sm">
             <span className="px-2 bg-white text-gray-500">
-              Or continue with
+              {t('orContinueWith')}
             </span>
           </div>
         </div>
@@ -244,13 +254,13 @@ export default function RegisterForm({
       </div>
       {onRequestSignIn && (
         <p className="text-center text-sm text-gray-600">
-          Already have an account?{" "}
+          {t('haveAccount')}{" "}
           <button
             type="button"
             onClick={onRequestSignIn}
             className="font-semibold text-theme-color hover:text-accent-color"
           >
-            Sign in
+            {t('signIn')}
           </button>
         </p>
       )}

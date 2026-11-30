@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { adminDb } from "@/lib/firebase/admin";
 import { ProductType } from "../../../../../type";
+import { isProductPubliclyVisible } from "@/lib/productPricing";
 
 export async function GET(
   request: NextRequest,
@@ -25,12 +26,8 @@ export async function GET(
       ...docSnap.data(),
     } as ProductType & { id: string };
 
-    // Check if product is active
-    if (!product.isActive) {
-      return NextResponse.json(
-        { error: "Product not found" },
-        { status: 404 }
-      );
+    if (!isProductPubliclyVisible(product)) {
+      return NextResponse.json({ error: "Product not found" }, { status: 404 });
     }
 
     return NextResponse.json(product);

@@ -6,11 +6,14 @@ import Link from "next/link";
 import Image from "next/image";
 import { CiSearch } from "react-icons/ci";
 import { useProductSearch } from "@/hooks/useProductSearch";
-import PriceFormat from "../PriceFormat";
+import ProductPrice from "../ProductPrice";
 import { ProductType } from "../../../type";
 import { motion, AnimatePresence } from "framer-motion";
+import {useTranslations} from "next-intl";
 
 const SearchInput = () => {
+  const t = useTranslations('Navigation');
+  const common = useTranslations('Common');
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
   const [isDesktopInputFocused, setIsDesktopInputFocused] = useState(false);
 
@@ -102,7 +105,7 @@ const SearchInput = () => {
               style={{ animationDelay: "300ms" }}
             ></div>
           </div>
-          <p className="text-sm text-gray-500 mt-2">Searching...</p>
+          <p className="text-sm text-gray-500 mt-2">{common('loading')}</p>
         </div>
       )}
 
@@ -147,10 +150,7 @@ const SearchInput = () => {
                   {item?.categories?.[0] || "Product"}
                 </p>
               </div>
-              <PriceFormat
-                amount={item?.price}
-                className="text-sm font-bold text-gray-900"
-              />
+              <ProductPrice product={item} className="text-sm" />
             </Link>
           ))}
         </div>
@@ -175,10 +175,7 @@ const SearchInput = () => {
               <p className="text-sm font-medium text-gray-700 flex-1 truncate">
                 {item?.title}
               </p>
-              <PriceFormat
-                amount={item?.price}
-                className="text-xs font-semibold text-gray-500"
-              />
+              <ProductPrice product={item} className="text-xs" />
             </Link>
           ))}
         </div>
@@ -216,7 +213,7 @@ const SearchInput = () => {
                   <input
                     ref={mobileInputRef}
                     type="text"
-                    placeholder="Search products..."
+                    placeholder={`${t('search')}…`}
                     className="flex-1 h-full outline-hidden text-gray-700 placeholder:text-gray-400 font-medium"
                     value={search}
                     onChange={handleSearchChange}
@@ -254,7 +251,7 @@ const SearchInput = () => {
           <input
             ref={desktopInputRef}
             type="text"
-            placeholder="Search for products..."
+            placeholder={`${t('search')}…`}
             className="flex-1 h-full px-3 outline-none bg-transparent text-sm text-gray-700 placeholder:text-gray-500"
             value={search}
             onChange={handleSearchChange}

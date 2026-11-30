@@ -7,6 +7,8 @@ import { adminDb } from "./firebase/admin";
 import { compare } from "bcryptjs";
 import { UserRole } from "./rbac/roles";
 import crypto from "crypto";
+import { databaseFailureMessage, getDatabaseFailureKind } from "./firebase/errorHandling";
+import { isFirestoreRequestCoolingDown, pauseFirestoreRequests } from "./firebase/requestCooldown";
 
 export const authOptions: NextAuthOptions = {
   secret: process.env.NEXTAUTH_SECRET,
@@ -25,14 +27,23 @@ export const authOptions: NextAuthOptions = {
         if (!credentials?.email || !credentials?.password) {
           return null;
         }
+        if (isFirestoreRequestCoolingDown("credentials-sign-in")) {
+          throw new Error(`Sign-in is unavailable. ${databaseFailureMessage("quota")}`);
+        }
 
         try {
 
           // Find user in Firestore
           const usersRef = adminDb.collection("users");
-          const querySnapshot = await usersRef
-            .where("email", "==", credentials.email)
+          const enteredEmail = credentials.email.trim();
+          let querySnapshot = await usersRef
+            .where("email", "==", enteredEmail.toLowerCase())
+            .limit(1)
             .get();
+          // Support older accounts created before email normalization.
+          if (querySnapshot.empty && enteredEmail !== enteredEmail.toLowerCase()) {
+            querySnapshot = await usersRef.where("email", "==", enteredEmail).limit(1).get();
+          }
 
           if (querySnapshot.empty) {
             return null;
@@ -148,7 +159,6 @@ export const authOptions: NextAuthOptions = {
           await userDoc.ref.update({
             loginAttempts: 0,
             lockUntil: null,
-            lastLogin: new Date().toISOString(),
             loginSessions: updatedSessions,
           });
 
@@ -158,10 +168,16 @@ export const authOptions: NextAuthOptions = {
             name: user.name,
             image: user.image,
             role: user.role || "user",
+            emailVerified: Boolean(user.emailVerified),
             sessionId,
           };
         } catch (error) {
           console.error("Auth error:", error);
+          const failureKind = getDatabaseFailureKind(error);
+          if (failureKind === "quota") pauseFirestoreRequests("credentials-sign-in");
+          if (failureKind !== "other") {
+            throw new Error(`Sign-in is unavailable. ${databaseFailureMessage(failureKind)}`);
+          }
           throw error;
         }
       },
@@ -208,26 +224,60 @@ export const authOptions: NextAuthOptions = {
   },
   callbacks: {
     async jwt({ token, user, account }) {
+      const authToken = token as typeof token & {
+        authDataCheckedAt?: number;
+        sessionId?: string;
+      };
+
       if (user) {
-        token.id = user.id;
-        token.role = user.role;
-        token.sessionId = (user as any).sessionId;
+        authToken.id = user.id;
+        authToken.role = user.role;
+        authToken.sessionId = (user as any).sessionId;
+        authToken.emailVerified = (user as any).emailVerified;
+        authToken.authDataCheckedAt = Date.now();
       }
 
-      // Fetch fresh user data from Firestore to sync role changes
-      if (token.id) {
+      // Recheck roles and revoked sessions once per minute instead of on every
+      // session request. Credentials already loaded the user during sign-in.
+      const now = Date.now();
+      if (
+        authToken.id &&
+        (!authToken.authDataCheckedAt || now - authToken.authDataCheckedAt >= 60_000)
+      ) {
         try {
-          const userDoc = await adminDb.collection("users").doc(token.id).get();
+          const usersRef = adminDb.collection("users");
+          let userDoc = await usersRef.doc(authToken.id).get();
+          // One-time migration for existing Google sessions whose token ID is
+          // the Google subject rather than the Firestore document ID.
+          if (!userDoc.exists && authToken.email) {
+            const legacyMatch = await usersRef
+              .where("email", "==", String(authToken.email).trim().toLowerCase())
+              .limit(1)
+              .get();
+            if (!legacyMatch.empty) userDoc = legacyMatch.docs[0];
+          }
           if (userDoc.exists) {
             const userData = userDoc.data();
-            token.role = userData?.role || "user";
-            token.name = userData?.name || token.name;
-            token.email = userData?.email || token.email;
-            token.image = userData?.image || token.image;
+            authToken.id = userDoc.id;
+            authToken.role = userData?.role || "user";
+            authToken.name = userData?.name || authToken.name;
+            authToken.email = userData?.email || authToken.email;
+            authToken.image = userData?.image || authToken.image;
+
+            if (authToken.sessionId) {
+              const sessions = userData?.loginSessions || [];
+              const currentSession = sessions.find(
+                (item: any) => item.id === authToken.sessionId
+              );
+              if (currentSession?.revoked) throw new Error("Session revoked");
+            }
           }
+          authToken.authDataCheckedAt = now;
         } catch (error) {
           console.error("Error fetching fresh user data:", error);
-          // Fall back to existing token data
+          if (error instanceof Error && error.message === "Session revoked") throw error;
+          // Keep the token usable if Firestore is temporarily unavailable.
+          authToken.authDataCheckedAt = now;
         }
       }
 
@@ -235,25 +285,6 @@ export const authOptions: NextAuthOptions = {
     },
     async session({ session, token }) {
       if (token) {
-        // Check if session is revoked
-        if (token.id && (token as any).sessionId) {
-          try {
-            const userDoc = await adminDb.collection("users").doc(token.id).get();
-            if (userDoc.exists) {
-              const userData = userDoc.data();
-              const sessions = userData?.loginSessions || [];
-              const currentSession = sessions.find((s: any) => s.id === (token as any).sessionId);
-              if (currentSession?.revoked) {
-                // Session is revoked, throw to invalidate
-                throw new Error("Session revoked");
-              }
-            }
-          } catch (error) {
-            console.error("Error checking session revocation:", error);
-            throw error;
-          }
-        }
-
         session.user.id = token.id as string;
         session.user.role = token.role as UserRole;
         session.user.emailVerified = token.emailVerified as boolean;
@@ -268,14 +299,19 @@ export const authOptions: NextAuthOptions = {
       // For OAuth providers, ensure user exists in Firestore
       if (account?.provider === "google") {
         try {
+          if (isFirestoreRequestCoolingDown("google-sign-in")) {
+            return `/auth/signin?error=${encodeURIComponent(databaseFailureMessage("quota"))}`;
+          }
           const usersRef = adminDb.collection("users");
-          const existingUser = await usersRef.where("email", "==", user.email).get();
+          const normalizedEmail = user.email?.trim().toLowerCase();
+          if (!normalizedEmail) return false;
+          const existingUser = await usersRef.where("email", "==", normalizedEmail).limit(1).get();
 
           if (existingUser.empty) {
             // Create user for OAuth
-            await usersRef.add({
+            const createdUser = await usersRef.add({
               name: user.name,
-              email: user.email,
+              email: normalizedEmail,
               image: user.image,
               role: "user",
               emailVerified: true,
@@ -296,15 +332,24 @@ export const authOptions: NextAuthOptions = {
               wishlist: [],
               loginSessions: [],
             });
+            (user as any).id = createdUser.id;
+            (user as any).role = "user";
+            (user as any).emailVerified = true;
           } else {
-            // Update last login for existing OAuth user
+            // Resolve the stable Firestore ID and role from the indexed email match.
             const userDoc = existingUser.docs[0];
-            await userDoc.ref.update({
-              lastLogin: new Date().toISOString(),
-            });
+            const userData = userDoc.data();
+            (user as any).id = userDoc.id;
+            (user as any).role = userData.role || "user";
+            (user as any).emailVerified = Boolean(userData.emailVerified);
           }
         } catch (error) {
           console.error("Error creating OAuth user:", error);
+          const failureKind = getDatabaseFailureKind(error);
+          if (failureKind === "quota") pauseFirestoreRequests("google-sign-in");
+          if (failureKind !== "other") {
+            return `/auth/signin?error=${encodeURIComponent(databaseFailureMessage(failureKind))}`;
+          }
           return false;
         }
       }

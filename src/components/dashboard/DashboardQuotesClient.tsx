@@ -345,10 +345,11 @@ if (response.status === 401 && errorData.code === 'USER_DELETED') {
       <div className="px-6 py-4 border-b border-gray-200 bg-gray-50">
         <div className="flex flex-col sm:flex-row gap-4">
           <div className="flex-1">
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="quotes-start-date" className="block text-sm font-medium text-gray-700 mb-1">
               Start Date
             </label>
             <input
+              id="quotes-start-date"
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
@@ -356,10 +357,11 @@ if (response.status === 401 && errorData.code === 'USER_DELETED') {
             />
           </div>
           <div className="flex-1">
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="quotes-end-date" className="block text-sm font-medium text-gray-700 mb-1">
               End Date
             </label>
             <input
+              id="quotes-end-date"
               type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
@@ -377,6 +379,7 @@ if (response.status === 401 && errorData.code === 'USER_DELETED') {
               <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-12">
                 <input
                   type="checkbox"
+                  aria-label="Select all quotes"
                   checked={selectAll}
                   onChange={handleSelectAll}
                   className="w-4 h-4 text-theme-color bg-gray-100 border-gray-300 focus:ring-theme-color focus:ring-2 accent-theme-color disabled:opacity-50"
@@ -409,6 +412,7 @@ if (response.status === 401 && errorData.code === 'USER_DELETED') {
                 <td className="px-3 py-4 whitespace-nowrap">
                   <input
                     type="checkbox"
+                    aria-label={`Select quote ${quote.id}`}
                     checked={selectedQuotes.includes(quote.id)}
                     onChange={() => handleSelectQuote(quote.id)}
                     className="w-4 h-4 text-theme-color bg-gray-100 border-gray-300 focus:ring-theme-color focus:ring-2 accent-theme-color disabled:opacity-50"

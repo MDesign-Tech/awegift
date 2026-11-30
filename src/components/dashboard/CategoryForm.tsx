@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { FiLoader, FiUpload, FiX } from "react-icons/fi";
 import { toast } from "react-hot-toast";
 import { CategoryType } from "../../../type";
@@ -25,6 +25,7 @@ interface CategoryFormProps {
 
 export default function CategoryForm({ category, onCancel, onSuccess, refetchCategories }: CategoryFormProps) {
   const [loading, setLoading] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
   const [formData, setFormData] = useState({
     name: "",
     slug: "",
@@ -60,7 +61,12 @@ export default function CategoryForm({ category, onCancel, onSuccess, refetchCat
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validateForm()) return;
+    if (!validateForm()) {
+      window.setTimeout(() => {
+        formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+      }, 0);
+      return;
+    }
 
     setLoading(true);
     try {
@@ -113,33 +119,41 @@ if (response.status === 401 && errorData.code === 'USER_DELETED') {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-6">
       {/* Basic Information */}
       <div>
         <h3 className="text-lg font-medium text-gray-900 mb-4">Category Information</h3>
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label htmlFor="category-name" className="block text-sm font-medium text-gray-700 mb-2">
               Name *
             </label>
             <input
+              id="category-name"
               type="text"
               value={formData.name}
+              required
+              aria-invalid={Boolean(errors.name)}
+              aria-describedby={errors.name ? "category-name-error" : undefined}
               onChange={(e) => handleInputChange("name", e.target.value)}
               className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-theme-color text-sm sm:text-base ${errors.name ? "border-red-500" : "border-gray-300"
                 }`}
               placeholder="Category name"
             />
             {errors.name && (
-              <p className="text-red-500 text-sm mt-1">{errors.name}</p>
+              <p id="category-name-error" role="alert" className="text-red-500 text-sm mt-1">{errors.name}</p>
             )}
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label htmlFor="category-description" className="block text-sm font-medium text-gray-700 mb-2">
               Description *
             </label>
             <textarea
+              id="category-description"
               value={formData.description}
+              required
+              aria-invalid={Boolean(errors.description)}
+              aria-describedby={errors.description ? "category-description-error" : undefined}
               onChange={(e) => handleInputChange("description", e.target.value)}
               rows={4}
               className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-theme-color text-sm sm:text-base ${errors.description ? "border-red-500" : "border-gray-300"
@@ -147,7 +161,7 @@ if (response.status === 401 && errorData.code === 'USER_DELETED') {
               placeholder="Category description for SEO and UI"
             />
             {errors.description && (
-              <p className="text-red-500 text-sm mt-1">{errors.description}</p>
+              <p id="category-description-error" role="alert" className="text-red-500 text-sm mt-1">{errors.description}</p>
             )}
           </div>
 
@@ -164,7 +178,7 @@ if (response.status === 401 && errorData.code === 'USER_DELETED') {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Category Image</label>
+            <p className="block text-sm font-medium text-gray-700 mb-2">Category Image</p>
 
             {/* Image Upload */}
             <CldUploadWidget
@@ -220,6 +234,7 @@ if (response.status === 401 && errorData.code === 'USER_DELETED') {
                     onClick={() => handleInputChange("image", "")}
                     className="absolute -top-2 -right-2 bg-red-600 text-white rounded-full p-1 hover:bg-red-700"
                     title="Remove image"
+                    aria-label="Remove category image"
                   >
                     <FiX className="h-3 w-3" />
                   </button>

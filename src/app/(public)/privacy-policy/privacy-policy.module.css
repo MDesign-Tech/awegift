@@ -1,0 +1,49 @@
+.page {
+  --policy-background: #f9fafb;
+  --policy-surface: #ffffff;
+  --policy-heading: #111827;
+  --policy-copy: #374151;
+  --policy-border: #e5e7eb;
+  background-color: var(--policy-background);
+  color: var(--policy-heading);
+}
+
+.page :global(article),
+.page :global(nav) {
+  border-color: var(--policy-border);
+  background-color: var(--policy-surface);
+}
+
+.page :global(h1),
+.page :global(h2),
+.page :global(strong) {
+  color: var(--policy-heading);
+}
+
+.page :global(p),
+.page :global(li),
+.page :global(address) {
+  color: var(--policy-copy);
+}
+
+.page :global(nav a) {
+  color: var(--policy-copy);
+}
+
+.page :global(nav a[aria-current="location"]) {
+  background-color: #fff7ed;
+  color: #c2410c;
+}
+
+:global(.dark) .page {
+  --policy-background: #030712;
+  --policy-surface: #111827;
+  --policy-heading: #f9fafb;
+  --policy-copy: #d1d5db;
+  --policy-border: #1f2937;
+}
+
+:global(.dark) .page :global(nav a[aria-current="location"]) {
+  background-color: #431407;
+  color: #fdba74;
+}

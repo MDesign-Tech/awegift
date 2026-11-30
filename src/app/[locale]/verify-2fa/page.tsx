@@ -158,7 +158,7 @@ export default function Verify2FAPage() {
           {/* Additional Info */}
           <div className="text-center space-y-4">
             <p className="text-sm text-gray-600">
-              Can't access your authenticator app?{" "}
+              Can&apos;t access your authenticator app?{" "}
               <button
                 onClick={handleResend}
                 className="text-theme-color hover:text-accent-color font-medium"

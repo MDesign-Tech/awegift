@@ -43,7 +43,6 @@ export function generateSEO(options: SEOOptions = {}): Metadata {
   const fullTitle = title.toLowerCase().includes(SITE_NAME.toLowerCase())
     ? title
     : `${title} | ${SITE_NAME}`;
-  const canonical = new URL(url || "/", SITE_URL).href;
   const imageUrl = new URL(image, SITE_URL).href;
 
   const metadata: Metadata = {
@@ -65,7 +64,6 @@ export function generateSEO(options: SEOOptions = {}): Metadata {
     openGraph: {
       title: fullTitle,
       description,
-      url: canonical,
       siteName: SITE_NAME,
       images: [
         {
@@ -84,9 +82,6 @@ export function generateSEO(options: SEOOptions = {}): Metadata {
       title: fullTitle,
       description,
       images: [imageUrl],
-    },
-    alternates: {
-      canonical,
     },
   };
 

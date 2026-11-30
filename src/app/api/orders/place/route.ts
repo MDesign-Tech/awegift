@@ -7,6 +7,7 @@ import { authOptions } from "@/lib/auth";
 import { ORDER_STATUSES, PAYMENT_METHODS, PAYMENT_STATUSES } from "@/lib/orderStatus";
 import { UserRole } from "@/lib/rbac/roles";
 import { isValidProductQuantity } from "@/lib/productLimits";
+import { getProductUnitPrice, isProductPubliclyVisible } from "@/lib/productPricing";
 import {
   createOrderPlacedNotification,
   createAdminOrderAlertNotification,
@@ -82,19 +83,32 @@ export async function POST(request: NextRequest) {
         if (!productSnapshot.exists) return null;
 
         const product = productSnapshot.data()!;
-        const price = Number(product.price);
+        const selectedVariationId = typeof item.selectedVariationId === "string" ? item.selectedVariationId : undefined;
+        const variation = selectedVariationId
+          ? product.variations?.find((candidate: any) => candidate.id === selectedVariationId)
+          : undefined;
+        if (product.variations?.length && !variation) return null;
+        if (product.pricingType === "request" || (product.pricingType === "range" && variation?.price === undefined)) return null;
+        const priceProduct = variation?.price !== undefined
+          ? { ...product, pricingType: "fixed", price: variation.price }
+          : product;
+        const price = getProductUnitPrice(priceProduct, variation);
+        const availableProduct = variation
+          ? { ...product, stock: variation.stock ?? product.stock, isUnlimitedStock: variation.isUnlimitedStock ?? product.isUnlimitedStock }
+          : product;
         if (
-          product.isActive === false ||
+          !isProductPubliclyVisible(product) ||
+          price === null ||
           !Number.isFinite(price) ||
           price < 0 ||
           (product.currency && product.currency !== "RWF") ||
-          !isValidProductQuantity(product, Number(item.quantity))
+          !isValidProductQuantity(availableProduct, Number(item.quantity))
         ) {
           return null;
         }
         return {
           productId: productSnapshot.id,
-          title: String(product.title || "Product"),
+          title: `${String(product.title || "Product")}${variation?.name ? ` — ${variation.name}` : ""}`,
           price,
           quantity: Number(item.quantity),
           thumbnail:
@@ -103,7 +117,8 @@ export async function POST(request: NextRequest) {
               : Array.isArray(product.images) && typeof product.images[0] === "string"
                 ? product.images[0]
                 : "",
-          sku: typeof product.sku === "string" ? product.sku : "",
+          sku: typeof variation?.sku === "string" ? variation.sku : typeof product.sku === "string" ? product.sku : "",
+          ...(variation ? { selectedVariationId: variation.id, selectedVariationName: variation.name } : {}),
         };
       }),
     );

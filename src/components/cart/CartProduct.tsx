@@ -12,7 +12,7 @@ import { FaCheck } from "react-icons/fa";
 const CartProduct = ({ product }: { product: ProductType }) => {
   const dispatch = useDispatch();
   const handleRemoveProduct = () => {
-    dispatch(removeFromCart(product?.id));
+    dispatch(removeFromCart({ id: product?.id, variationId: product?.selectedVariationId }));
     toast.success(`${product?.title.substring(0, 20)} deleted successfully!`);
   };
   return (
@@ -58,9 +58,10 @@ const CartProduct = ({ product }: { product: ProductType }) => {
             <p className="text-xs">
               Category: <span className="font-medium">{product?.categories && product.categories.length > 0 ? product.categories.join(", ") : "No category"}</span>
             </p>
+            {product.selectedVariationName && <p className="text-xs">Option: <span className="font-medium">{product.selectedVariationName}</span></p>}
             <div className="flex flex-wrap items-center gap-4 mt-2">
               <PriceFormat
-                amount={product?.price * product?.quantity!}
+                amount={Number(product?.price ?? 0) * product?.quantity!}
                 className="text-base font-semibold"
               />
               <AddToCartButton

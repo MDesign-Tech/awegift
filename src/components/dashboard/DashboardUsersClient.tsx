@@ -333,6 +333,7 @@ if (response.status === 401 && errorData.code === 'USER_DELETED') {
               <th className="px-4 sm:px-6 py-3 text-left">
                 <input
                   type="checkbox"
+                  aria-label="Select all eligible users"
                   checked={selectAll}
                   onChange={handleSelectAll}
                   disabled={currentUsers.filter((user) => user.id !== session?.user?.id).length === 0}
@@ -365,6 +366,7 @@ if (response.status === 401 && errorData.code === 'USER_DELETED') {
                 <td className="px-4 sm:px-6 py-4">
                   <input
                     type="checkbox"
+                    aria-label={`Select ${user.name || user.email}`}
                     checked={selectedUsers.includes(user.id)}
                     onChange={() => handleSelectUser(user.id)}
                     disabled={user.id === session?.user?.id || user.role === "admin"}

@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import Providers from "../components/Providers";
-import WhatsAppButton from "../components/WhatsAppButton";
 import { generateSEO, SITE_URL } from "@/lib/seo";
+import { getLocale } from "next-intl/server";
 
 const baseMetadata = generateSEO({
   title: "AweGift | Personalized Products, Printing & Branding in Rwanda",
@@ -25,6 +25,7 @@ const baseMetadata = generateSEO({
 
 export const metadata: Metadata = {
   ...baseMetadata,
+  alternates: { canonical: "/en", languages: { en: "/en", fr: "/fr", rw: "/rw" } },
   metadataBase: new URL(SITE_URL),
   applicationName: "AweGift",
   icons: {
@@ -39,16 +40,36 @@ export const viewport: Viewport = {
   initialScale: 1.0,
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = await getLocale();
   return (
-    <html lang="en">
+    <html lang={locale} data-theme="light" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(() => {
+              const root = document.documentElement;
+              let preference = "light";
+              try {
+                const saved = localStorage.getItem("awegift-theme-preference");
+                if (saved === "light" || saved === "dark" || saved === "system") preference = saved;
+              } catch {}
+              const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+              const resolved = preference === "system" ? (prefersDark ? "dark" : "light") : preference;
+              root.dataset.theme = preference;
+              root.classList.toggle("dark", resolved === "dark");
+              root.classList.toggle("light", resolved === "light");
+              root.style.colorScheme = resolved;
+            })();`,
+          }}
+        />
+      </head>
       <body suppressHydrationWarning>
         <Providers>{children}</Providers>
-        <WhatsAppButton />
       </body>
     </html>
   );

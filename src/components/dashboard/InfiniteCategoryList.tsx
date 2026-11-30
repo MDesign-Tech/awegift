@@ -230,7 +230,7 @@ const InfiniteCategoryList = ({
         <tbody>
           <tr>
             <td colSpan={5} className="px-6 py-8 text-center text-gray-500">
-              You've reached the end of the categories list.
+              You&apos;ve reached the end of the categories list.
             </td>
           </tr>
         </tbody>

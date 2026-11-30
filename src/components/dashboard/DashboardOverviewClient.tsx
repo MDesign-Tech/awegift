@@ -1,183 +1,32 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useSession } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  FiUsers,
-  FiShoppingBag,
-  FiDollarSign,
-  FiPackage,
-  FiTrendingUp,
-  FiClock,
-} from "react-icons/fi";
-import { StatsSkeleton, DashboardCardSkeleton } from "./Skeletons";
-import { hasPermission, getDefaultDashboardRoute } from "@/lib/rbac/roles";
-import { useUserSync } from "@/hooks/useUserSync";
-import PriceFormat from "@/components/PriceFormat";
-import AccessDenied from "./AccessDenied";
-import { apiFetch } from "@/lib/fetcher";
+import { FiAlertTriangle, FiArrowUpRight, FiBox, FiCreditCard, FiDollarSign, FiDownload, FiMail, FiPackage, FiRefreshCw, FiShoppingBag, FiUsers } from "react-icons/fi";
+import { formatDashboardCurrency, RankingList, RevenueChart, StatusChart, Trend, type SalesPoint, type StatusPoint } from "./DashboardVisuals";
 
+type DashboardData={generatedAt:string;range:string;metrics:{totalRevenue:number;todaySales:number;todaySalesTrend:number|null;totalOrders:number;orders30DaysTrend:number|null;pendingOrders:number;pendingPayments:number;completedOrders:number;totalCustomers:number;customers30DaysTrend:number|null;productsInStock:number;stockUnits:number;lowStockCount:number;outOfStockCount:number;newContactMessages:number};sales:SalesPoint[];orderStatuses:StatusPoint[];paymentStatuses:StatusPoint[];topProducts:{id:string;name:string;quantity:number;revenue:number}[];revenueByCategory:{name:string;value:number}[];recentOrders:{id:string;customer:string;items:string;itemCount:number;date:string|null;amount:number;currency:string;orderStatus:string;paymentStatus:string}[];activities:{id:string;type:string;title:string;detail:string;date:string;href:string}[];lowStock:{id:string;title:string;stock:number;threshold:number;status:string}[]};
+const dateText=(value:string|null)=>value?new Date(value).toLocaleString("en-ZA",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"—";
+const statusBadge=(value:string)=>value==='paid'||value==='completed'?'bg-emerald-50 text-emerald-700':value==='pending'?'bg-amber-50 text-amber-700':value==='failed'||value==='cancelled'?'bg-red-50 text-red-700':'bg-blue-50 text-blue-700';
+const activityStyle=(type:string)=>type.includes('failed')?'bg-red-50 text-red-600':type.includes('success')?'bg-emerald-50 text-emerald-700':type==='contact'?'bg-orange-50 text-theme-color':type==='customer'?'bg-blue-50 text-blue-600':'bg-gray-100 text-gray-600';
 
-interface Stats {
-  totalUsers: number;
-  totalOrders: number;
-  totalRevenue: number;
-  todayRevenue: number;
-  totalProducts: number;
-  pendingOrders: number;
-  completedOrders: number;
+export default function DashboardOverviewClient(){
+ const [range,setRange]=useState('month');const [data,setData]=useState<DashboardData|null>(null);const [loading,setLoading]=useState(true);const [refreshing,setRefreshing]=useState(false);const [error,setError]=useState('');
+ const load=useCallback(async(refresh=false)=>{if(refresh)setRefreshing(true);else setLoading(true);setError('');try{const response=await fetch('/api/admin/dashboard?range='+range,{cache:'no-store'});const result=await response.json();if(!response.ok)throw new Error(result.error||'Could not load dashboard data');setData(result)}catch(cause){setError(cause instanceof Error?cause.message:'Could not load dashboard data')}finally{setLoading(false);setRefreshing(false)}},[range]);
+ useEffect(()=>{void load()},[load]);
+ function exportCsv(){if(!data)return;const rows=[['AweGift dashboard export',new Date().toISOString()],['Metric','Value'],['Total revenue',data.metrics.totalRevenue],['Sales today',data.metrics.todaySales],['Total orders',data.metrics.totalOrders],['Pending orders',data.metrics.pendingOrders],['Pending payments',data.metrics.pendingPayments],['Completed orders',data.metrics.completedOrders],['Customers',data.metrics.totalCustomers],['Products in stock',data.metrics.productsInStock],[],['Period','Revenue','Paid orders','New customers'],...data.sales.map(x=>[x.label,x.revenue,x.orders,x.customers])];const csv=rows.map(row=>row.map(value=>'"'+String(value??'').replaceAll('"','""')+'"').join(',')).join(String.fromCharCode(13,10));const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const anchor=document.createElement('a');anchor.href=url;anchor.download='awegift-dashboard-'+new Date().toISOString().slice(0,10)+'.csv';anchor.click();URL.revokeObjectURL(url)}
+ if(error&&!data)return <div className="rounded-2xl border border-red-100 bg-red-50 p-8 text-center"><p className="font-medium text-red-800">Dashboard data could not be loaded</p><p className="mt-1 text-sm text-red-700">{error}</p><button onClick={()=>void load()} className="mt-4 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm">Try again</button></div>;
+ const metrics=data?.metrics;const cards=[{label:'Total revenue',value:metrics?formatDashboardCurrency(metrics.totalRevenue):'—',sub:'Confirmed payments, all time',icon:FiDollarSign,tone:'bg-blue-50 text-blue-700',trend:null as number|null},{label:"Today's sales",value:metrics?formatDashboardCurrency(metrics.todaySales):'—',sub:'Compared with yesterday',icon:FiCreditCard,tone:'bg-emerald-50 text-emerald-700',trend:metrics?.todaySalesTrend??null},{label:'Total orders',value:metrics?.totalOrders.toLocaleString()??'—',sub:'All-time total · 30-day change',icon:FiShoppingBag,tone:'bg-orange-50 text-theme-color',trend:metrics?.orders30DaysTrend??null},{label:'Pending orders',value:metrics?.pendingOrders.toLocaleString()??'—',sub:'Awaiting processing',icon:FiPackage,tone:'bg-amber-50 text-amber-700',trend:null},{label:'Pending payments',value:metrics?.pendingPayments.toLocaleString()??'—',sub:'Awaiting confirmation',icon:FiCreditCard,tone:'bg-rose-50 text-rose-700',trend:null},{label:'Completed orders',value:metrics?.completedOrders.toLocaleString()??'—',sub:'Successfully fulfilled',icon:FiBox,tone:'bg-teal-50 text-teal-700',trend:null},{label:'Customers',value:metrics?.totalCustomers.toLocaleString()??'—',sub:'Registered · 30-day change',icon:FiUsers,tone:'bg-indigo-50 text-indigo-700',trend:metrics?.customers30DaysTrend??null},{label:'Products in stock',value:metrics?.productsInStock.toLocaleString()??'—',sub:(metrics?.stockUnits||0).toLocaleString()+' available units',icon:FiPackage,tone:'bg-sky-50 text-sky-700',trend:null}];
+ return <div className="space-y-5 sm:space-y-6">
+  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><div><h2 className="text-base font-semibold text-gray-900">Your store at a glance</h2><p className="mt-1 text-xs text-gray-500">Sales, orders, and customers from your AweGift records</p></div><div className="flex flex-wrap items-center gap-2"><label htmlFor="dashboard-range" className="sr-only">Sales chart period</label><select id="dashboard-range" value={range} onChange={e=>setRange(e.target.value)} className="h-9 rounded-lg border border-gray-200 bg-white px-3 text-xs font-medium text-gray-700 outline-none focus:border-theme-color"><option value="day">Today</option><option value="week">This week</option><option value="month">Last 30 days</option><option value="year">This year</option></select><button onClick={()=>void load(true)} disabled={refreshing} className="inline-flex h-9 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"><FiRefreshCw className={refreshing?'animate-spin':''}/>Refresh</button><button onClick={exportCsv} disabled={!data} className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#129a84] px-3 text-xs font-semibold text-white hover:bg-[#0c806e] disabled:opacity-50"><FiDownload/>Export</button></div></div>
+  {error&&<p role="alert" className="rounded-lg bg-amber-50 px-4 py-2 text-xs text-amber-800">Some dashboard sections could not refresh: {error}</p>}
+  <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">{cards.map(card=>{const Icon=card.icon;return <article key={card.label} className="relative overflow-hidden rounded-2xl border border-gray-100 bg-white p-4 shadow-[0_4px_18px_rgba(16,24,40,.045)] sm:p-5"><div className="flex items-start justify-between gap-2"><p className="text-xs font-medium text-gray-500">{card.label}</p><span className={'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg '+card.tone}><Icon className="h-4 w-4"/></span></div><p className="mt-3 truncate text-xl font-semibold tracking-tight text-gray-900 sm:text-2xl">{loading&&!data?'…':card.value}</p><div className="mt-2 flex flex-wrap items-center gap-1.5"><Trend value={card.trend}/><span className="text-[10px] text-gray-400">{card.sub}</span></div></article>})}</div>
+  <div className="grid gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(260px,.8fr)]"><section className="rounded-2xl border border-gray-100 bg-white p-4 shadow-[0_4px_18px_rgba(16,24,40,.04)] sm:p-5"><div className="mb-3 flex items-start justify-between"><div><h3 className="text-sm font-semibold text-gray-900">Sales performance</h3><p className="mt-1 text-xs text-gray-400">Confirmed revenue across the selected period</p></div><span className="rounded-md bg-emerald-50 px-2 py-1 text-[10px] font-medium text-emerald-700">Revenue</span></div>{loading&&!data?<div className="h-56 animate-pulse rounded-lg bg-gray-50"/>:<RevenueChart data={data?.sales||[]} label="Confirmed revenue"/>}<div className="mt-1 flex flex-wrap justify-between gap-3 border-t border-gray-100 pt-3 text-[11px] text-gray-500"><span>{range==='day'?'Hourly sales':range==='week'?'Daily sales this week':range==='month'?'Daily sales over the last 30 days':'Monthly sales this year'}</span><span>{metrics?formatDashboardCurrency(metrics.totalRevenue)+' total received':''}</span></div></section><StatusChart title="Orders by status" items={data?.orderStatuses||[]}/></div>
+  <div className="grid gap-5 xl:grid-cols-3"><StatusChart title="Payments by status" items={data?.paymentStatuses||[]}/><RankingList title="Best-selling products" items={(data?.topProducts||[]).map(x=>({name:x.name,value:x.quantity,detail:formatDashboardCurrency(x.revenue)+' revenue'}))} kind="count" emptyLabel="Paid orders will populate product rankings."/><RankingList title="Revenue by category" items={(data?.revenueByCategory||[]).map(x=>({name:x.name,value:x.value}))} kind="currency" emptyLabel="Paid product sales will appear here."/></div>
+  <div className="grid gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(280px,.85fr)]"><section className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-[0_4px_18px_rgba(16,24,40,.04)]"><div className="flex items-center justify-between border-b border-gray-100 px-4 py-4 sm:px-5"><div><h3 className="text-sm font-semibold text-gray-900">Recent orders</h3><p className="mt-1 text-xs text-gray-400">Latest customer purchases</p></div><Link href="/dashboard/orders" className="text-xs font-semibold text-theme-color hover:underline">All orders →</Link></div>{!data?.recentOrders.length&&!loading?<p className="p-8 text-center text-sm text-gray-400">Orders will appear here when customers check out.</p>:<div className="overflow-x-auto"><table className="min-w-[760px] w-full text-left text-xs"><thead className="bg-gray-50 text-[10px] uppercase tracking-wide text-gray-400"><tr>{['Order','Customer','Items','Date','Total','Payment','Status',''].map(x=><th key={x||'action'} className="px-3 py-3 font-semibold">{x}</th>)}</tr></thead><tbody className="divide-y divide-gray-100">{(data?.recentOrders||[]).map(order=><tr key={order.id} className="hover:bg-gray-50/80"><td className="px-3 py-3 font-mono font-medium text-gray-700">{order.id.slice(0,12)}</td><td className="max-w-32 truncate px-3 py-3 font-medium text-gray-800">{order.customer}</td><td className="max-w-32 truncate px-3 py-3 text-gray-500" title={order.items}>{order.items||order.itemCount+' items'}</td><td className="whitespace-nowrap px-3 py-3 text-gray-500">{dateText(order.date)}</td><td className="whitespace-nowrap px-3 py-3 font-semibold text-gray-800">{formatDashboardCurrency(order.amount)}</td><td className="px-3 py-3"><Link href={'/dashboard/payments?q='+encodeURIComponent(order.id)} className={'rounded-full px-2 py-1 text-[10px] font-medium '+statusBadge(order.paymentStatus)}>{order.paymentStatus}</Link></td><td className="px-3 py-3"><span className={'rounded-full px-2 py-1 text-[10px] font-medium '+statusBadge(order.orderStatus)}>{order.orderStatus}</span></td><td className="px-3 py-3"><Link href={'/dashboard/orders?q='+encodeURIComponent(order.id)} className="font-semibold text-theme-color hover:underline">View</Link></td></tr>)}</tbody></table></div>}</section>
+   <section className="rounded-2xl border border-gray-100 bg-white p-4 shadow-[0_4px_18px_rgba(16,24,40,.04)] sm:p-5"><div className="flex items-center justify-between"><div><h3 className="text-sm font-semibold text-gray-900">Recent activity</h3><p className="mt-1 text-xs text-gray-400">Latest changes across your store</p></div><FiRefreshCw className={'h-4 w-4 text-gray-400 '+(refreshing?'animate-spin':'')}/></div>{!data?.activities.length&&!loading?<p className="py-8 text-center text-sm text-gray-400">No activity yet.</p>:<div className="mt-4 space-y-1">{(data?.activities||[]).slice(0,7).map(item=><Link key={item.id} href={item.href} className="flex gap-3 rounded-xl px-2 py-2.5 hover:bg-gray-50"><span className={'mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full '+activityStyle(item.type)}><ActivityIcon type={item.type}/></span><span className="min-w-0 flex-1"><span className="block text-xs font-medium text-gray-800">{item.title}</span><span className="block truncate text-[10px] text-gray-500">{item.detail}</span></span><time className="shrink-0 text-[9px] text-gray-400">{new Date(item.date).toLocaleTimeString('en-ZA',{hour:'2-digit',minute:'2-digit'})}</time></Link>)}</div>}</section></div>
+  <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(280px,.85fr)]"><section className="rounded-2xl border border-gray-100 bg-white p-4 shadow-[0_4px_18px_rgba(16,24,40,.04)] sm:p-5"><div className="flex items-center justify-between"><div><h3 className="text-sm font-semibold text-gray-900">Customer growth</h3><p className="mt-1 text-xs text-gray-400">New customer registrations by period</p></div><FiUsers className="h-4 w-4 text-indigo-500"/></div>{loading&&!data?<div className="mt-3 h-40 animate-pulse rounded bg-gray-50"/>:<RevenueChart data={data?.sales||[]} series="customers" color="#5273c8" label="New customer registrations"/>}</section><section className="rounded-2xl border border-gray-100 bg-white p-4 shadow-[0_4px_18px_rgba(16,24,40,.04)] sm:p-5"><div className="flex items-start justify-between"><div><h3 className="text-sm font-semibold text-gray-900">Stock alerts</h3><p className="mt-1 text-xs text-gray-400">{metrics?.outOfStockCount||0} out of stock · {metrics?.lowStockCount||0} low</p></div><Link href="/dashboard/products" className="text-xs font-semibold text-theme-color hover:underline">Manage stock →</Link></div>{!data?.lowStock.length&&!loading?<div className="mt-5 rounded-xl bg-emerald-50 p-4 text-center text-xs text-emerald-800">All tracked products are above their low-stock thresholds.</div>:<div className="mt-3 divide-y divide-gray-100">{(data?.lowStock||[]).slice(0,5).map(product=><Link key={product.id} href="/dashboard/products" className="flex items-center gap-3 py-3"><span className={'flex h-8 w-8 items-center justify-center rounded-lg '+(product.stock<=0?'bg-red-50 text-red-600':'bg-amber-50 text-amber-700')}><FiAlertTriangle className="h-4 w-4"/></span><span className="min-w-0 flex-1"><span className="block truncate text-xs font-medium text-gray-800">{product.title}</span><span className="text-[10px] text-gray-400">Threshold {product.threshold}</span></span><span className={'text-xs font-semibold '+(product.stock<=0?'text-red-600':'text-amber-700')}>{product.stock<=0?'Out of stock':product.stock+' left'}</span></Link>)}</div>}</section></div>
+  <p className="text-right text-[10px] text-gray-400">Data refreshed {data?.generatedAt?new Date(data.generatedAt).toLocaleTimeString('en-ZA',{hour:'2-digit',minute:'2-digit'}):'—'}</p>
+ </div>
 }
-
-export default function DashboardOverviewClient() {
-  const { data: session } = useSession();
-  const router = useRouter();
-  const { user, isLoading: userLoading } = useUserSync();
-  const [stats, setStats] = useState<Stats | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  const userRole = user?.role || "user";
-
-  useEffect(() => {
-    if (userRole && !userLoading) {
-      fetchStats();
-    }
-  }, [userRole, userLoading]);
-
-  const fetchStats = async () => {
-    try {
-      setLoading(true);
-      const response = await apiFetch("/api/admin/stats");
-      if (response) {
-        const data = response as Stats;
-        // Ensure numeric values are properly converted
-        // Example normalization
-        
-        const normalizedStats = {
-          ...data,
-          totalRevenue: Number(data.totalRevenue) || 0,
-          todayRevenue: Number(data.todayRevenue) || 0,
-          totalOrders: Number(data.totalOrders) || 0,
-          completedOrders: Number(data.completedOrders) || 0,
-          pendingOrders: Number(data.pendingOrders) || 0,
-          totalUsers: Number(data.totalUsers) || 0,
-          totalProducts: Number(data.totalProducts) || 0,
-        };
-
-        setStats(normalizedStats);
-      }
-    } catch (error) {
-      console.error("Error fetching admin stats:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Check if user has permission to view overview data
-  const canViewOverview = userRole && hasPermission(userRole as any, "canViewOverview");
-
-  if (loading) {
-    return (
-      <div className="space-y-8">
-        <StatsSkeleton />
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <DashboardCardSkeleton />
-          <DashboardCardSkeleton />
-        </div>
-      </div>
-    );
-  }
-
-  // Show access denied message for roles without overview permissions
-  if (!canViewOverview) {
-    return <AccessDenied />;
-  }
-
-  return (
-    <div className="space-y-8">
-      {/* Completed Orders - For roles that can view orders */}
-      {userRole && hasPermission(userRole as any, "canViewOverview") && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-
-          <div className="bg-white p-6 rounded-lg shadow hover:shadow-md transition-shadow">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm font-medium text-gray-500">Total Users</h3>
-              <FiUsers className="h-6 w-6 text-theme-color" />
-            </div>
-            <div className="text-2xl font-bold text-gray-900">
-              {stats?.totalUsers || 0}
-            </div>
-            <p className="text-xs text-gray-500 mt-1">Registered users</p>
-          </div>
-
-          <div className="bg-white p-6 rounded-lg shadow hover:shadow-md transition-shadow">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm font-medium text-gray-500">Total Orders</h3>
-              <FiShoppingBag className="h-6 w-6 text-green-600" />
-            </div>
-            <div className="text-2xl font-bold text-gray-900">
-              {stats?.totalOrders || 0}
-            </div>
-            <p className="text-xs text-gray-500 mt-1">All time orders</p>
-          </div>
-
-
-
-          <div className="bg-white p-6 rounded-lg shadow hover:shadow-md transition-shadow">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm font-medium text-gray-500">Total Revenue</h3>
-              <FiDollarSign className="h-6 w-6 text-emerald-600" />
-            </div>
-            <div className="text-2xl font-bold text-gray-900">
-              <PriceFormat amount={stats?.totalRevenue || 0} />
-            </div>
-            <p className="text-xs text-gray-500 mt-1">Total earnings</p>
-          </div>
-
-          <div className="bg-white p-6 rounded-lg shadow hover:shadow-md transition-shadow">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm font-medium text-gray-500">
-                Total Products
-              </h3>
-              <FiPackage className="h-6 w-6 text-purple-600" />
-            </div>
-            <div className="text-2xl font-bold text-gray-900">
-              {stats?.totalProducts}
-            </div>
-            <p className="text-xs text-gray-500 mt-1">Available products</p>
-          </div>
-
-
-          <div className="bg-white p-6 rounded-lg shadow hover:shadow-md transition-shadow">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm font-medium text-gray-500">
-                Pending Orders
-              </h3>
-              <FiClock className="h-6 w-6 text-yellow-600" />
-            </div>
-            <div className="text-2xl font-bold text-gray-900">
-              {stats?.pendingOrders || 0}
-            </div>
-            <p className="text-xs text-gray-500 mt-1">Awaiting processing</p>
-          </div>
-
-
-          <div className="bg-white p-6 rounded-lg shadow hover:shadow-md transition-shadow">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm font-medium text-gray-500">
-                Completed Orders
-              </h3>
-              <FiTrendingUp className="h-6 w-6 text-theme-color" />
-            </div>
-            <div className="text-2xl font-bold text-gray-900">
-              {stats?.completedOrders || 0}
-            </div>
-            <p className="text-xs text-gray-500 mt-1">Successfully fulfilled</p>
-          </div>
-
-        </div>
-      )}
-    </div>
-  );
-}
+function ActivityIcon({type}:{type:string}){if(type==='customer')return <FiUsers className="h-3.5 w-3.5"/>;if(type==='contact')return <FiMail className="h-3.5 w-3.5"/>;if(type==='payment-success'||type==='payment-failed')return <FiCreditCard className="h-3.5 w-3.5"/>;if(type==='product'||type==='product-update')return <FiBox className="h-3.5 w-3.5"/>;return <FiArrowUpRight className="h-3.5 w-3.5"/>}

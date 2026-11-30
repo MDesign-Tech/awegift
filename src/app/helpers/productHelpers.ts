@@ -1,4 +1,5 @@
 import { ProductType } from "../../../type";
+import { getProductSortPrice } from "@/lib/productPricing";
 
 // Helper function to get best sellers (products with high rating and good reviews)
 export const getBestSellers = (products: ProductType[]): ProductType[] => {
@@ -46,7 +47,7 @@ export const getOffers = (products: ProductType[]): ProductType[] => {
 
   // Fallback: if no discounts available, get lowest priced products
   if (offers.length < 8) {
-    offers = products.sort((a, b) => a.price - b.price).slice(0, 8);
+    offers = products.sort((a, b) => getProductSortPrice(a) - getProductSortPrice(b)).slice(0, 8);
   }
 
   return offers.slice(0, 8);

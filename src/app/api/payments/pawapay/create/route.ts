@@ -14,6 +14,7 @@ import {
   validatePawapayRedirectUrl,
 } from "@/lib/payments/pawapay";
 import { isValidProductQuantity } from "@/lib/productLimits";
+import { getProductUnitPrice, isProductPubliclyVisible } from "@/lib/productPricing";
 
 export const runtime = "nodejs";
 
@@ -59,13 +60,22 @@ async function getVerifiedOrderAmount(
     if (!productSnapshot.exists) return null;
 
     const product = productSnapshot.data()!;
-    const price = Number(product.price);
+    const variationId = typeof (rawItem as any).selectedVariationId === "string" ? (rawItem as any).selectedVariationId : undefined;
+    const variation = variationId ? product.variations?.find((candidate: any) => candidate.id === variationId) : undefined;
+    if (product.variations?.length && !variation) return null;
+    if (product.pricingType === "request" || (product.pricingType === "range" && variation?.price === undefined)) return null;
+    const priceProduct = variation?.price !== undefined ? { ...product, pricingType: "fixed", price: variation.price } : product;
+    const price = getProductUnitPrice(priceProduct, variation);
+    const availableProduct = variation
+      ? { ...product, stock: variation.stock ?? product.stock, isUnlimitedStock: variation.isUnlimitedStock ?? product.isUnlimitedStock }
+      : product;
     if (
-      product.isActive === false ||
+      !isProductPubliclyVisible(product) ||
+      price === null ||
       !Number.isFinite(price) ||
       price < 0 ||
       (product.currency && product.currency !== "RWF") ||
-      !isValidProductQuantity(product, Number(rawItem.quantity))
+      !isValidProductQuantity(availableProduct, Number(rawItem.quantity))
     ) {
       return null;
     }

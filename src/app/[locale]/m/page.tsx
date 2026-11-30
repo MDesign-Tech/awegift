@@ -15,7 +15,7 @@ import {
   packagingImages,
   photographyImages,
   brandingImages,
-} from "../../assets";
+} from "../../../assets";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -1320,7 +1320,7 @@ export default function MPage() {
         <div className="container mx-auto px-6 md:px-12 lg:px-24 relative z-10">
           <div className="grid lg:grid-cols-2 gap-14 items-start">
             <div>
-              <h2 className="text-4xl font-bold mb-5">About "m" Studio</h2>
+              <h2 className="text-4xl font-bold mb-5">About &quot;m&quot; Studio</h2>
               <p className="text-slate-300 leading-relaxed text-lg">
                 We are a boutique collective blending motion design, code and
                 storytelling to create immersive digital experiences. Our work

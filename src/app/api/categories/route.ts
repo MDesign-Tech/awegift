@@ -1,24 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
-import { adminDb } from "@/lib/firebase/admin";
 import { CategoryType } from "../../../../type";
 import { isProductAvailable } from "@/lib/productLimits";
+import { getCatalogCategories, getCatalogProducts } from "@/lib/firebase/catalogCache";
+import { databaseFailureMessage, databaseFailureStatus, getDatabaseFailureKind } from "@/lib/firebase/errorHandling";
+import { isProductPubliclyVisible } from "@/lib/productPricing";
 
 export async function GET(request: NextRequest) {
   try {
-    const categoriesRef = adminDb.collection("categories");
-    const q = categoriesRef.orderBy("name");
-    const snapshot = await q.get();
-
-    const categories = snapshot.docs.map(doc => ({
-      id: doc.id,
-      ...doc.data(),
-    })) as CategoryType[];
-    const productsSnapshot = await adminDb.collection("products").get();
+    const [categories, products] = await Promise.all([
+      getCatalogCategories<CategoryType>(),
+      getCatalogProducts<Record<string, any>>(),
+    ]);
     const activeCategories = new Map<string, number>();
-    for (const productDoc of productsSnapshot.docs) {
-      const product = productDoc.data();
-      const available =
-        product.isActive !== false && isProductAvailable(product);
+    for (const product of products) {
+      const available = isProductPubliclyVisible(product) && isProductAvailable(product);
       if (!available || !Array.isArray(product.categories)) continue;
       for (const name of new Set(product.categories)) {
         if (typeof name !== "string") continue;
@@ -45,9 +40,10 @@ export async function GET(request: NextRequest) {
     return NextResponse.json([...uniqueCategories.values()]);
   } catch (error) {
     console.error("Error fetching categories:", error);
+    const kind = getDatabaseFailureKind(error);
     return NextResponse.json(
-      { error: "Internal Server Error" },
-      { status: 500 }
+      { error: kind === "other" ? "Internal Server Error" : databaseFailureMessage(kind) },
+      { status: kind === "other" ? 500 : databaseFailureStatus(kind) }
     );
   }
 }

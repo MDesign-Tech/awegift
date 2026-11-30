@@ -340,6 +340,7 @@ if (response.status === 401 && errorData.code === 'USER_DELETED') {
               <FiSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
               <input
                 type="text"
+                aria-label="Search categories"
                 placeholder="Search categories..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -348,6 +349,8 @@ if (response.status === 401 && errorData.code === 'USER_DELETED') {
               />
               {searchTerm && (
                 <button
+                  type="button"
+                  aria-label="Clear category search"
                   onClick={clearSearch}
                   className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 disabled:opacity-50"
                   disabled={isRefreshing}
@@ -368,6 +371,7 @@ if (response.status === 401 && errorData.code === 'USER_DELETED') {
               <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-12">
                 <input
                   type="checkbox"
+                  aria-label="Select all categories"
                   checked={selectAll}
                   onChange={handleSelectAll}
                   className="w-4 h-4 text-theme-color bg-gray-100 border-gray-300 focus:ring-theme-color focus:ring-2 accent-theme-color disabled:opacity-50"

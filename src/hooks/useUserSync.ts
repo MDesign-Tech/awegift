@@ -15,7 +15,7 @@ export function useUserSync() {
   const refreshUserData = async () => {
     if (user?.id) {
       try {
-        const firestoreUser = await fetchUserFromFirestore(user.id);
+        const firestoreUser = await fetchUserFromFirestore(user.id, { force: true });
         if (firestoreUser) {
           dispatch(addUser(firestoreUser));
         }
@@ -36,32 +36,6 @@ export function useUserSync() {
             const firestoreUser = await fetchUserFromFirestore(user.id);
             if (firestoreUser) {
               dispatch(addUser(firestoreUser));
-            } else {
-              // If no Firestore data, create minimal user from auth user
-              const authUser = {
-                id: user.id,
-                name: user.name || "",
-                email: user.email || "",
-                image: user.image || "",
-                role: (user as any).role || "user",
-                createdAt: new Date().toISOString(),
-                updatedAt: new Date().toISOString(),
-                emailVerified: true,
-                profile: {
-                  firstName: user.name?.split(" ")[0] || "",
-                  lastName:
-                    user.name?.split(" ").slice(1).join(" ") || "",
-                  phone: "",
-                  addresses: [],
-                },
-                preferences: {
-                  newsletter: false,
-                  notifications: true,
-                },
-                cart: [],
-                wishlist: [],
-              };
-              dispatch(addUser(authUser));
             }
           } catch (error) {
             console.error("Error syncing user data:", error);

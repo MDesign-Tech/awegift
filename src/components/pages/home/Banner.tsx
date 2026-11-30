@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useEffect, useState } from "react";
+import { useRef, useEffect, useState, type ComponentType } from "react";
 import { motion, useAnimation } from "framer-motion";
 import { useScrollProgress } from "@/hooks/useScrollProgress";
 import { FaChevronRight, FaChevronLeft } from "react-icons/fa";
@@ -9,8 +9,18 @@ import GiftCharacter from "@/components/GiftCharacter";
 import Container from "@/components/Container";
 import RotatingText from "@/components/RotatingText";
 import { bannerImages } from "@/assets";
+import {useTranslations} from "next-intl";
+
+const TypedRotatingText = RotatingText as unknown as ComponentType<{
+  texts: string[];
+  effect?: string;
+  direction?: string;
+  rotationInterval?: number;
+  mainClassName?: string;
+}>;
 
 const Banner = () => {
+  const t = useTranslations('Home');
   const heroRef = useRef<HTMLElement>(null);
   const scrollProgress = useScrollProgress(heroRef);
   const [isLoaded, setIsLoaded] = useState(false);
@@ -44,6 +54,10 @@ const Banner = () => {
 
   // Fetch product images for right banner
   useEffect(() => {
+    // The gallery is hidden below the desktop breakpoint; don't spend a
+    // mobile customer's data or a request on images they cannot see.
+    if (!isLargeScreen) return;
+
     const fetchGalleryImages = async () => {
       try {
         const response = await fetch("/api/gallery");
@@ -63,7 +77,7 @@ const Banner = () => {
       }
     };
     fetchGalleryImages();
-  }, []);
+  }, [isLargeScreen]);
 
   // Auto slide functionality
   useEffect(() => {
@@ -186,14 +200,14 @@ const Banner = () => {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3, duration: 0.5 }}
                 >
-                  <RotatingText
+                  <TypedRotatingText
                     texts={[
-                      "Welcome to AweGift",
-                      "Personalize Everything",
-                      "Your Ideas, Our Creativity",
-                      "Custom Office Supplies",
-                      "Every Detail Matters",
-                      "From Ideas to Reality",
+                      t('heroTitle'),
+                      t('heroPersonalize'),
+                      t('heroIdeas'),
+                      t('heroOffice'),
+                      t('heroDetails'),
+                      t('heroReality'),
                     ]}
                     effect="flip"
                     direction="up"
@@ -219,10 +233,11 @@ const Banner = () => {
               }}
             >
               <video
-                autoPlay
+                autoPlay={isLargeScreen}
                 loop
                 muted
                 playsInline
+                preload={isLargeScreen ? "metadata" : "none"}
                 className="w-full object-cover"
                 poster="https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=1200&h=675&fit=crop"
               >

@@ -1,12 +1,33 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { FaGoogle, FaEye, FaEyeSlash } from "react-icons/fa";
 import { toast } from "react-hot-toast";
 import { signIn, useSession } from "next-auth/react";
 import { requestEmailVerificationModal } from "@/lib/authModal";
+import {useTranslations} from "next-intl";
+
+function getSignInErrorMessage(error: unknown): string {
+  const value = error instanceof Error ? error.message : String(error || "");
+  const normalized = value.toLowerCase();
+  if (normalized === "credentialssignin" || normalized.includes("invalid email or password") || normalized.includes("auth/invalid-credential")) {
+    return "Invalid email or password.";
+  }
+  if (normalized.includes("resource_exhausted") || normalized.includes("quota exceeded")) {
+    return "Sign-in is temporarily unavailable because the database quota has been exceeded. Please try again later.";
+  }
+  if (normalized.includes("permission_denied") || normalized.includes("permission-denied")) {
+    return "Sign-in is unavailable because the database denied the request. Please contact support.";
+  }
+  if (normalized.includes("unavailable") || normalized.includes("unreachable") || normalized.includes("deadline_exceeded") || normalized.includes("network")) {
+    return "Unable to reach the sign-in service. Check your connection and try again.";
+  }
+  if (normalized.includes("please verify your email")) return "Please verify your email.";
+  if (normalized.includes("account is temporarily locked")) return value;
+  return value || "Authentication failed. Please try again.";
+}
 
 interface SignInFormProps {
   onSuccess?: () => void | Promise<void>;
@@ -28,6 +49,8 @@ export default function SignInForm({
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [authError, setAuthError] = useState("");
+  const t = useTranslations('Auth');
+  const signInInFlight = useRef(false);
   const router = useRouter();
   const { data: session, update } = useSession();
   const searchParams = new URLSearchParams(typeof window !== "undefined" ? window.location.search : "");
@@ -42,7 +65,7 @@ export default function SignInForm({
     if (!error) return;
 
     const errorMessages: Record<string, string> = {
-      CredentialsSignin: "Invalid email or password",
+      CredentialsSignin: "Invalid email or password.",
       OAuthSignin: "OAuth sign-in failed",
       OAuthCallback: "OAuth authentication failed",
       AccessDenied: "Access denied",
@@ -50,7 +73,7 @@ export default function SignInForm({
       "Please verify your email before signing in.": "Please verify your email.",
     };
 
-    toast.error(errorMessages[error] || error || "Authentication failed");
+    toast.error(errorMessages[error] || getSignInErrorMessage(error));
 
     params.delete("error");
     const newUrl = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ""
@@ -62,6 +85,7 @@ export default function SignInForm({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (signInInFlight.current) return;
 
     if (session) {
       toast.error("You are already logged in.");
@@ -69,6 +93,7 @@ export default function SignInForm({
     }
 
     setAuthError("");
+    signInInFlight.current = true;
     setIsLoading(true);
 
     try {
@@ -91,7 +116,7 @@ export default function SignInForm({
           if (onSuccess) await onSuccess();
           router.push(`/verify-2fa?email=${encodeURIComponent(email)}&token=${tempToken}&callbackUrl=${encodeURIComponent(callbackUrl)}`);
         } else {
-          const message = result.error || "Invalid email or password";
+          const message = getSignInErrorMessage(result.error);
           setAuthError(message);
           toast.error(message);
         }
@@ -105,23 +130,31 @@ export default function SignInForm({
         }
       }
     } catch (error) {
-      setAuthError("Something went wrong. Please try again.");
-      toast.error("Something went wrong");
+      const message = getSignInErrorMessage(error);
+      setAuthError(message);
+      toast.error(message);
     } finally {
+      signInInFlight.current = false;
       setIsLoading(false);
     }
   };
 
   const handleOAuthSignIn = async (provider: "google") => {
+    if (signInInFlight.current) return;
     if (session) {
       toast.error("You are already logged in.");
       return;
     }
 
+    signInInFlight.current = true;
     try {
       await signIn(provider, { callbackUrl: onSuccess ? callbackUrl : "/" });
     } catch (error) {
-      toast.error("OAuth sign in failed");
+      const message = getSignInErrorMessage(error);
+      setAuthError(message);
+      toast.error(message);
+    } finally {
+      signInInFlight.current = false;
     }
   };
 
@@ -133,7 +166,7 @@ export default function SignInForm({
             htmlFor="email"
             className="block text-sm font-medium text-gray-700"
           >
-            Email address
+            {t('email')}
           </label>
           <div className="mt-1">
             <input
@@ -148,7 +181,7 @@ export default function SignInForm({
                 setAuthError("");
               }}
               className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md placeholder-gray-400 focus:outline-none focus:ring-theme-color focus:border-theme-color"
-              placeholder="Enter your email"
+              placeholder={t('enterEmail')}
             />
           </div>
         </div>
@@ -158,7 +191,7 @@ export default function SignInForm({
             htmlFor="password"
             className="block text-sm font-medium text-gray-700"
           >
-            Password
+            {t('password')}
           </label>
           <div className="mt-1 relative">
             <input
@@ -173,7 +206,7 @@ export default function SignInForm({
                 setAuthError("");
               }}
               className="appearance-none block w-full px-3 py-2 pr-10 border border-gray-300 rounded-md placeholder-gray-400 focus:outline-none focus:ring-theme-color focus:border-theme-color"
-              placeholder="Enter your password"
+              placeholder={t('enterPassword')}
             />
             <button
               type="button"
@@ -197,14 +230,14 @@ export default function SignInForm({
                 onClick={onRequestForgotPassword}
                 className="font-medium text-theme-color hover:text-accent-color"
               >
-                Forgot your password?
+                {t('forgot')}
               </button>
             ) : (
               <Link
                 href="/auth/forgot-password"
                 className="font-medium text-theme-color hover:text-accent-color"
               >
-                Forgot your password?
+                {t('forgot')}
               </Link>
             )}
           </div>
@@ -221,7 +254,7 @@ export default function SignInForm({
             disabled={isLoading}
             className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-theme-color hover:bg-accent-color focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-theme-color disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {isLoading ? "Signing in..." : "Sign in"}
+            {isLoading ? t('signingIn') : t('signIn')}
           </button>
         </div>
       </form>
@@ -233,7 +266,7 @@ export default function SignInForm({
           </div>
           <div className="relative flex justify-center text-sm">
             <span className="px-2 bg-white text-gray-500">
-              Or continue with
+              {t('orContinueWith')}
             </span>
           </div>
         </div>
@@ -251,13 +284,13 @@ export default function SignInForm({
       </div>
       {onRequestSignUp && (
         <p className="text-center text-sm text-gray-600">
-          Don&apos;t have an account?{" "}
+          {t('noAccount')}{" "}
           <button
             type="button"
             onClick={onRequestSignUp}
             className="font-semibold text-theme-color hover:text-accent-color"
           >
-            Sign up
+            {t('signUp')}
           </button>
         </p>
       )}

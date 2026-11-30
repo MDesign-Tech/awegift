@@ -9,8 +9,11 @@ import Image from "next/image";
 import { GoDotFill } from "react-icons/go";
 import { BsEnvelopeAt } from "react-icons/bs";
 import { GrLocation } from "react-icons/gr";
+import {getTranslations} from "next-intl/server";
 
-const Footer = () => {
+const Footer = async () => {
+  const t = await getTranslations('Footer');
+  const p = await getTranslations('Pages');
   return (
     <div className="bg-light-bg py-10 lg:py-20">
       <Container className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -18,11 +21,11 @@ const Footer = () => {
           <Link href={"/"}>
             <Image src={logo} alt="logo" width={112} height={40} />
           </Link>
-          <p>Unique • Creative • Memorable</p>
+          <p>{t('tagline')}</p>
           <SocialLink />
         </div>
         <div>
-          <Title>Shop</Title>
+          <Title>{t('quickLinks')}</Title>
           <div className="mt-3 flex flex-col gap-y-2">
             {navigation?.map((item) => (
               <Link
@@ -37,7 +40,7 @@ const Footer = () => {
           </div>
         </div>
         <div>
-          <Title>Information</Title>
+          <Title>{t('help')}</Title>
           <div className="mt-3 flex flex-col gap-y-2">
             {InfoNavigation?.map((item) => (
               <Link
@@ -52,10 +55,10 @@ const Footer = () => {
           </div>
         </div>
         <div>
-          <Title>Talk to Us</Title>
+          <Title>{p('contactTitle')}</Title>
           <div className="mt-3">
             <div>
-              <p className="text-sm">Got Questions? Call us</p>
+              <p className="text-sm">{p('contactIntro')}</p>
               <Title>+250 781 990 310</Title>
             </div>
             <div className="mt-3">
@@ -73,20 +76,20 @@ const Footer = () => {
       <div className="border-t border-gray-200 mt-8 pt-6">
         <Container className="flex flex-col gap-y-4 md:flex-row md:items-center md:justify-between">
           <p className="text-sm text-gray-600">
-            © 2026 AweGift. All rights reserved.
+            © 2026 AweGift. {t('rights')}
           </p>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-gray-600">
             <Link
-              href="/privacy"
-              className="hover:text-theme-color transition-colors duration-200"
+              href="/privacy-policy"
+              className="text-gray-700 hover:text-theme-color transition-colors duration-200"
             >
-              Privacy
+            {p('privacyTitle')}
             </Link>
             <Link
               href="/terms"
-              className="hover:text-theme-color transition-colors duration-200"
+              className="text-gray-700 hover:text-theme-color transition-colors duration-200"
             >
-              Terms
+            {p('termsTitle')}
             </Link>
           </div>
         </Container>

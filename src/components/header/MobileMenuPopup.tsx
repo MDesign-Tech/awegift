@@ -9,6 +9,7 @@ import { RiSearchLine } from "react-icons/ri";
 import { Session } from "next-auth";
 import { useSelector } from "react-redux";
 import { StateType } from "../../../type";
+import {useTranslations} from "next-intl";
 
 interface MobileMenuPopupProps {
   isOpen: boolean;
@@ -22,13 +23,15 @@ const MobileMenuPopup = ({
   session,
 }: MobileMenuPopupProps) => {
   const { cart, favorite } = useSelector((state: StateType) => state?.aweGift);
+  const t = useTranslations('Navigation');
+  const auth = useTranslations('Auth');
   const isAuthenticated = session?.user && session.user.email ? true : false;
 
   const menuItems = [
-    { title: "Home", href: "/", icon: null },
-    { title: "Products", href: "/products", icon: null },
-    { title: "Our Services", href: "/m", icon: null },
-    { title: "Categories", href: "/categories", icon: null },
+    { title: t('home'), href: "/", icon: null },
+    { title: t('products'), href: "/products", icon: null },
+    { title: t('services'), href: "/m", icon: null },
+    { title: t('categories'), href: "/categories", icon: null },
   ];
 
   return (
@@ -69,7 +72,7 @@ const MobileMenuPopup = ({
                   </span>
                 )}
               </div>
-              <span className="text-xs text-black">Cart</span>
+              <span className="text-xs text-black">{t('cart')}</span>
             </Link>
 
             {/* Favorite */}
@@ -86,7 +89,7 @@ const MobileMenuPopup = ({
                   </span>
                 )}
               </div>
-              <span className="text-xs text-black">Favorite</span>
+              <span className="text-xs text-black">{t('wishlist')}</span>
             </Link>
 
             {/* Profile */}
@@ -99,7 +102,7 @@ const MobileMenuPopup = ({
                 <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center text-xl">
                   <LiaUser />
                 </div>
-                <span className="text-xs text-black">Profile</span>
+                <span className="text-xs text-black">{t('account')}</span>
               </Link>
             ) : (
               <Link
@@ -110,7 +113,7 @@ const MobileMenuPopup = ({
                 <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center text-xl">
                   <LiaUser />
                 </div>
-                <span className="text-xs text-black">Login</span>
+                <span className="text-xs text-black">{auth('signIn')}</span>
               </Link>
             )}
           </div>

@@ -1,12 +1,10 @@
 import Container from "@/components/Container";
 import { ProductType } from "../../../../../type";
-import AddToCartButton from "@/components/AddToCartButton";
+import ProductPurchasePanel from "@/components/ProductPurchasePanel";
 import { DataFetchError, getData } from "@/app/(user)/helpers";
 import ProductImages from "@/components/ProductImages";
-import PriceFormat from "@/components/PriceFormat";
 import { paymentImage } from "@/assets";
 import { MdStar } from "react-icons/md";
-import ProductPrice from "@/components/ProductPrice";
 import ProductFeatures from "@/components/ProductFeatures";
 import ProductSpecifications from "@/components/ProductSpecifications";
 import RelatedProducts from "@/components/RelatedProducts";
@@ -14,6 +12,7 @@ import ProductActionsClient from "@/components/ProductActionsClient";
 import { notFound } from "next/navigation";
 import { generateSEO } from "@/lib/seo";
 import type { Metadata } from "next";
+import { getProductPriceBounds } from "@/lib/productPricing";
 import JsonLd from "@/components/JsonLd";
 import { SITE_URL } from "@/lib/seo";
 
@@ -62,7 +61,6 @@ const SingleProductPage = async ({ params }: Props) => {
   const allProductsData = await getData(`/api/products?limit=0`);
   const allProducts: ProductType[] = allProductsData.products || [];
 
-  const regularPrice = product?.price;
   const productUrl = `${SITE_URL}/products/${encodeURIComponent(id)}`;
   const productImages = [
     product.thumbnail,
@@ -70,12 +68,15 @@ const SingleProductPage = async ({ params }: Props) => {
   ].filter((image, index, images): image is string =>
     Boolean(image) && images.indexOf(image) === index
   );
+  const sellingBounds = getProductPriceBounds(product);
   const offer =
-    typeof product.price === "number" && Number.isFinite(product.price)
+    sellingBounds
       ? {
-          "@type": "Offer",
+          "@type": sellingBounds.min === sellingBounds.max ? "Offer" : "AggregateOffer",
           url: productUrl,
-          price: product.price,
+          ...(sellingBounds.min === sellingBounds.max
+            ? { price: sellingBounds.min }
+            : { lowPrice: sellingBounds.min, highPrice: sellingBounds.max }),
           ...(product.currency ? { priceCurrency: product.currency } : {}),
           ...(product.isUnlimitedStock === true ||
           (typeof product.stock === "number" && product.stock > 0)
@@ -139,7 +140,7 @@ const SingleProductPage = async ({ params }: Props) => {
           <div className="flex flex-col gap-4 ">
             <h1 className="text-3xl font-bold">{product?.title}</h1>
             <div className="flex items-center justify-between">
-              <ProductPrice regularPrice={regularPrice} product={product} />
+              <ProductPurchasePanel product={product} />
               {/* Client actions: favorite, copy link */}
               <ProductActionsClient product={product} />
             </div>
@@ -159,10 +160,6 @@ const SingleProductPage = async ({ params }: Props) => {
               </span>
             </p>
 
-            <AddToCartButton
-              product={product}
-              className=" rounded-md uppercase font-semibold"
-            />
 
             {/* <div className="bg-[#f7f7f7] p-5 rounded-md flex flex-col items-center justify-center gap-2">
               <img

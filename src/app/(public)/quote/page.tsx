@@ -37,7 +37,19 @@ export default function QuotePage() {
         const response = await fetch("/api/products");
         if (response.ok) {
           const data = await response.json();
-          setAllProducts(data.products || []);
+          const products = data.products || [];
+          setAllProducts(products);
+          const productId = new URLSearchParams(window.location.search).get("productId");
+          if (productId) {
+            const selected = products.find((product: ProductType) => product.id === productId);
+            if (selected) {
+              setFormData(prev => ({
+                ...prev,
+                products: [{ productId: selected.id, name: selected.title, quantity: 1 }],
+              }));
+              setSelectedProductIds(new Set([selected.id]));
+            }
+          }
         }
       } catch (error) {
         console.error("Error fetching products:", error);

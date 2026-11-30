@@ -347,7 +347,7 @@ export default function QuoteDetailPage() {
                       <h4 className="text-sm font-medium text-gray-900 mb-1">Quotation Status: Pending</h4>
                       <p className="text-sm text-light-text">
                         Unit prices and total prices will be provided by our team after reviewing your quote request.
-                        You'll receive an email notification once your quote is processed.
+                        You&apos;ll receive an email notification once your quote is processed.
                       </p>
                     </div>
                   </div>

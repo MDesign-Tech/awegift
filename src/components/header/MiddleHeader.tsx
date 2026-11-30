@@ -11,9 +11,11 @@ import UserProfileDropdown from "./UserProfileDropdown";
 import { Session } from "next-auth";
 import { useState } from "react";
 import MobileMenuPopup from "./MobileMenuPopup";
+import {useTranslations} from "next-intl";
 
 const MiddleHeader = ({ session }: { session: Session | null }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const t = useTranslations('Auth');
 
   // If session exists but user data is missing or invalid, treat as unauthenticated
   const isAuthenticated = session?.user && session.user.email ? true : false;
@@ -59,7 +61,7 @@ const MiddleHeader = ({ session }: { session: Session | null }) => {
                 <div className="flex flex-col leading-tight">
                   <Link href={"/auth/signin"}>
                     <p className="text-xs hover:text-sky-color ease-in-out duration-300 cursor-pointer">
-                      Guests
+                      {t('welcome')}
                     </p>
                   </Link>
 
@@ -68,7 +70,7 @@ const MiddleHeader = ({ session }: { session: Session | null }) => {
                       href={"/auth/signin"}
                       className="hover:text-sky-color ease-in-out duration-300 cursor-pointer"
                     >
-                      Login
+                      {t('signIn')}
                     </Link>
                   </div>
                 </div>

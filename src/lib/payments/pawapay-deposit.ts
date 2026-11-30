@@ -10,6 +10,8 @@ import {
   pawapayRequest,
 } from "@/lib/payments/pawapay";
 import type { PawapayConfig } from "@/lib/payments/pawapay";
+import { getProductUnitPrice, isProductPubliclyVisible } from "@/lib/productPricing";
+import { isValidProductQuantity } from "@/lib/productLimits";
 
 export type PawapayProvider = {
   provider: "AIRTEL_RWA" | "MTN_MOMO_RWA";
@@ -197,12 +199,22 @@ export async function getVerifiedPawapayOrderAmount(
     if (!productSnapshot.exists) return null;
 
     const product = productSnapshot.data()!;
-    const price = Number(product.price);
+    const variationId = typeof rawItem.selectedVariationId === "string" ? rawItem.selectedVariationId : undefined;
+    const variation = variationId ? product.variations?.find((candidate: any) => candidate.id === variationId) : undefined;
+    if (product.variations?.length && !variation) return null;
+    if (product.pricingType === "request" || (product.pricingType === "range" && variation?.price === undefined)) return null;
+    const priceProduct = variation?.price !== undefined ? { ...product, pricingType: "fixed", price: variation.price } : product;
+    const price = getProductUnitPrice(priceProduct, variation);
+    const availableProduct = variation
+      ? { ...product, stock: variation.stock ?? product.stock, isUnlimitedStock: variation.isUnlimitedStock ?? product.isUnlimitedStock }
+      : product;
     if (
-      product.isActive === false ||
+      !isProductPubliclyVisible(product) ||
+      price === null ||
       !Number.isFinite(price) ||
       price < 0 ||
-      (product.currency && product.currency !== "RWF")
+      (product.currency && product.currency !== "RWF") ||
+      !isValidProductQuantity(availableProduct, Number(quantity))
     ) {
       return null;
     }

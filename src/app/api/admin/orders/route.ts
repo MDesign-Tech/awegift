@@ -60,16 +60,24 @@ export async function GET(request: NextRequest) {
     const hasMore = ordersSnapshot.size > limit;
     const ordersToReturn = ordersSnapshot.docs.slice(0, limit);
 
-    // Fetch all users for name/email lookup
-    const usersSnapshot = await adminDb.collection("users").get();
-    const usersMap = new Map();
-    usersSnapshot.docs.forEach((doc) => {
-      const userData = doc.data();
-      usersMap.set(doc.id, {
+    // Only fetch customer documents that are needed for this page. The prior
+    // implementation scanned the full users collection for every order page.
+    const missingCustomerIds = Array.from(new Set<string>(ordersToReturn.flatMap((doc: any) => {
+      const data = doc.data();
+      return data.userId && (!data.customerName || !data.customerEmail)
+        ? [String(data.userId)]
+        : [];
+    })));
+    const userDocs = await Promise.all(missingCustomerIds.map((id) =>
+      adminDb.collection("users").doc(id).get()
+    ));
+    const usersMap = new Map(userDocs.filter(doc => doc.exists).map(doc => {
+      const userData = doc.data() || {};
+      return [doc.id, {
         name: userData.name || userData.displayName || "Unknown User",
         email: userData.email || "No Email",
-      });
-    });
+      }];
+    }));
 
     let orders = ordersToReturn.map((doc: any) => {
       const data = doc.data();
@@ -89,8 +97,8 @@ export async function GET(request: NextRequest) {
           data.updatedAt?.toDate?.()?.toISOString() ||
           new Date().toISOString(),
         items: data.items || [],
-        customerEmail: userInfo.email,
-        customerName: userInfo.name,
+        customerEmail: data.customerEmail || userInfo.email,
+        customerName: data.customerName || userInfo.name,
         userId: data.userId,
         totalAmount: data.totalAmount || 0,
         paymentMethod: data.paymentMethod,

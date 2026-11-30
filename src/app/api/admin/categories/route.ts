@@ -5,6 +5,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { hasPermission, UserRole } from "@/lib/rbac/roles";
 import { fetchUserFromFirestore } from "@/lib/firebase/adminUser";
+import { getCatalogCategories, getCatalogProducts, invalidateCatalogCache } from "@/lib/firebase/catalogCache";
 
 export async function GET(request: NextRequest) {
   try {
@@ -34,33 +35,22 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const snapshot = await adminDb.collection("categories").orderBy("name").get();
-
-    // Get all categories first
-    const categories = snapshot.docs.map(doc => ({
-      id: doc.id,
-      ...doc.data(),
-    })) as CategoryType[];
-
-    // Calculate product count for each category
-    const categoriesWithCounts = await Promise.all(
-      categories.map(async (category) => {
-        try {
-          const productsSnapshot = await adminDb.collection("products").where("categories", "array-contains", category.name).get();
-          const productCount = productsSnapshot.size;
-
-          return {
-            ...category,
-            productCount,
-          };
-        } catch (error) {
-          return {
-            ...category,
-            productCount: 0,
-          };
-        }
-      })
-    );
+    const [categories, products] = await Promise.all([
+      getCatalogCategories<CategoryType>(),
+      getCatalogProducts<Record<string, unknown>>(),
+    ]);
+    const productCounts = new Map<string, number>();
+    for (const product of products) {
+      if (!Array.isArray(product.categories)) continue;
+      for (const name of new Set(product.categories)) {
+        if (typeof name !== "string") continue;
+        productCounts.set(name, (productCounts.get(name) || 0) + 1);
+      }
+    }
+    const categoriesWithCounts = categories.map(category => ({
+      ...category,
+      productCount: productCounts.get(category.name) || 0,
+    }));
 
     return NextResponse.json(categoriesWithCounts);
   } catch (error) {
@@ -120,6 +110,7 @@ export async function POST(request: NextRequest) {
     };
 
     const docRef = await adminDb.collection("categories").add(categoryWithMeta);
+    invalidateCatalogCache("categories");
 
     return NextResponse.json({
       id: docRef.id,

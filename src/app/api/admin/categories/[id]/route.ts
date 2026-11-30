@@ -5,6 +5,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { hasPermission, UserRole } from "@/lib/rbac/roles";
 import { fetchUserFromFirestore } from "@/lib/firebase/adminUser";
+import { invalidateCatalogCache } from "@/lib/firebase/catalogCache";
 
 export async function GET(
   request: NextRequest,
@@ -107,6 +108,7 @@ export async function PATCH(
 
     const docRef = adminDb.collection("categories").doc(id);
     await docRef.update(updatedData);
+    invalidateCatalogCache("categories");
 
     return NextResponse.json({
       id,
@@ -173,6 +175,7 @@ export async function PUT(
 
     const docRef = adminDb.collection("categories").doc(id);
     await docRef.update(updatedData);
+    invalidateCatalogCache("categories");
 
     return NextResponse.json({
       id,
@@ -221,6 +224,7 @@ export async function DELETE(
 
     const docRef = adminDb.collection("categories").doc(id);
     await docRef.delete();
+    invalidateCatalogCache("categories");
 
     return NextResponse.json({ success: true });
   } catch (error) {

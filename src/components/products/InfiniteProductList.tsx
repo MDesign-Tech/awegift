@@ -1,38 +1,37 @@
 "use client";
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import EnhancedProductCard from "../EnhancedProductCard";
 import ActiveFilters from "./ActiveFilters";
 import { BsGridFill } from "react-icons/bs";
 import { ImList } from "react-icons/im";
 import { FiLoader } from "react-icons/fi";
+import { getProductSortPrice } from "@/lib/productPricing";
 
 interface InfiniteProductListProps {
   products: any[];
   currentSort: string;
   itemsPerPage?: number;
+  totalCount: number;
+  initialHasMore: boolean;
 }
 
 const InfiniteProductList = ({
   products,
   currentSort,
   itemsPerPage = 12,
+  totalCount,
+  initialHasMore,
 }: InfiniteProductListProps) => {
   const [displayedProducts, setDisplayedProducts] = useState<any[]>([]);
-  const [currentPage, setCurrentPage] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
-  const [hasMore, setHasMore] = useState(true);
+  const [hasMore, setHasMore] = useState(initialHasMore);
+  const [loadError, setLoadError] = useState("");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const observer = useRef<IntersectionObserver | null>(null);
   const router = useRouter();
   const searchParams = useSearchParams();
-
-  // Reset when products change
-  useEffect(() => {
-    setCurrentPage(1);
-    setDisplayedProducts(products.slice(0, itemsPerPage));
-    setHasMore(products.length > itemsPerPage);
-  }, [products, itemsPerPage]);
+  const queryString = searchParams.toString();
 
   // Sort products
   const sortProducts = useCallback(
@@ -40,9 +39,21 @@ const InfiniteProductList = ({
       const sorted = [...productsToSort];
       switch (currentSort) {
         case "price-low":
-          return sorted.sort((a, b) => a.price - b.price);
+          return sorted.sort((a, b) => {
+            const left = getProductSortPrice(a);
+            const right = getProductSortPrice(b);
+            if (!Number.isFinite(left)) return Number.isFinite(right) ? 1 : 0;
+            if (!Number.isFinite(right)) return -1;
+            return left - right;
+          });
         case "price-high":
-          return sorted.sort((a, b) => b.price - a.price);
+          return sorted.sort((a, b) => {
+            const left = getProductSortPrice(a, "max");
+            const right = getProductSortPrice(b, "max");
+            if (!Number.isFinite(left)) return Number.isFinite(right) ? 1 : 0;
+            if (!Number.isFinite(right)) return -1;
+            return right - left;
+          });
         case "name-asc":
           return sorted.sort((a, b) => a.title.localeCompare(b.title));
         case "name-desc":
@@ -56,6 +67,15 @@ const InfiniteProductList = ({
     [currentSort]
   );
 
+  const sortedAllProducts = useMemo(() => sortProducts(products), [products, sortProducts]);
+
+  // Reset when products or sorting change so each page follows the same order.
+  useEffect(() => {
+    setDisplayedProducts(sortedAllProducts.slice(0, itemsPerPage));
+    setHasMore(initialHasMore);
+    setLoadError("");
+  }, [sortedAllProducts, itemsPerPage, initialHasMore]);
+
   // Handle sort change
   const handleSortChange = (sortValue: string) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -68,31 +88,32 @@ const InfiniteProductList = ({
   };
 
   // Load more products
-  const loadMore = useCallback(() => {
-    if (isLoading || !hasMore) return;
+  const loadMore = useCallback(async () => {
+    if (isLoading || !hasMore || loadError) return;
 
     setIsLoading(true);
-    setTimeout(() => {
-      const nextPage = currentPage + 1;
-      const startIndex = (nextPage - 1) * itemsPerPage;
-      const endIndex = startIndex + itemsPerPage;
-      const newProducts = products.slice(startIndex, endIndex);
-
-      if (newProducts.length > 0) {
-        setDisplayedProducts((prev) => [...prev, ...newProducts]);
-        setCurrentPage(nextPage);
-        setHasMore(endIndex < products.length);
-      } else {
-        setHasMore(false);
-      }
+    try {
+      const params = new URLSearchParams(queryString);
+      if (params.has("search") && !params.has("q")) params.set("q", params.get("search") || "");
+      params.delete("search");
+      params.set("limit", String(itemsPerPage));
+      params.set("offset", String(displayedProducts.length));
+      const response = await fetch(`/api/products?${params.toString()}`);
+      if (!response.ok) throw new Error("Could not load more products.");
+      const data = await response.json();
+      setDisplayedProducts((current) => [...current, ...(data.products || [])]);
+      setHasMore(data.hasMore === true);
+    } catch (error) {
+      setLoadError(error instanceof Error ? error.message : "Could not load more products.");
+    } finally {
       setIsLoading(false);
-    }, 500);
-  }, [currentPage, products, itemsPerPage, isLoading, hasMore]);
+    }
+  }, [displayedProducts.length, hasMore, isLoading, itemsPerPage, loadError, queryString]);
 
   // Intersection Observer for infinite scroll
   const lastProductElementRef = useCallback(
     (node: HTMLDivElement) => {
-      if (isLoading) return;
+      if (isLoading || loadError) return;
       if (observer.current) observer.current.disconnect();
       observer.current = new IntersectionObserver((entries) => {
         if (entries[0].isIntersecting && hasMore) {
@@ -101,10 +122,10 @@ const InfiniteProductList = ({
       });
       if (node) observer.current.observe(node);
     },
-    [isLoading, hasMore, loadMore]
+    [isLoading, hasMore, loadMore, loadError]
   );
 
-  const sortedProducts = sortProducts(displayedProducts);
+  const sortedProducts = displayedProducts;
 
   const sortOptions = [
     { value: "default", label: "Default" },
@@ -122,7 +143,7 @@ const InfiniteProductList = ({
       {/* Header with controls */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 p-4 bg-white border border-gray-200 rounded-lg">
         <div className="text-sm text-gray-600">
-          Showing All products
+          Showing {Math.min(displayedProducts.length, totalCount)} of {totalCount} products
         </div>
 
         <div className="flex flex-col sm:flex-row gap-4 sm:items-center">
@@ -203,15 +224,28 @@ const InfiniteProductList = ({
         </div>
       )}
 
+      {loadError && (
+        <div className="flex items-center justify-center gap-3 py-4 text-sm text-red-600" role="alert">
+          <span>{loadError}</span>
+          <button
+            type="button"
+            onClick={() => setLoadError("")}
+            className="font-semibold underline"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
       {/* No more products message */}
-      {!hasMore && products.length > itemsPerPage && (
+      {!hasMore && totalCount > itemsPerPage && (
         <div className="text-center py-8 text-gray-500">
           You&apos;ve reached the end of the products list.
         </div>
       )}
 
       {/* No products found */}
-      {products.length === 0 && (
+      {totalCount === 0 && products.length === 0 && (
         <div className="text-center py-12">
           <p className="text-gray-500 text-lg">
             No products found matching your criteria.

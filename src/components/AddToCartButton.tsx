@@ -9,6 +9,7 @@ import {
 import { useDispatch, useSelector } from "react-redux";
 import { ProductType, StateType } from "../../type";
 import toast from "react-hot-toast";
+import Link from "next/link";
 import { FaPlus, FaCheck } from "react-icons/fa6";
 import { FaMinus, FaShoppingCart } from "react-icons/fa";
 import { useEffect, useState } from "react";
@@ -19,6 +20,7 @@ import {
   isProductAvailable,
   isValidProductQuantity,
 } from "@/lib/productLimits";
+import { getProductUnitPrice } from "@/lib/productPricing";
 
 interface PropsType {
   product?: ProductType;
@@ -45,7 +47,7 @@ const AddToCartButton = ({
   const [quantityDraft, setQuantityDraft] = useState("");
 
   useEffect(() => {
-    const availableProduct = cart?.find((item) => item?.id === product?.id);
+    const availableProduct = cart?.find((item) => item?.id === product?.id && item.selectedVariationId === product?.selectedVariationId);
     if (availableProduct) {
       setExistingProduct(availableProduct);
     } else {
@@ -58,7 +60,16 @@ const AddToCartButton = ({
   }, [existingProduct?.quantity]);
 
   const handleAddToCart = async () => {
-    if (product && isProductAvailable(product)) {
+    if (product?.variations?.length && !product.selectedVariationId) {
+      toast.error("Choose a product option first.");
+      return;
+    }
+    if (product?.pricingType === "range" || product?.pricingType === "request") {
+      toast.error("This product is available by quotation only.");
+      return;
+    }
+    const sellingPrice = product ? getProductUnitPrice(product) : null;
+    if (product && sellingPrice !== null && isProductAvailable(product)) {
       const currentQuantity = existingProduct?.quantity || 0;
       const nextQuantity = existingProduct
         ? currentQuantity + 1
@@ -68,7 +79,7 @@ const AddToCartButton = ({
         return;
       }
       setIsAdding(true);
-      dispatch(addToCart(product));
+      dispatch(addToCart({ ...product, price: sellingPrice }));
 
       // Simulate async operation
       setTimeout(() => {
@@ -104,7 +115,7 @@ const AddToCartButton = ({
       toast.error("Maximum available quantity reached.");
       return;
     }
-    dispatch(increaseQuantity(product?.id));
+    dispatch(increaseQuantity({ id: product.id, variationId: product.selectedVariationId }));
     toast.success(`Quantity increased!`, {
       duration: 1500,
       style: {
@@ -119,7 +130,7 @@ const AddToCartButton = ({
       product &&
       isValidProductQuantity(product, (existingProduct?.quantity || 0) - 1)
     ) {
-      dispatch(decreaseQuantity(product?.id));
+      dispatch(decreaseQuantity({ id: product.id, variationId: product.selectedVariationId }));
       toast.success(`Quantity decreased!`, {
         duration: 1500,
         style: {
@@ -146,7 +157,7 @@ const AddToCartButton = ({
   const commitQuantity = () => {
     const quantity = Number(quantityDraft);
     if (quantityDraft && isValidProductQuantity(existingProduct || {}, quantity)) {
-      dispatch(setQuantity({ id: existingProduct!.id, quantity }));
+      dispatch(setQuantity({ id: existingProduct!.id, variationId: existingProduct!.selectedVariationId, quantity }));
     } else {
       setQuantityDraft(String(existingProduct?.quantity ?? 1));
       if (quantityDraft) {
@@ -186,11 +197,27 @@ const AddToCartButton = ({
 
   // Check if product is out of stock
   const isOutOfStock = !product || !isProductAvailable(product);
+  const quotationOnly = product?.pricingType === "range" || product?.pricingType === "request";
   const maximumQuantity = getProductMaximumOrderQuantity(product || {});
+
+  if (product?.variations?.length && !product.selectedVariationId) {
+    return <Link href={`/products/${encodeURIComponent(product.id)}`} className={twMerge("flex items-center justify-center rounded-lg border-2 border-theme-color px-4 py-2 font-medium text-theme-color", getSizeStyles(), className)}>Choose options</Link>;
+  }
 
   return (
     <>
-      {existingProduct && showQuantity ? (
+      {quotationOnly ? (
+        <Link
+          href={`/quote?productId=${encodeURIComponent(product!.id)}`}
+          className={twMerge(
+            "relative flex items-center justify-center gap-2 rounded-lg font-medium transition-all duration-300 border-2 border-theme-color text-theme-color hover:bg-theme-color hover:text-white",
+            getSizeStyles(),
+            className,
+          )}
+        >
+          <span>Request a Quote</span>
+        </Link>
+      ) : existingProduct && showQuantity ? (
         <div className="flex items-center justify-center gap-2 bg-white rounded-lg border border-gray-200 p-1 shadow-sm">
           <button
             disabled={

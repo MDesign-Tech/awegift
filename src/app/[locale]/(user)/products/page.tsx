@@ -1,0 +1,204 @@
+import Container from "@/components/Container";
+import EnhancedProductsSideNav from "@/components/products/EnhancedProductsSideNav";
+import { getData } from "../helpers";
+import InfiniteProductList from "@/components/products/InfiniteProductList";
+import Link from "next/link";
+import { generateSEO } from "@/lib/seo";
+import type { Metadata } from "next";
+import {getLocale, getTranslations} from "next-intl/server";
+
+interface Props {
+  searchParams: Promise<{
+    category?: string | string[];
+    search?: string;
+    brand?: string;
+    minPrice?: string;
+    maxPrice?: string;
+    min_price?: string;
+    max_price?: string;
+    color?: string;
+    sort?: string;
+    page?: string;
+  }>;
+}
+
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const params = await searchParams;
+  const locale = await getLocale();
+  const t = await getTranslations({locale, namespace: 'Products'});
+  const categories = params.category
+    ? Array.isArray(params.category)
+      ? params.category
+      : [params.category]
+    : [];
+  const isCategoryLanding =
+    categories.length > 0 &&
+    !params.search &&
+    !params.brand &&
+    !params.minPrice &&
+    !params.maxPrice &&
+    !params.min_price &&
+    !params.max_price &&
+    !params.color &&
+    !params.sort &&
+    !params.page;
+  const categoryLabel = categories
+    .map((category) =>
+      category
+        .split("-")
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(" ")
+    )
+    .join(", ");
+  const title = isCategoryLanding
+    ? `Shop ${categoryLabel} Products | AweGift`
+    : `${t('title')} | AweGift`;
+  const description = isCategoryLanding
+    ? `Browse ${categoryLabel} products at AweGift, your online showroom for personalized products, printing and branding in Rwanda.`
+    : t('seoDescription');
+  const categoryQuery = new URLSearchParams();
+  categories.forEach((category) => categoryQuery.append("category", category));
+
+  return generateSEO({
+    title,
+    description,
+    url: isCategoryLanding
+      ? `/products?${categoryQuery.toString()}`
+      : "/products",
+    noindex:
+      !isCategoryLanding &&
+      Boolean(
+        params.search ||
+          params.category ||
+          params.brand ||
+          params.minPrice ||
+          params.maxPrice ||
+          params.min_price ||
+          params.max_price ||
+          params.color ||
+          params.sort ||
+          params.page
+      ),
+  });
+}
+
+
+
+
+const ProductsPage = async ({ searchParams }: Props) => {
+  // Await searchParams for Next.js 15 compatibility
+  const params = await searchParams;
+  const locale = await getLocale();
+  const t = await getTranslations({locale, namespace: 'Products'});
+  const nav = await getTranslations({locale, namespace: 'Navigation'});
+
+
+  const query = new URLSearchParams({ limit: "12" });
+  if (params.search) query.set("q", params.search);
+  if (params.brand) query.set("brand", params.brand);
+  if (params.color) query.set("color", params.color);
+  if (params.sort) query.set("sort", params.sort);
+  const minPrice = params.min_price ?? params.minPrice;
+  const maxPrice = params.max_price ?? params.maxPrice;
+  if (minPrice) query.set("min_price", minPrice);
+  if (maxPrice) query.set("max_price", maxPrice);
+  if (params.category) {
+    (Array.isArray(params.category) ? params.category : [params.category]).forEach((category) =>
+      query.append("category", category)
+    );
+  }
+
+  // Send only the current product page to the browser; filtering and sorting
+  // happen in the API, with compact facets for the filter controls.
+  const [productsData, categoriesData] = await Promise.all([
+    getData(`/api/products?${query.toString()}`),
+    getData(`/api/categories`), // Get categories from admin API
+  ]);
+  const products = productsData.products || [];
+  const facets = productsData.facets || {};
+
+  // Get the page title based on category
+  const getPageTitle = () => {
+    if (params.category) {
+      const categories = Array.isArray(params.category) ? params.category : [params.category];
+      const regularCategories = categories
+
+      // If multiple categories or regular categories
+      if (regularCategories.length > 0) {
+        if (regularCategories.length === 1) {
+          const singleRegularCategory = regularCategories[0] as string;
+          return `${singleRegularCategory.charAt(0).toUpperCase() + singleRegularCategory.slice(1)} Products`;
+        } else {
+          return t('filteredTitle');
+        }
+      }
+
+      // Multiple special categories
+      return t('specialTitle');
+    }
+    if (params.search) {
+      return t('searchResults', {query: params.search});
+    }
+    return t('all');
+  };
+
+  return (
+    <Container className="py-4 sm:py-8">
+      {/* Page Header */}
+      <div className="mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900">
+          {getPageTitle()}
+        </h1>
+
+        {/* Breadcrumb */}
+        <nav className="text-xs sm:text-sm">
+          <ol className="flex items-center space-x-2 text-gray-500">
+            <li>
+              <Link href="/" className="hover:text-gray-700">
+                {nav('home')}
+              </Link>
+            </li>
+            <li>/</li>
+            <li>
+              <Link href="/products" className="hover:text-gray-700">
+                {nav('products')}
+              </Link>
+            </li>
+            {(params.category && (Array.isArray(params.category) ? params.category.length > 0 : params.category.trim() !== "")) && (
+              <>
+                <li>/</li>
+                <li className="text-gray-900 font-medium">{getPageTitle()}</li>
+              </>
+            )}
+          </ol>
+        </nav>
+      </div>
+
+      {/* Main Content */}
+      <div className="flex flex-col lg:flex-row gap-4 sm:gap-6">
+        {/* Sidebar Filters */}
+        <div className="w-full lg:w-1/5 order-1 lg:order-1">
+          <EnhancedProductsSideNav
+            categories={categoriesData}
+            brands={facets.brands || []}
+            colors={facets.colors || []}
+            priceBounds={facets.priceBounds || { min: 0, max: 0 }}
+            totalProducts={facets.totalProducts || 0}
+          />
+        </div>
+
+        {/* Products Section */}
+        <div className="flex-1 min-w-0 order-2 lg:order-2">
+          <InfiniteProductList
+            products={products}
+            currentSort={params.sort || "default"}
+            totalCount={productsData.total || 0}
+            initialHasMore={productsData.hasMore === true}
+          />
+        </div>
+      </div>
+    </Container>
+  );
+};
+
+export default ProductsPage;

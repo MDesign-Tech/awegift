@@ -27,7 +27,7 @@ export const aweGiftSlice = createSlice({
       const product = action.payload as ProductType;
       if (!isProductAvailable(product)) return;
       const existingProduct = state?.cart?.find(
-        (item) => item?.id === product?.id
+        (item) => item?.id === product?.id && item.selectedVariationId === product.selectedVariationId
       );
       if (existingProduct) {
         const nextQuantity = (existingProduct.quantity || 0) + 1;
@@ -46,8 +46,9 @@ export const aweGiftSlice = createSlice({
       }
     },
     increaseQuantity: (state, action) => {
+      const target = typeof action.payload === "string" ? { id: action.payload } : action.payload;
       const existingProduct = state?.cart?.find(
-        (item) => item?.id === action.payload
+        (item) => item?.id === target.id && (!target.variationId || item.selectedVariationId === target.variationId)
       );
       if (existingProduct) {
         const nextQuantity = (existingProduct.quantity || 0) + 1;
@@ -61,8 +62,9 @@ export const aweGiftSlice = createSlice({
       }
     },
     decreaseQuantity: (state, action) => {
+      const target = typeof action.payload === "string" ? { id: action.payload } : action.payload;
       const existingProduct = state?.cart?.find(
-        (item) => item?.id === action.payload
+        (item) => item?.id === target.id && (!target.variationId || item.selectedVariationId === target.variationId)
       );
       if (existingProduct) {
         const nextQuantity = (existingProduct.quantity || 0) - 1;
@@ -74,15 +76,17 @@ export const aweGiftSlice = createSlice({
     setQuantity: (state, action: PayloadAction<{
         id: string;
         quantity: number;
+        variationId?: string;
       }>) => {
-      const { id, quantity } = action.payload;
-      const existingProduct = state.cart.find((item) => item.id === id);
+      const { id, quantity, variationId } = action.payload;
+      const existingProduct = state.cart.find((item) => item.id === id && (!variationId || item.selectedVariationId === variationId));
       if (existingProduct && isValidProductQuantity(existingProduct, quantity)) {
         existingProduct.quantity = quantity;
       }
     },
     removeFromCart: (state, action) => {
-      state.cart = state.cart.filter((item) => item?.id !== action.payload);
+      const target = typeof action.payload === "string" ? { id: action.payload } : action.payload;
+      state.cart = state.cart.filter((item) => item?.id !== target.id || (target.variationId && item.selectedVariationId !== target.variationId));
     },
     resetCart: (state) => {
       state.cart = [];

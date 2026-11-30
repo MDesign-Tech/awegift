@@ -405,7 +405,7 @@ export default function QuotesList({
           No Quotations Yet
         </h3>
         <p className="text-gray-600 mb-6">
-          Looks like you haven't requested any quotations yet. Start by requesting a quotation for products you're interested in.
+          Looks like you haven&apos;t requested any quotations yet. Start by requesting a quotation for products you&apos;re interested in.
         </p>
         <Link
           href="/quote"

@@ -5,10 +5,10 @@ import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { adminDb } from "@/lib/firebase/admin";
 import { ProductType } from "../../../../../type";
 import { hasPermission, UserRole } from "@/lib/rbac/roles";
 import { fetchUserFromFirestore } from "@/lib/firebase/adminUser";
+import { getCatalogProducts } from "@/lib/firebase/catalogCache";
 
 export async function GET() {
   try {
@@ -51,42 +51,32 @@ export async function GET() {
       .filter(Boolean);
 
     // Fetch all products from Firestore (up to 5000)
-    const snapshot = await adminDb.collection("products").get();
-    let docs = snapshot.docs;
+    let products = await getCatalogProducts<ProductType>();
 
     // Apply search filter
     if (searchQuery) {
-      docs = docs.filter(doc => {
-        const p = doc.data() as ProductType;
-        return (
-          p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          p.brand.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          p.description.toLowerCase().includes(searchQuery.toLowerCase())
+      const query = searchQuery.toLowerCase();
+      products = products.filter(product => {
+        return [product.title, product.brand, product.description].some(
+          value => typeof value === "string" && value.toLowerCase().includes(query)
         );
       });
     }
 
     // Apply category filter
     if (categoryFilters.length > 0) {
-      docs = docs.filter(doc => {
-        const p = doc.data() as ProductType;
-        return p.categories?.some(cat => categoryFilters.includes(cat));
+      products = products.filter(product => {
+        return product.categories?.some(cat => categoryFilters.includes(cat));
       });
     }
 
-    const totalCount = docs.length;
+    const totalCount = products.length;
 
     // Apply pagination
-    const paginatedDocs = docs.slice(offsetParam, offsetParam + limitParam);
-
-    // Map products safely (avoid duplicate 'id')
-    const products = paginatedDocs.map(doc => {
-      const { id: _removed, ...data } = doc.data() as any;
-      return { id: doc.id, ...data };
-    });
+    const paginatedProducts = products.slice(offsetParam, offsetParam + limitParam);
 
     return NextResponse.json({
-      products,
+      products: paginatedProducts,
       total: totalCount,
       hasMore: totalCount > offsetParam + limitParam,
     });

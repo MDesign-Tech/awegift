@@ -6,6 +6,7 @@ import toast from "react-hot-toast";
 import { LoginSession } from "../../../type";
 import { FaCopy } from 'react-icons/fa';
 import { FiLoader } from 'react-icons/fi';
+import ThemeSelector from "@/components/ThemeSelector";
 
 export default function SettingsClient() {
   const { data: session } = useSession();
@@ -278,6 +279,12 @@ export default function SettingsClient() {
       </div>
 
       <div className="space-y-6">
+        <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-900 sm:p-6" aria-labelledby="appearance-heading">
+          <h2 id="appearance-heading" className="text-lg font-semibold text-gray-900">Appearance</h2>
+          <p className="mt-1 mb-4 text-sm text-gray-600">Choose Light, Dark, or follow your device setting.</p>
+          <ThemeSelector className="max-w-md" />
+        </section>
+
         {/* Privacy Settings */}
         <div className="bg-light-bg rounded-lg p-8">
           <div className="flex items-center space-x-3 mb-6">
@@ -672,7 +679,7 @@ export default function SettingsClient() {
 
                 <div className="mb-4">
                   <p className="text-sm text-gray-600 mb-2">
-                    Can't scan the code? Enter this secret manually:
+                    Can&apos;t scan the code? Enter this secret manually:
                   </p>
                   <div className="flex items-center space-x-2">
                     <code className="flex-1 p-2 bg-gray-100 rounded text-xs font-mono break-all">

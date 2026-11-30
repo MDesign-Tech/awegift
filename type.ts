@@ -9,15 +9,35 @@ export type Review = {
 
 // ---------------------- PRODUCT -----------------------
 
+export interface ProductVariation {
+  id: string;
+  name: string;
+  sku?: string;
+  price?: number;
+  stock?: number;
+  isUnlimitedStock?: boolean;
+  image?: string;
+}
+
 export interface ProductType {
   id: string;
   title: string;
+  slug?: string;
+  shortDescription?: string;
   description: string;
+  /** Retained for backward compatibility; no longer displayed or required in the product form. */
   brand: string;
   sku: string;
   categories: string[];
-  price: number;
+  pricingType?: "fixed" | "range" | "request";
+  priceRange?: { min: number; max: number };
+  /** Set for fixed-price products; ranged products store priceRange instead. */
+  price?: number;
   stock: number;
+  lowStockThreshold?: number;
+  stockStatus?: "in_stock" | "out_of_stock" | "preorder" | "backorder";
+  allowBackorders?: boolean;
+  enableStockManagement?: boolean;
   minimumOrderQuantity: number;
   isUnlimitedStock?: boolean;
   isUnlimitedMinimumOrderQuantity?: boolean;
@@ -25,12 +45,39 @@ export interface ProductType {
   currency: string;
   isActive: boolean;
   isFeatured: boolean;
-  weight: number;
-  dimensions: {
-    width: number;
-    height: number;
-  };
+  isNewArrival?: boolean;
+  isBestSeller?: boolean;
+  displayPriority?: number;
+  productStatus?: "draft" | "published" | "scheduled" | "unpublished" | "archived";
+  visibility?: "public" | "private" | "hidden";
+  publishDate?: string;
+  weight?: number;
+  weightUnit?: "g" | "kg" | "lb";
+  dimensions: { length?: number; width: number; height: number };
+  dimensionUnit?: "mm" | "cm" | "m" | "in";
+  hasNoDimensionsOrWeight?: boolean;
+  productType?: "physical" | "digital" | "service" | "custom";
+  variations?: ProductVariation[];
+  selectedVariationId?: string;
+  selectedVariationName?: string;
+  sizes?: string[];
+  materials?: string[];
+  models?: string[];
+  customAttributes?: Array<{ name: string; value: string }>;
+  requiresShipping?: boolean;
+  shippingClass?: string;
+  shippingPackageWeight?: number;
+  shippingDimensions?: { length?: number; width?: number; height?: number };
+  estimatedProcessingTime?: string;
+  estimatedDelivery?: string;
+  pickupAvailable?: boolean;
+  returnPolicyType?: "default" | "custom" | "not_returnable";
+  warrantyType?: "default" | "custom" | "none";
   images: string[];
+  mainImage?: string;
+  imageAltText?: string;
+  videoUrl?: string;
+  view360Url?: string;
   thumbnail: string;
   tags: string[];
   colors: string[];
@@ -38,6 +85,20 @@ export interface ProductType {
   reviews: Review[];
   rating: number;
   warrantyInformation: string;
+  seoTitle?: string;
+  metaDescription?: string;
+  seoKeywords?: string[];
+  canonicalUrl?: string;
+  socialSharingImage?: string;
+  relatedProducts?: string[];
+  frequentlyBoughtTogether?: string[];
+  recommendedProducts?: string[];
+  upsellProducts?: string[];
+  internalNotes?: string;
+  supplierReference?: string;
+  internalProductReference?: string;
+  createdBy?: string;
+  updatedBy?: string;
 
   quantity?: number;
 
@@ -188,6 +249,8 @@ export interface OrderItem {
   quantity: number;
   thumbnail: string;
   sku: string;
+  selectedVariationId?: string;
+  selectedVariationName?: string;
 }
 
 export interface OrderStatusHistory {

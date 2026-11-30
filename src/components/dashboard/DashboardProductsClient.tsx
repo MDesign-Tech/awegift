@@ -24,6 +24,8 @@ import PriceFormat from "@/components/PriceFormat";
 import { ProductType } from '../../../type';
 import DashboardSidebar from "./DashboardSidebar";
 import { apiFetch } from "@/lib/fetcher";
+import ProductPrice from "@/components/ProductPrice";
+import { getEffectiveProductStatus } from "@/lib/productPricing";
 
 export default function DashboardProductsClient() {
   const router = useRouter();
@@ -451,6 +453,7 @@ if (response.status === 401 && errorData.code === 'USER_DELETED') {
               <FiSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
               <input
                 type="text"
+                aria-label="Search products"
                 placeholder="Search products..."
                 value={searchTerm}
                 onChange={(e) => handleSearch(e.target.value)}
@@ -459,6 +462,8 @@ if (response.status === 401 && errorData.code === 'USER_DELETED') {
               />
               {searchTerm && (
                 <button
+                  type="button"
+                  aria-label="Clear product search"
                   onClick={clearSearch}
                   className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 disabled:opacity-50"
                   disabled={isRefreshing}
@@ -470,6 +475,7 @@ if (response.status === 401 && errorData.code === 'USER_DELETED') {
           </div>
           <div className="sm:w-48">
             <select
+              aria-label="Filter products by category"
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-theme-color focus:border-transparent disabled:opacity-50"
@@ -492,6 +498,7 @@ if (response.status === 401 && errorData.code === 'USER_DELETED') {
               <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-12">
                 <input
                   type="checkbox"
+                  aria-label="Select all products"
                   checked={selectAll}
                   onChange={handleSelectAll}
                   className="w-4 h-4 text-theme-color bg-gray-100 border-gray-300 focus:ring-theme-color focus:ring-2 accent-theme-color disabled:opacity-50"
@@ -524,6 +531,7 @@ if (response.status === 401 && errorData.code === 'USER_DELETED') {
                 <td className="px-3 py-4 whitespace-nowrap">
                   <input
                     type="checkbox"
+                    aria-label={`Select ${product.title}`}
                     checked={selectedProducts.includes(product.id)}
                     onChange={() => handleSelectProduct(product.id)}
                     className="w-4 h-4 text-theme-color bg-gray-100 border-gray-300 focus:ring-theme-color focus:ring-2 accent-theme-color disabled:opacity-50"
@@ -571,6 +579,9 @@ if (response.status === 401 && errorData.code === 'USER_DELETED') {
                         {product.title}
                       </div>
                       <div className="text-sm text-gray-500">{product.brand}</div>
+                      <span className={`mt-1 inline-flex px-2 py-0.5 text-xs font-semibold rounded-full ${getEffectiveProductStatus(product) === "published" ? "bg-green-100 text-green-800" : getEffectiveProductStatus(product) === "scheduled" ? "bg-blue-100 text-blue-800" : "bg-amber-100 text-amber-800"}`}>
+                        {getEffectiveProductStatus(product).charAt(0).toUpperCase() + getEffectiveProductStatus(product).slice(1)}
+                      </span>
                     </div>
                   </div>
                 </td>
@@ -588,12 +599,7 @@ if (response.status === 401 && errorData.code === 'USER_DELETED') {
                   </div>
                 </td>
                 <td className="px-3 py-4 whitespace-nowrap text-sm text-gray-900">
-                  <PriceFormat amount={product.price} />
-                  {product.discount > 0 && (
-                    <span className="text-green-600 ml-1">
-                      (-<PriceFormat amount={product.discount} />)
-                    </span>
-                  )}
+                  <ProductPrice product={product} />
                 </td>
                 <td className="px-3 py-4 whitespace-nowrap">
                   <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
@@ -653,18 +659,22 @@ if (response.status === 401 && errorData.code === 'USER_DELETED') {
                 <td className="px-3 py-4 whitespace-nowrap text-sm font-medium">
                   <div className="flex items-center space-x-1">
                     <button
+                      type="button"
                       onClick={() => setViewProductModal(product)}
                       className="p-1 text-theme-color hover:text-theme-color/80 transition-colors disabled:opacity-50"
                       title="View"
+                      aria-label={`View ${product.title}`}
                       disabled={isRefreshing}
                     >
                       <FiEye className="h-4 w-4" />
                     </button>
                     {hasPermission(userRole as UserRole, "canUpdateProducts") && (
                       <button
+                        type="button"
                         onClick={() => setEditingProduct(product)}
                         className="p-1 text-theme-color hover:text-accent-color transition-colors disabled:opacity-50"
                         title="Edit"
+                        aria-label={`Edit ${product.title}`}
                         disabled={isRefreshing}
                       >
                         <FiEdit2 className="h-4 w-4" />
@@ -858,12 +868,7 @@ if (response.status === 401 && errorData.code === 'USER_DELETED') {
                       Price
                     </dt>
                     <dd className="text-sm text-gray-900">
-                      <PriceFormat amount={viewProductModal.price} />
-                      {viewProductModal.discount > 0 && (
-                        <span className="text-green-600 ml-1">
-                          (-<PriceFormat amount={viewProductModal.discount} />)
-                        </span>
-                      )}
+                      <ProductPrice product={viewProductModal} />
                     </dd>
                   </div>
                   <div>
@@ -967,12 +972,7 @@ if (response.status === 401 && errorData.code === 'USER_DELETED') {
                   </div>
                   <div>
                     <strong>Price:</strong>{" "}
-                    <PriceFormat amount={deleteProductModal.price} />
-                    {deleteProductModal.discount > 0 && (
-                      <span className="text-green-600 ml-1">
-                        (-<PriceFormat amount={deleteProductModal.discount} />)
-                      </span>
-                    )}
+                    <ProductPrice product={deleteProductModal} />
                   </div>
                   <div>
                     <strong>Stock:</strong>{" "}

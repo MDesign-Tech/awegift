@@ -38,7 +38,7 @@ const CartSummary = ({ cart }: Props) => {
   useEffect(() => {
     let amt = 0;
     cart?.map((item) => {
-      amt += item?.price * item?.quantity!;
+      amt += Number(item?.price ?? 0) * item?.quantity!;
     });
 
     setTotalAmt(amt);
@@ -70,6 +70,7 @@ const CartSummary = ({ cart }: Props) => {
         address: selectedAddress.address,
         items: cart.map((item) => ({
           productId: item.id,
+          selectedVariationId: item.selectedVariationId,
           quantity: item.quantity,
         })),
       });
@@ -118,10 +119,12 @@ const CartSummary = ({ cart }: Props) => {
         items: cart.map((item: ProductType) => ({
           productId: item.id,
           title: item.title,
-          price: item.price,
+          price: Number(item.price ?? 0),
           quantity: item.quantity!,
           thumbnail: item.thumbnail || item.images?.[0] || "",
           sku: item.sku || "",
+          selectedVariationId: item.selectedVariationId,
+          selectedVariationName: item.selectedVariationName,
         })),
         totalAmount: finalTotal,
         orderAddress: selectedAddress!,

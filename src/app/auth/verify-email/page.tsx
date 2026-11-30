@@ -260,7 +260,7 @@ function VerifyEmailContent() {
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-gray-900">Verify your email</h1>
           <p className="mt-2 text-sm text-gray-600">
-            We've sent a 6-digit code to <span className="font-semibold text-gray-900">{email || "your email"}</span>.
+            We&apos;ve sent a 6-digit code to <span className="font-semibold text-gray-900">{email || "your email"}</span>.
           </p>
         </div>
       </div>
@@ -308,7 +308,7 @@ function VerifyEmailContent() {
 
             <div className="text-center">
               <p className="text-gray-500 text-sm">
-                Didn't receive the code?{" "}
+                Didn&apos;t receive the code?{" "}
                 <button
                   onClick={handleResendCode}
                   disabled={isResending || resendTimer > 0}

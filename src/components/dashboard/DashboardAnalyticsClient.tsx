@@ -1,62 +1,8 @@
-'use client';
+"use client";
 
-import React from 'react';
-import { FiBarChart, FiClock } from 'react-icons/fi';
-
-const DashboardAnalyticsClient: React.FC = () => {
-  return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="bg-white rounded-lg shadow-lg p-8 text-center">
-          <div className="mb-6">
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-100 rounded-full mb-4">
-              <FiBarChart className="w-8 h-8 text-blue-600" />
-            </div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">Analytics Dashboard</h1>
-            <p className="text-gray-600 text-lg">Real-time insights and metrics coming soon</p>
-          </div>
-          
-          <div className="bg-gray-50 rounded-lg p-6 mb-6">
-            <div className="flex items-center justify-center space-x-4 text-sm text-gray-600">
-              <div className="flex items-center space-x-2">
-                <FiClock className="w-4 h-4" />
-                <span>Real-time data</span>
-              </div>
-              <div className="w-px h-4 bg-gray-300"></div>
-              <div className="flex items-center space-x-2">
-                <FiBarChart className="w-4 h-4" />
-                <span>Interactive charts</span>
-              </div>
-              <div className="w-px h-4 bg-gray-300"></div>
-              <div className="flex items-center space-x-2">
-                <FiBarChart className="w-4 h-4" />
-                <span>Business insights</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-              <h3 className="font-semibold text-blue-900 mb-2">Sales Analytics</h3>
-              <p className="text-sm text-blue-700">Track revenue, orders, and customer behavior</p>
-            </div>
-            <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-              <h3 className="font-semibold text-green-900 mb-2">Product Performance</h3>
-              <p className="text-sm text-green-700">Monitor bestsellers and inventory trends</p>
-            </div>
-            <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
-              <h3 className="font-semibold text-purple-900 mb-2">Customer Insights</h3>
-              <p className="text-sm text-purple-700">Understand your audience and engagement</p>
-            </div>
-          </div>
-
-          <div className="text-gray-500 text-sm">
-            This feature is currently under development. Please check back soon for updates!
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-export default DashboardAnalyticsClient;
+import { useCallback,useEffect,useState } from "react";
+import Link from "next/link";
+import { FiRefreshCw } from "react-icons/fi";
+import { formatDashboardCurrency,RankingList,RevenueChart,StatusChart,type SalesPoint,type StatusPoint } from "./DashboardVisuals";
+type AnalyticsData={sales:SalesPoint[];orderStatuses:StatusPoint[];paymentStatuses:StatusPoint[];topProducts:{name:string;quantity:number;revenue:number}[];revenueByCategory:{name:string;value:number}[];metrics:{totalRevenue:number;todaySales:number;totalOrders:number;completedOrders:number;pendingPayments:number;totalCustomers:number;productsInStock:number}};
+export default function DashboardAnalyticsClient(){const [range,setRange]=useState('year');const [data,setData]=useState<AnalyticsData|null>(null);const [loading,setLoading]=useState(true);const [error,setError]=useState('');const load=useCallback(async()=>{setLoading(true);setError('');try{const r=await fetch('/api/admin/dashboard?range='+range,{cache:'no-store'});const d=await r.json();if(!r.ok)throw new Error(d.error||'Could not load analytics');setData(d)}catch(e){setError(e instanceof Error?e.message:'Could not load analytics')}finally{setLoading(false)}},[range]);useEffect(()=>{void load()},[load]);const selectedRevenue=data?.sales.reduce((s,x)=>s+x.revenue,0)||0;const selectedOrders=data?.sales.reduce((s,x)=>s+x.orders,0)||0;const selectedCustomers=data?.sales.reduce((s,x)=>s+x.customers,0)||0;return <div className="space-y-5"><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-base font-semibold text-gray-900">Sales &amp; customer analytics</h2><p className="mt-1 text-xs text-gray-500">Live metrics from completed payment and customer records.</p></div><div className="flex gap-2"><select value={range} onChange={e=>setRange(e.target.value)} className="h-9 rounded-lg border border-gray-200 bg-white px-3 text-xs font-medium text-gray-700"><option value="day">Today</option><option value="week">This week</option><option value="month">Last 30 days</option><option value="year">This year</option></select><button onClick={()=>void load()} disabled={loading} className="inline-flex h-9 items-center gap-2 rounded-lg border px-3 text-xs text-gray-700 disabled:opacity-50"><FiRefreshCw className={loading?'animate-spin':''}/>Refresh</button></div></div>{error&&<div role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-700">{error}</div>}<div className="grid grid-cols-2 gap-3 xl:grid-cols-4">{[{label:'Revenue in period',value:formatDashboardCurrency(selectedRevenue)},{label:'Paid orders in period',value:selectedOrders.toLocaleString()},{label:'New customers in period',value:selectedCustomers.toLocaleString()},{label:'Inventory items in stock',value:data?.metrics.productsInStock.toLocaleString()||'—'}].map(x=><div key={x.label} className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm"><p className="text-xs text-gray-500">{x.label}</p><p className="mt-2 text-xl font-semibold text-gray-900">{loading&&!data?'…':x.value}</p></div>)}</div>{loading&&!data?<div className="grid gap-5 lg:grid-cols-2">{[1,2,3,4].map(x=><div key={x} className="h-72 animate-pulse rounded-2xl bg-gray-100"/> )}</div>:<><section className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6"><div className="mb-3"><h3 className="text-sm font-semibold text-gray-900">Revenue over time</h3><p className="mt-1 text-xs text-gray-500">Only payments marked paid are included.</p></div><RevenueChart data={data?.sales||[]} label="Revenue over time"/></section><div className="grid gap-5 lg:grid-cols-2"><StatusChart title="Orders by status" items={data?.orderStatuses||[]}/><StatusChart title="Payments by status" items={data?.paymentStatuses||[]}/><section className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-5"><div className="mb-3"><h3 className="text-sm font-semibold text-gray-900">Customer growth</h3><p className="mt-1 text-xs text-gray-500">New customer accounts by period.</p></div><RevenueChart data={data?.sales||[]} series="customers" color="#5273c8" label="Customer growth"/></section><RankingList title="Best-selling products" items={(data?.topProducts||[]).map(x=>({name:x.name,value:x.quantity,detail:formatDashboardCurrency(x.revenue)+' revenue'}))} emptyLabel="Paid orders will populate product rankings."/><RankingList title="Revenue by category" kind="currency" items={(data?.revenueByCategory||[]).map(x=>({name:x.name,value:x.value}))} emptyLabel="Paid product sales will populate category revenue."/></div></>}<div className="flex flex-wrap gap-3 border-t border-gray-100 pt-4 text-xs"><Link className="font-semibold text-theme-color hover:underline" href="/dashboard/orders">Manage orders →</Link><Link className="font-semibold text-theme-color hover:underline" href="/dashboard/payments">Review payments →</Link><Link className="font-semibold text-theme-color hover:underline" href="/dashboard/products">Manage inventory →</Link></div></div>}

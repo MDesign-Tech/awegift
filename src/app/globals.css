@@ -6,6 +6,8 @@
 @import "./base.css" layer(components);
 @import "tailwindcss/utilities" layer(utilities);
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 .mockup-showcase {
   --mockup-accent: #78f54a;
   overflow: hidden;
@@ -113,42 +115,50 @@
   --font-body-font: Montserrat, sans-serif;
 
   --color-theme-color: #ed4c07;
-  --color-light-bg: #fff6f1;
+  --color-light-bg: var(--theme-light-bg);
   --color-dark-bg: #010f1c;
-  --color-theme-white: #ffffff;
+  --color-theme-white: var(--surface);
   --color-accent-color: #ff6b2c;
-  --color-light-text: #5b4a42;
-  --color-dark-text: #010f1c;
-  --color-primary-text: #101828;
+  --color-light-text: var(--secondary-text);
+  --color-dark-text: var(--foreground-color);
+  --color-primary-text: var(--foreground-color);
 
   /* New Theme Colors */
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary-glow: var(--primary-glow);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-surface: var(--surface);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-surface-muted: var(--surface-muted);
+  --color-navigation: var(--navigation-bg);
+  --color-header: var(--header-bg);
+  --color-footer: var(--footer-bg);
+  --color-field: var(--field-bg);
+  --color-table-header: var(--table-header-bg);
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-primary-glow: hsl(var(--primary-glow));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
 
   /* Hero Specific */
-  --color-hero-primary: var(--hero-primary);
-  --color-hero-accent: var(--hero-accent);
-  --color-hero-text: var(--hero-text);
-  --color-hero-bg: var(--hero-bg);
-  --color-hero-card-shadow: var(--hero-card-shadow);
+  --color-hero-primary: hsl(var(--hero-primary));
+  --color-hero-accent: hsl(var(--hero-accent));
+  --color-hero-text: hsl(var(--hero-text));
+  --color-hero-bg: hsl(var(--hero-bg));
+  --color-hero-card-shadow: hsl(var(--hero-card-shadow));
 
   /* Shadows */
   --shadow-card: var(--shadow-card);
@@ -258,8 +268,23 @@
 /* Base Variables */
 @layer base {
   :root {
+    color-scheme: light;
     --background: 0 0% 100%;
     --foreground: 220 13% 9%;
+    --foreground-color: #171a20;
+    --secondary-text: #59616d;
+    --surface: #ffffff;
+    --surface-subtle: #f8fafc;
+    --surface-muted: #f1f5f9;
+    --navigation-bg: #ffffff;
+    --header-bg: rgb(255 255 255 / 96%);
+    --footer-bg: #fff6f1;
+    --field-bg: #ffffff;
+    --table-header-bg: #f8fafc;
+    --badge-neutral-bg: #f1f5f9;
+    --disabled-bg: #e2e8f0;
+    --disabled-text: #64748b;
+    --theme-light-bg: #fff6f1;
 
     --card: 0 0% 100%;
     --card-foreground: 220 13% 9%;
@@ -305,8 +330,25 @@
   }
 
   .dark {
+    color-scheme: dark;
     --background: 220 13% 6%;
     --foreground: 0 0% 98%;
+    --foreground-color: #f3f4f6;
+    --secondary-text: #b4bdc9;
+    --surface: #151d28;
+    --surface-subtle: #111923;
+    --surface-muted: #202a37;
+    --navigation-bg: #111923;
+    --header-bg: rgb(17 25 35 / 96%);
+    --footer-bg: #111923;
+    --field-bg: #111923;
+    --table-header-bg: #202a37;
+    --badge-neutral-bg: #263342;
+    --disabled-bg: #293442;
+    --disabled-text: #8e99a8;
+    --theme-light-bg: #202a37;
+    --color-dark-bg: #0b1119;
+    --color-accent-color: #ff713a;
 
     --card: 220 13% 10%;
     --card-foreground: 0 0% 98%;
@@ -578,6 +620,109 @@ button:disabled:hover {
   }
 }
 
+.admin-portal {
+  --color-theme-color: #b43e0a;
+  --color-accent-color: #b43e0a;
+}
+
+@keyframes admin-profile-menu-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.admin-profile-menu-enter {
+  animation: admin-profile-menu-enter 160ms ease-out both;
+}
+
+@container (max-width: 190px) {
+  .admin-profile-trigger {
+    justify-content: center;
+    padding-inline: 0.5rem;
+  }
+
+  .admin-profile-text,
+  .admin-profile-chevron {
+    display: none;
+  }
+}
+
+.admin-portal :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid #005fcc;
+  outline-offset: 3px;
+}
+
+.admin-portal button:focus-visible {
+  opacity: 1;
+}
+
+.admin-portal .text-gray-400,
+.admin-portal .placeholder\:text-gray-400::placeholder {
+  color: #595f68;
+}
+
+.admin-portal .text-red-500 {
+  color: #b42318;
+}
+
+.admin-portal .text-green-500 {
+  color: #15803d;
+}
+
+.admin-portal .text-emerald-500 {
+  color: #047857;
+}
+
+.admin-portal .text-yellow-500,
+.admin-portal .text-yellow-600 {
+  color: #8a4b08;
+}
+
+.admin-portal .text-orange-500,
+.admin-portal .text-orange-600 {
+  color: #b43e0a;
+}
+
+.admin-portal .bg-orange-600 {
+  background-color: #b43e0a;
+  color: #fff;
+}
+
+.admin-portal .bg-\[\#129a84\] {
+  background-color: #087563;
+}
+
+.admin-portal .text-blue-500 {
+  color: #1d4ed8;
+}
+
+.admin-portal .text-sky-500 {
+  color: #0369a1;
+}
+
+.admin-portal .text-purple-500 {
+  color: #7e22ce;
+}
+
+.admin-portal input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]),
+.admin-portal select,
+.admin-portal textarea {
+  border-color: #767676;
+}
+
+.admin-portal :disabled {
+  cursor: not-allowed;
+}
+
+.admin-portal button:disabled {
+  opacity: 0.72;
+}
+
 .mdesign-background::after {
   content: "";
   position: absolute;
@@ -701,4 +846,144 @@ button:disabled:hover {
 .hero-rotating-text {
   font-family: "Yorkmade", sans-serif;
   letter-spacing: 0.055em;
+}
+
+/* Shared theme surfaces for the Tailwind utilities used throughout the app. */
+html {
+  background: hsl(var(--background));
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  min-height: 100vh;
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+body :where(main, header, footer, nav, aside, article, section, button, input, select, textarea) {
+  transition-property: background-color, border-color, color, box-shadow;
+  transition-duration: 180ms;
+  transition-timing-function: ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body,
+  body :where(main, header, footer, nav, aside, article, section, button, input, select, textarea) {
+    transition-duration: 0.01ms;
+  }
+}
+
+.dark :is(.bg-white, .bg-gray-50, .bg-slate-50, .bg-light-bg, .bg-theme-white, [class~="bg-white/95"], [class~="bg-white/90"], [class~="bg-white/80"], [class~="bg-gray-50/70"]) {
+  background-color: var(--surface);
+}
+
+.dark :is(.bg-gray-100, .bg-gray-200, .bg-slate-100) {
+  background-color: var(--surface-muted);
+}
+
+.dark [class~="bg-[#f7f7f7]"],
+.dark [class~="bg-[#eaf5f2]"] {
+  background-color: var(--surface-muted);
+}
+
+.dark :is(.bg-gray-800, .bg-gray-900) {
+  background-color: var(--surface-subtle);
+}
+
+.dark :is(.text-gray-950, .text-gray-900, .text-gray-800, .text-gray-700, .text-primary-text, .text-dark-text) {
+  color: var(--foreground-color);
+}
+
+.dark :is(.text-gray-600, .text-gray-500, .text-gray-400, .text-light-text) {
+  color: var(--secondary-text);
+}
+
+.dark :is(.text-black) {
+  color: var(--foreground-color);
+}
+
+.dark :is(.border-gray-50, .border-gray-100, .border-gray-200, .border-gray-300, .border-gray-400, .border-border-color) {
+  border-color: hsl(var(--border));
+}
+
+.dark :is(.divide-gray-100, .divide-gray-200, .divide-gray-300) > :not(:last-child) {
+  border-color: hsl(var(--border));
+}
+
+.dark :is(.hover\:bg-gray-50:hover, .hover\:bg-gray-100:hover, .hover\:bg-gray-200:hover, .hover\:bg-white:hover) {
+  background-color: var(--surface-muted);
+}
+
+.dark :is(.hover\:text-gray-900:hover, .hover\:text-gray-800:hover, .hover\:text-gray-700:hover) {
+  color: var(--foreground-color);
+}
+
+.dark :is(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100) {
+  background-color: #15372d;
+}
+
+.dark :is(.text-green-600, .text-green-700, .text-green-800, .text-emerald-600, .text-emerald-700, .text-emerald-800) {
+  color: #86efac;
+}
+
+.dark :is(.bg-red-50, .bg-red-100, .bg-rose-50, .bg-rose-100) {
+  background-color: #3b2024;
+}
+
+.dark :is(.text-red-600, .text-red-700, .text-red-800, .text-rose-600, .text-rose-700) {
+  color: #fda4af;
+}
+
+.dark :is(.bg-blue-50, .bg-blue-100, .bg-sky-50, .bg-sky-100) {
+  background-color: #172e45;
+}
+
+.dark :is(.text-blue-600, .text-blue-700, .text-blue-800, .text-sky-600, .text-sky-700) {
+  color: #93c5fd;
+}
+
+.dark :is(.bg-yellow-50, .bg-yellow-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100) {
+  background-color: #3b3020;
+}
+
+.dark :is(.text-yellow-600, .text-yellow-700, .text-amber-700, .text-orange-700, .text-orange-800) {
+  color: #fcd38d;
+}
+
+.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([class~="bg-transparent"]),
+.dark select,
+.dark textarea {
+  border-color: hsl(var(--input));
+  background-color: var(--field-bg);
+  color: var(--foreground-color);
+  color-scheme: dark;
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder,
+.dark .placeholder\:text-gray-400::placeholder,
+.dark .placeholder\:text-gray-500::placeholder {
+  color: #8793a2;
+  opacity: 1;
+}
+
+.dark :disabled {
+  color: var(--disabled-text);
+}
+
+.dark :where(table) {
+  color: var(--foreground-color);
+}
+
+.dark :is(th, .bg-gray-50) {
+  border-color: hsl(var(--border));
+}
+
+.dark :focus-visible {
+  outline-color: #ff8a5c;
 }

@@ -3,6 +3,7 @@ import { adminDb } from "@/lib/firebase/admin";
 import { getServerSession } from "next-auth"; import { authOptions } from "@/lib/auth";
 import { hasPermission, UserRole } from "@/lib/rbac/roles";
 import { fetchUserFromFirestore } from "@/lib/firebase/adminUser";
+import { invalidateCatalogCache } from "@/lib/firebase/catalogCache";
 
 export async function DELETE(request: NextRequest) {
   try {
@@ -56,6 +57,7 @@ export async function DELETE(request: NextRequest) {
     );
 
     await Promise.all(deletePromises);
+    invalidateCatalogCache("products");
 
     return NextResponse.json({
       message: "Products deleted successfully",

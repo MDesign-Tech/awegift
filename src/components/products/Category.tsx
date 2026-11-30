@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FaChevronDown } from "react-icons/fa";
-import { ProductType } from "../../../type";
+import {useTranslations} from "next-intl";
 
 interface CategoryProps {
   categories?: Array<{
@@ -12,26 +12,15 @@ interface CategoryProps {
     slug: string;
     productCount?: number;
   }>;
-  allProducts?: ProductType[];
+  totalProducts?: number;
 }
 
-const Category = ({ categories = [], allProducts = [] }: CategoryProps) => {
+const Category = ({ categories = [], totalProducts = 0 }: CategoryProps) => {
+  const t = useTranslations('Navigation');
   const [isOpen, setIsOpen] = useState(true); // Open by default
   const router = useRouter();
   const searchParams = useSearchParams();
   const currentCategories = searchParams.getAll("category");
-
-  // Helper function to get exact product count for a category
-  const getProductCountForCategory = (categoryName: string): number => {
-    if (!allProducts || allProducts.length === 0) return 0;
-    return allProducts.filter(
-      (product: ProductType) =>
-        product.categories &&
-        product.categories.some(
-          (cat: string) => cat.toLowerCase() === categoryName.toLowerCase()
-        )
-    ).length;
-  };
 
   const handleCategoryClick = (categorySlug: string) => {
     const current = new URLSearchParams(Array.from(searchParams.entries()));
@@ -61,7 +50,7 @@ const Category = ({ categories = [], allProducts = [] }: CategoryProps) => {
         className="w-full flex items-center justify-between py-3 px-0 text-left focus:outline-none group"
       >
         <h3 className="text-lg font-semibold text-gray-900 group-hover:text-theme-color transition-colors">
-          Category
+          {t('categories')}
         </h3>
         <motion.div animate={{ rotate: isOpen ? 180 : 0 }}>
           <FaChevronDown />
@@ -106,14 +95,14 @@ const Category = ({ categories = [], allProducts = [] }: CategoryProps) => {
                     }}
                     className="ml-2 text-sm font-medium text-gray-900 hover:text-theme-color transition-colors flex-1 text-left"
                   >
-                    All ({allProducts.length})
+                    All ({totalProducts})
                   </button>
                 </div>
 
                 {/* Regular Categories */}
                 {categories.map((category, index) => {
                   const isActive = currentCategories.includes(category.slug);
-                  const count = getProductCountForCategory(category.name);
+                  const count = category.productCount || 0;
                   return (
                     <div key={index} className="flex items-center">
                       <input

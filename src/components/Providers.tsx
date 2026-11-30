@@ -8,6 +8,7 @@ import StateProvider from "@/components/auth/StateProvider";
 import { NotificationProvider } from "@/components/NotificationProvider";
 import AuthModalProvider from "@/components/auth/AuthModalProvider";
 import { NetworkProvider } from "@/contexts/NetworkContext";
+import { ThemeProvider } from "@/contexts/ThemeContext";
 import NetworkStatus from "@/components/NetworkStatus";
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
@@ -31,6 +32,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
   }, [pathname]);
 
   return (
+    <ThemeProvider>
     <SessionProvider>
       <NetworkProvider>
         <NetworkStatus />
@@ -71,5 +73,6 @@ export default function Providers({ children }: { children: React.ReactNode }) {
         </StateProvider>
       </NetworkProvider>
     </SessionProvider>
+    </ThemeProvider>
   );
 }

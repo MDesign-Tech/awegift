@@ -6,6 +6,11 @@ import {
   weddingImages,
 } from "@/assets";
 import "./HomeFlexCarousel.css";
+import type { CSSProperties, ComponentType } from "react";
+
+// FlexCarousel is a JS component whose inferred declaration incorrectly marks
+// its optional callbacks and style props as required.
+const TypedFlexCarousel = FlexCarousel as unknown as ComponentType<any>;
 
 const carouselItems = [
   ...socialMediaImages.map((image, index) => ({
@@ -49,6 +54,9 @@ type HomeFlexCarouselProps = {
   autoplay?: boolean;
   interval?: number;
   captureWheel?: boolean;
+  onChange?: (...args: any[]) => void;
+  onSelect?: (...args: any[]) => void;
+  style?: CSSProperties;
 };
 
 export default function HomeFlexCarousel(props: HomeFlexCarouselProps) {
@@ -58,7 +66,7 @@ export default function HomeFlexCarousel(props: HomeFlexCarouselProps) {
       aria-label="Featured AweGift designs"
     >
       <div className="home-flex-carousel-inner">
-        <FlexCarousel
+        <TypedFlexCarousel
           items={carouselItems}
           {...props}
           className="home-flex-carousel"

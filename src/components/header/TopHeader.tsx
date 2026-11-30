@@ -6,6 +6,9 @@ import Container from "../Container";
 import CurrencyDropdown from "./CurrencyDropdown";
 import DeliveryModal from "../DeliveryModal";
 import { formatCurrency } from "@/lib/currency";
+import ThemeMenu from "@/components/ThemeMenu";
+import LanguageDropdown from "./LanguageDropdown";
+import {useTranslations} from "next-intl";
 
 const TopHeader = ({
   freeShippingThreshold,
@@ -13,6 +16,8 @@ const TopHeader = ({
   freeShippingThreshold: string;
 }) => {
   const [isDeliveryModalOpen, setIsDeliveryModalOpen] = useState(false);
+  const t = useTranslations('Navigation');
+  const common = useTranslations('Common');
   const formattedThreshold = formatCurrency(Number(freeShippingThreshold), "RWF");
 
   return (
@@ -22,17 +27,19 @@ const TopHeader = ({
           className="hidden md:flex w-full md:w-auto text-sm items-center justify-center md:justify-normal font-medium py-1 cursor-pointer hover:text-orange-300 transition-colors duration-200"
           onClick={() => setIsDeliveryModalOpen(true)}
         >
-          <CiDeliveryTruck className="text-[#ffb342] text-2xl mr-1" /> FREE
-          Delivery On Orders {formattedThreshold}+
+          <CiDeliveryTruck className="text-[#ffb342] text-2xl mr-1" /> {common('free')}
+          {common('deliveryOnOrders', {amount: formattedThreshold})}+
         </p>
         <div className="w-full md:w-auto flex items-center justify-end md:justify-normal text-sm text-white gap-1">
           <Link
             href="/quote"
             className="headerTopMenu hidden md:block cursor-pointer hover:text-orange-300 transition-colors"
           >
-            Request Quotation
+            {t('requestQuote')}
           </Link>
+          <LanguageDropdown />
           <CurrencyDropdown />
+          <ThemeMenu />
         </div>
 
         <DeliveryModal

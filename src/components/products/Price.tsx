@@ -1,17 +1,19 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { FaChevronDown, FaCheck } from "react-icons/fa";
 
 import PriceFormat from "../PriceFormat";
+import {useTranslations} from "next-intl";
 
 interface PriceProps {
-  allProducts?: any[];
+  priceBounds?: { min: number; max: number };
 }
 
-const Price = ({ allProducts = [] }: PriceProps) => {
+const Price = ({ priceBounds = { min: 0, max: 0 } }: PriceProps) => {
+  const t = useTranslations('Products');
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -21,13 +23,8 @@ const Price = ({ allProducts = [] }: PriceProps) => {
   /* ----------------------------------------
      Price boundaries
   ----------------------------------------- */
-  const { minPrice, maxPrice } = useMemo(() => {
-    const prices = allProducts.map(p => p.price).filter(Boolean);
-    return {
-      minPrice: prices.length ? Math.min(...prices) : 0,
-      maxPrice: prices.length ? Math.max(...prices) : 0,
-    };
-  }, [allProducts]);
+  const minPrice = priceBounds.min;
+  const maxPrice = priceBounds.max;
 
   /* ----------------------------------------
      Local state (no router updates)
@@ -36,6 +33,7 @@ const Price = ({ allProducts = [] }: PriceProps) => {
   const [maxValue, setMaxValue] = useState(Number(currentMax ?? maxPrice));
   const [pendingApply, setPendingApply] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+  const priceSpan = maxPrice > minPrice ? maxPrice - minPrice : 1;
 
   useEffect(() => {
     setMinValue(Number(currentMin ?? minPrice));
@@ -85,7 +83,7 @@ const Price = ({ allProducts = [] }: PriceProps) => {
         onClick={() => setIsOpen(!isOpen)}
         className="w-full flex justify-between items-center py-3"
       >
-        <h3 className="text-lg text-gray-900 font-semibold">Price</h3>
+        <h3 className="text-lg text-gray-900 font-semibold">{t('price')}</h3>
         <motion.div animate={{ rotate: isOpen ? 180 : 0 }}>
           <FaChevronDown />
         </motion.div>
@@ -115,8 +113,8 @@ const Price = ({ allProducts = [] }: PriceProps) => {
                   <div
                     className="absolute h-2 bg-theme-color rounded-full"
                     style={{
-                      left: `${((minValue - minPrice) / (maxPrice - minPrice)) * 100}%`,
-                      right: `${100 - ((maxValue - minPrice) / (maxPrice - minPrice)) * 100}%`,
+                      left: `${((minValue - minPrice) / priceSpan) * 100}%`,
+                      right: `${100 - ((maxValue - minPrice) / priceSpan) * 100}%`,
                     }}
                   />
 
@@ -125,6 +123,7 @@ const Price = ({ allProducts = [] }: PriceProps) => {
                     type="range"
                     min={minPrice}
                     max={maxPrice}
+                    step="any"
                     value={minValue}
                     onChange={onMinChange}
                     className="range-input z-10"
@@ -133,6 +132,7 @@ const Price = ({ allProducts = [] }: PriceProps) => {
                     type="range"
                     min={minPrice}
                     max={maxPrice}
+                    step="any"
                     value={maxValue}
                     onChange={onMaxChange}
                     className="range-input z-20"

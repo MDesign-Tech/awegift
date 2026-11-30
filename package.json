@@ -6,13 +6,14 @@
     "dev": "next dev",
     "build": "next build --webpack",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "cross-env ESLINT_USE_FLAT_CONFIG=false eslint src",
     "deploy:check": "./deploy-check.sh",
     "deploy:cf": "wrangler pages deploy .next --project-name=awegift-commerce --compatibility-date=2024-08-20",
     "type-check": "tsc --noEmit",
-    "test": "node --conditions=react-server --import tsx --test tests/payments/pawapay.test.ts tests/productLimits.test.ts tests/whatsapp-order.test.ts"
+    "test": "node --conditions=react-server --import tsx --test tests/payments/pawapay.test.ts tests/productLimits.test.ts tests/productPricing.test.ts tests/productSuggestions.test.ts tests/theme.test.ts tests/whatsapp-order.test.ts"
   },
   "dependencies": {
+    "@google/genai": "^2.6.0",
     "@headlessui/react": "^2.2.7",
     "@reduxjs/toolkit": "^2.8.2",
     "@studio-freight/lenis": "^1.0.42",
@@ -32,6 +33,7 @@
     "next": "^16.4.1",
     "next-auth": "^4.24.15",
     "next-cloudinary": "^6.17.5",
+    "next-intl": "^4.16.1",
     "nodemailer": "^7.0.12",
     "ogl": "^1.0.11",
     "puppeteer": "^24.34.0",

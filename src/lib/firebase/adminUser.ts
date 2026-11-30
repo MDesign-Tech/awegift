@@ -1,10 +1,12 @@
 import { UserData } from "../../../type";
 import { adminDb } from "./admin";
+import { getDatabaseFailureKind } from "./errorHandling";
+import { isFirestoreRequestCoolingDown, pauseFirestoreRequests } from "./requestCooldown";
 
 export async function fetchUserFromFirestore(
   userId: string
 ): Promise<UserData | null> {
-  
+  if (isFirestoreRequestCoolingDown("admin-user-read")) return null;
   try {
     const userDoc = await adminDb.collection("users").doc(userId).get();
 
@@ -21,6 +23,9 @@ export async function fetchUserFromFirestore(
     return null;
   } catch (error) {
     console.error("Error fetching user from Firestore:", error);
+    if (getDatabaseFailureKind(error) === "quota") {
+      pauseFirestoreRequests("admin-user-read");
+    }
     return null;
   }
 }

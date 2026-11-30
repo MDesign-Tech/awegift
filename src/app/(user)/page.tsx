@@ -7,6 +7,9 @@ import SectionDivider from "@/components/ui/SectionDivider";
 import HomeFlexCarousel from "@/components/pages/home/HomeFlexCarousel";
 import JsonLd from "@/components/JsonLd";
 import { SITE_URL } from "@/lib/seo";
+import { Suspense } from "react";
+import CategoriesSkeleton from "@/components/skeletons/CategoriesSkeleton";
+import ProductSectionSkeleton from "@/components/skeletons/ProductSectionSkeleton";
 
 export default function Home() {
   const structuredData = {
@@ -78,14 +81,25 @@ export default function Home() {
       />
 
       {/* Featured Categories Section */}
-      <DynamicFeaturedCategories />
+      <Suspense fallback={<CategoriesSkeleton />}>
+        <DynamicFeaturedCategories />
+      </Suspense>
 
       {/* <ServicesPromotion /> */}
 
       <SectionDivider />
 
       {/* Products Section */}
-      <Products />
+      <Suspense
+        fallback={
+          <ProductSectionSkeleton
+            title="Products"
+            subtitle="Our most popular products loved by customers"
+          />
+        }
+      >
+        <Products />
+      </Suspense>
 
       <SectionDivider />
 

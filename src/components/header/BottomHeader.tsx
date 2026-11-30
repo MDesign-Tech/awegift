@@ -6,6 +6,7 @@ import { FaWhatsapp } from "react-icons/fa";
 import { FiChevronDown } from "react-icons/fi";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import {useTranslations} from "next-intl";
 
 interface CategoryItem {
   id?: string;
@@ -22,6 +23,7 @@ const bottomLinks = [
 ];
 
 const BottomHeader = () => {
+  const t = useTranslations('Navigation');
   const pathname = usePathname();
   const [categories, setCategories] = useState<CategoryItem[]>([]);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -73,7 +75,7 @@ const BottomHeader = () => {
               className="flex items-center gap-1 text-gray-700 hover:text-theme-color transition-colors duration-200"
               aria-expanded={isDropdownOpen}
             >
-              CATEGORIES
+              {t('categories').toUpperCase()}
               <FiChevronDown
                 className={`w-3 h-3 text-current transition-transform duration-200 ${isDropdownOpen ? "rotate-90" : "rotate-0"} relative -top-0.5`}
               />
@@ -126,7 +128,9 @@ const BottomHeader = () => {
           </div>
 
           {bottomLinks.map((item) => {
-            const isActive = pathname === item.href;
+            const cleanPath = pathname.replace(/^\/(en|fr|rw)(?=\/|$)/, '') || '/';
+            const isActive = cleanPath === item.href;
+            const label = item.href === '/' ? t('home') : item.href === '/products' ? t('products') : t('contact');
             return (
               <Link
                 key={item.title}
@@ -137,7 +141,7 @@ const BottomHeader = () => {
                     : "text-gray-700 hover:text-theme-color"
                 }`}
               >
-                {item.title}
+                {label}
               </Link>
             );
           })}
@@ -150,7 +154,7 @@ const BottomHeader = () => {
           className="flex items-center gap-1 text-[#25D366] text-sm font-medium transition-colors duration-200"
         >
           <FaWhatsapp className="text-lg" />
-          Get in touch
+          {t('contact')}
         </a>
       </Container>
     </div>

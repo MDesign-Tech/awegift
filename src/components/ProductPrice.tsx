@@ -1,32 +1,34 @@
-"use client";
-import { useEffect, useState } from "react";
 import PriceFormat from "./PriceFormat";
-import { useSelector } from "react-redux";
-import { ProductType, StateType } from "../../type";
+import type { ProductType } from "../../type";
+import { getProductPriceBounds } from "@/lib/productPricing";
 
-const ProductPrice = ({ regularPrice, product }: any) => {
-  const [existingProduct, setExistingProduct] = useState<ProductType | null>(
-    null
-  );
-  const { cart } = useSelector((state: StateType) => state?.aweGift);
-  useEffect(() => {
-    const availableProduct = cart?.find((item) => item?.id === product?.id);
-    if (availableProduct) {
-      setExistingProduct(availableProduct);
-    }
-  }, [cart, product]);
+interface ProductPriceProps {
+  product: Partial<ProductType>;
+  regularPrice?: number;
+  className?: string;
+}
+
+function PriceRange({ min, max }: { min: number; max: number }) {
+  return <><PriceFormat amount={min} />{min !== max && <> <span aria-hidden="true">–</span> <PriceFormat amount={max} /></>}</>;
+}
+
+export default function ProductPrice({ product, regularPrice, className = "" }: ProductPriceProps) {
+  if (product.pricingType === "request") {
+    return <div className={`font-semibold text-gray-800 ${className}`}>Price on Request</div>;
+  }
+
+  const pricingProduct = product.price === undefined && regularPrice !== undefined
+    ? { ...product, price: regularPrice }
+    : product;
+  const regular = getProductPriceBounds(pricingProduct, { includeDiscount: false });
+  const selling = getProductPriceBounds(pricingProduct);
+  if (!regular || !selling) return <div className={`font-semibold text-gray-800 ${className}`}>Price on Request</div>;
+
+  const discounted = (product.discount || 0) > 0;
   return (
-    <div className="flex items-center gap-2">
-      <PriceFormat
-        className="font-semibold text-sky-color"
-        amount={
-          existingProduct
-            ? regularPrice * existingProduct?.quantity!
-            : regularPrice
-        }
-      />
+    <div className={`flex flex-wrap items-baseline gap-x-2 gap-y-1 ${className}`}>
+      {discounted && <del className="text-sm text-gray-500"><PriceRange {...regular} /></del>}
+      <span className="font-semibold text-sky-color"><PriceRange {...selling} /></span>
     </div>
   );
-};
-
-export default ProductPrice;
+}

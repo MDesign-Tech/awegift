@@ -122,6 +122,33 @@ migration is required; server code creates documents in `pawapayPayments`.
 Run the mocked integration checks with `npm test` and verify types with
 `npm run type-check`.
 
+### Gemini product description generation
+
+The admin product form can generate editable product suggestions from up to
+three product photos using Google's `gemini-2.5-flash` model. The integration
+uses the Google AI Studio free tier only: it does not enable billing, use a
+paid-provider fallback, save a product, or publish generated content. Requests
+are limited to one per administrator per minute per running application
+instance.
+
+1. Create a free API key in [Google AI Studio](https://aistudio.google.com/app/apikey).
+   Do not enable billing for this integration.
+2. Add these server-only variables to `.env.local` for local development:
+
+   ```env
+   GEMINI_API_KEY=your-google-ai-studio-key
+   GEMINI_MODEL=gemini-2.5-flash
+   ```
+
+3. Add the same variables to the Hostinger Node.js application's environment
+   settings and restart/redeploy the application. Keep `GEMINI_API_KEY`
+   private: never use a `NEXT_PUBLIC_` prefix or commit the key.
+
+Only JPEG, PNG, and WebP images are accepted; each image is limited to 10 MB,
+with at most three images and a 20 MB total. Existing product photos must be
+uploaded to this application's configured Cloudinary account. Generated text
+must be reviewed by an administrator before saving.
+
 ### 📊 Admin Dashboard
 - **Product Management**: Add, edit, delete products and categories
 - **Order Management**: Process orders, update status, handle returns

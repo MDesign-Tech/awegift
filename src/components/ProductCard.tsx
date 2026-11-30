@@ -11,6 +11,9 @@ import { useDispatch, useSelector } from "react-redux";
 import { useSession } from "next-auth/react";
 import { addToFavorite } from "@/redux/aweGiftSlice";
 import toast from "react-hot-toast";
+import Image from "next/image";
+import {useLocale} from "next-intl";
+import {getLocalizedProductText} from "@/lib/product-localization";
 
 interface Props {
   product: ProductType;
@@ -21,6 +24,8 @@ const ProductCard = ({ product }: Props) => {
   const { data: session } = useSession();
   const { favorite } = useSelector((state: StateType) => state?.aweGift);
   const [isFavorite, setIsFavorite] = useState(false);
+  const locale = useLocale() as 'en' | 'fr' | 'rw';
+  const localizedTitle = getLocalizedProductText(product as unknown as Record<string, unknown>, locale, 'title');
 
   const regularPrice = product?.price;
 
@@ -38,10 +43,12 @@ const ProductCard = ({ product }: Props) => {
       <div className="relative aspect-square overflow-hidden bg-light-bg">
         <Link href={`/products/${product?.id}`}>
           {product?.thumbnail ? (
-            <img
+            <Image
               src={product.thumbnail}
-              alt={product.title}
-              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+              alt={localizedTitle}
+              fill
+              sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 25vw"
+              className="object-cover group-hover:scale-110 transition-transform duration-500"
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center bg-light-bg">
@@ -115,7 +122,7 @@ const ProductCard = ({ product }: Props) => {
 
         <Link href={`/products/${product?.id}`}>
           <h3 className="font-semibold text-gray-900 hover:text-theme-color transition-colors line-clamp-1 mb-3 leading-tight">
-            {product?.title}
+            {localizedTitle}
           </h3>
         </Link>
 

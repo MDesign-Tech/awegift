@@ -397,6 +397,7 @@ if (response.status === 401 && errorData.code === 'USER_DELETED') {
               <FiSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
               <input
                 type="text"
+                aria-label="Search orders by order ID, customer, or email"
                 placeholder="Search by Order ID, Customer, Email..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -408,6 +409,7 @@ if (response.status === 401 && errorData.code === 'USER_DELETED') {
           {/* Status Filter */}
           <div className="sm:w-48">
             <select
+              aria-label="Filter by order status"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-theme-color focus:border-theme-color"
@@ -424,6 +426,7 @@ if (response.status === 401 && errorData.code === 'USER_DELETED') {
           {/* Payment Filter */}
           <div className="sm:w-48">
             <select
+              aria-label="Filter by payment status"
               value={paymentFilter}
               onChange={(e) => setPaymentFilter(e.target.value)}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-theme-color focus:border-theme-color"
@@ -447,6 +450,7 @@ if (response.status === 401 && errorData.code === 'USER_DELETED') {
               <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-12">
                 <input
                   type="checkbox"
+                  aria-label="Select all orders"
                   checked={selectAll}
                   onChange={handleSelectAll}
                   className="w-4 h-4 text-theme-color bg-gray-100 border-gray-300 focus:ring-theme-color focus:ring-2 accent-theme-color disabled:opacity-50"
@@ -482,6 +486,7 @@ if (response.status === 401 && errorData.code === 'USER_DELETED') {
                 <td className="px-3 py-4 whitespace-nowrap">
                   <input
                     type="checkbox"
+                    aria-label={`Select order ${order.id}`}
                     checked={selectedOrders.includes(order.id)}
                     onChange={() => handleSelectOrder(order.id)}
                     className="w-4 h-4 text-theme-color bg-gray-100 border-gray-300 focus:ring-theme-color focus:ring-2 accent-theme-color"
@@ -513,6 +518,7 @@ if (response.status === 401 && errorData.code === 'USER_DELETED') {
                 <td className="px-3 py-4 whitespace-nowrap">
                   {editingOrder?.id === order.id ? (
                     <select
+                      aria-label={`Set order status for order ${order.id}`}
                       value={newStatus}
                       onChange={(e) => setNewStatus(e.target.value)}
                       className="text-xs border border-gray-300 rounded px-2 py-1 focus:ring-2 focus:ring-theme-color focus:border-theme-color w-full"
@@ -535,6 +541,7 @@ if (response.status === 401 && errorData.code === 'USER_DELETED') {
                 <td className="px-3 py-4 whitespace-nowrap">
                   {editingPayment?.id === order.id ? (
                     <select
+                      aria-label={`Set payment status for order ${order.id}`}
                       value={newPaymentStatus}
                       onChange={(e) => setNewPaymentStatus(e.target.value)}
                       className="text-xs border border-gray-300 rounded px-2 py-1 focus:ring-2 focus:ring-theme-color focus:border-theme-color w-full"

@@ -5,6 +5,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { hasPermission, UserRole } from "@/lib/rbac/roles";
 import { fetchUserFromFirestore } from "@/lib/firebase/adminUser";
+import { invalidateCatalogCache } from "@/lib/firebase/catalogCache";
 
 export async function POST(request: NextRequest) {
   try {
@@ -55,6 +56,7 @@ export async function POST(request: NextRequest) {
     };
 
     const docRef = await adminDb.collection("categories").add(categoryWithMeta);
+    invalidateCatalogCache("categories");
 
     return NextResponse.json({
       ...categoryWithMeta,

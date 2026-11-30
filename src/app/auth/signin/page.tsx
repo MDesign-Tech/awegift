@@ -49,7 +49,7 @@ export default async function SignInPage() {
             <div className="text-center space-y-2">
               <h1 className="text-3xl font-bold text-gray-900">Sign In</h1>
               <p className="text-gray-600">
-                Don't have an account?{" "}
+                Don&apos;t have an account?{" "}
                 <a
                   href="/auth/register"
                   className="text-orange-500 font-semibold hover:text-orange-600"

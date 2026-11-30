@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyOTP } from "@/lib/auth/utils";
 import { emailService } from "@/lib/email/service";
 import { adminDb } from "@/lib/firebase/admin";
+import { databaseFailureStatus } from "@/lib/firebase/errorHandling";
 
 export async function POST(request: NextRequest) {
     try {
@@ -18,8 +19,8 @@ export async function POST(request: NextRequest) {
 
         if (!result.success) {
             return NextResponse.json(
-                { error: result.error || "Verification failed" },
-                { status: 400 }
+                { error: result.error || "Verification failed", ...(result.code ? { code: result.code } : {}) },
+                { status: result.code ? databaseFailureStatus(result.code) : 400 }
             );
         }
 

@@ -2,27 +2,36 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { adminDb } from "@/lib/firebase/admin";
+import { databaseFailureMessage, databaseFailureStatus, getDatabaseFailureKind } from "@/lib/firebase/errorHandling";
 
 export async function GET(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
 
-    if (!session?.user?.email) {
+    if (!session?.user?.id) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const usersRef = adminDb.collection("users");
-    const snapshot = await usersRef.where("email", "==", session.user.email).get();
-
-    if (snapshot.empty) {
+    let userDoc = await adminDb.collection("users").doc(session.user.id).get();
+    // Older Google sessions used the provider ID instead of the Firestore ID.
+    if (!userDoc.exists && session.user.email) {
+      const legacyMatch = await adminDb.collection("users")
+        .where("email", "==", session.user.email.trim().toLowerCase())
+        .limit(1)
+        .get();
+      if (!legacyMatch.empty) userDoc = legacyMatch.docs[0];
+    }
+    if (!userDoc.exists) {
         return NextResponse.json(
           { error: "User deleted", code: "USER_DELETED" },
           { status: 401 }
         );
     }
 
-    const userDoc = snapshot.docs[0];
     const userData = userDoc.data();
+    if (!userData) {
+      return NextResponse.json({ error: "User deleted", code: "USER_DELETED" }, { status: 401 });
+    }
 
     // Ensure addresses array exists for backward compatibility
     if (userData.profile && !userData.profile.addresses) {
@@ -48,13 +57,15 @@ export async function GET(request: NextRequest) {
       ...safeUserData,
       email: userData.email,
       id: userDoc.id,
+      sessionUserId: session.user.id,
       role: userData.role || "user",
     });
   } catch (error) {
     console.error("Profile GET error:", error);
+    const kind = getDatabaseFailureKind(error);
     return NextResponse.json(
-      { error: "Failed to fetch profile" },
-      { status: 500 }
+      { error: kind === "other" ? "Failed to fetch profile" : databaseFailureMessage(kind) },
+      { status: kind === "other" ? 500 : databaseFailureStatus(kind) }
     );
   }
 }
@@ -63,25 +74,32 @@ export async function PUT(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
 
-    if (!session?.user?.email) {
+    if (!session?.user?.id) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const body = await request.json();
     const { name, image, profile, currentPassword, newPassword, addAddress, address } = body;
 
-    const usersRef = adminDb.collection("users");
-    const snapshot = await usersRef.where("email", "==", session.user.email).get();
-
-    if (snapshot.empty) {
+    let userDoc = await adminDb.collection("users").doc(session.user.id).get();
+    if (!userDoc.exists && session.user.email) {
+      const legacyMatch = await adminDb.collection("users")
+        .where("email", "==", session.user.email.trim().toLowerCase())
+        .limit(1)
+        .get();
+      if (!legacyMatch.empty) userDoc = legacyMatch.docs[0];
+    }
+    if (!userDoc.exists) {
         return NextResponse.json(
           { error: "User deleted", code: "USER_DELETED" },
           { status: 401 }
         );
     }
 
-    const userDoc = snapshot.docs[0];
     const userData = userDoc.data();
+    if (!userData) {
+      return NextResponse.json({ error: "User deleted", code: "USER_DELETED" }, { status: 401 });
+    }
 
     // Prepare update data, only include defined fields
     const updateData: any = {
@@ -128,34 +146,38 @@ export async function PUT(request: NextRequest) {
 
     await adminDb.collection("users").doc(userDoc.id).update(updateData);
 
-    // Fetch updated user data
-    const updatedUser = await adminDb.collection("users").doc(userDoc.id).get();
-    const updatedData = updatedUser.data();
-
-    // Prepare response
+    const updatedProfile = {
+      ...(userData.profile || {}),
+      ...(profile?.phone !== undefined ? { phone: profile.phone } : {}),
+      ...(addAddress
+        ? { addresses: [...(userData.profile?.addresses || []), addAddress] }
+        : address
+          ? { addresses: address }
+          : {}),
+    };
     const response: any = {
-      profile: updatedData?.profile || {},
-      name: updatedData?.name,
-      email: updatedData?.email,
-      image: updatedData?.image,
+      profile: updatedProfile,
+      name: typeof name !== "undefined" ? name : userData.name,
+      email: userData.email,
+      image: typeof image !== "undefined" ? image : userData.image,
       id: userDoc.id
     };
 
     // Include addresses in response if they were updated
     if (addAddress || address) {
-      response.addresses = updatedData?.profile?.addresses || [];
+      response.addresses = updatedProfile.addresses || [];
       response.success = true;
     }
 
     return NextResponse.json(response);
   } catch (error) {
     console.error("Profile update error:", error);
+    const kind = getDatabaseFailureKind(error);
     return NextResponse.json(
       {
-        error: "Failed to update profile",
-        details: error instanceof Error ? error.message : "Unknown error",
+        error: kind === "other" ? "Failed to update profile" : databaseFailureMessage(kind),
       },
-      { status: 500 }
+      { status: kind === "other" ? 500 : databaseFailureStatus(kind) }
     );
   }
 }

@@ -2,9 +2,6 @@ import Container from "@/components/Container";
 import EnhancedProductsSideNav from "@/components/products/EnhancedProductsSideNav";
 import { getData } from "../helpers";
 import InfiniteProductList from "@/components/products/InfiniteProductList";
-import {
-  searchProducts,
-} from "../helpers/productHelpers";
 import Link from "next/link";
 import { generateSEO } from "@/lib/seo";
 import type { Metadata } from "next";
@@ -90,81 +87,29 @@ const ProductsPage = async ({ searchParams }: Props) => {
   const params = await searchParams;
 
 
-  // Fetch all products and categories from local API
+  const query = new URLSearchParams({ limit: "12" });
+  if (params.search) query.set("q", params.search);
+  if (params.brand) query.set("brand", params.brand);
+  if (params.color) query.set("color", params.color);
+  if (params.sort) query.set("sort", params.sort);
+  const minPrice = params.min_price ?? params.minPrice;
+  const maxPrice = params.max_price ?? params.maxPrice;
+  if (minPrice) query.set("min_price", minPrice);
+  if (maxPrice) query.set("max_price", maxPrice);
+  if (params.category) {
+    (Array.isArray(params.category) ? params.category : [params.category]).forEach((category) =>
+      query.append("category", category)
+    );
+  }
+
+  // Send only the current product page to the browser; filtering and sorting
+  // happen in the API, with compact facets for the filter controls.
   const [productsData, categoriesData] = await Promise.all([
-    getData(`/api/products?limit=0`), // Get all products
+    getData(`/api/products?${query.toString()}`),
     getData(`/api/categories`), // Get categories from admin API
   ]);
-
-  let products = productsData.products || [];
-  const allProducts = [...products]; // Keep original for filters
-
-  // Extract unique brands from all products
-  const uniqueBrands = [
-    ...new Set(allProducts.map((product: any) => product.brand)),
-  ].sort();
-
-  // Apply filters
-  if (params.category) {
-    const categories = Array.isArray(params.category) ? params.category : [params.category];
-    const regularCategories = categories.map((selectedCategory) => {
-      const match = Array.isArray(categoriesData)
-        ? categoriesData.find((category: { slug?: string; name?: string }) =>
-            category.slug?.toLowerCase() === selectedCategory.toLowerCase() ||
-            category.name?.toLowerCase() === selectedCategory.toLowerCase()
-          )
-        : undefined;
-      return match?.name || selectedCategory;
-    });
-
-    // Apply regular category filters - products must match ANY of the selected categories
-    if (regularCategories.length > 0) {
-      products = products.filter((product: any) =>
-        product.categories && product.categories.some((cat: string) =>
-          regularCategories.some(selectedCat => selectedCat.toLowerCase() === cat.toLowerCase())
-        )
-      );
-    }
-  }
-
-  // Filter by search term
-  if (params.search) {
-    products = searchProducts(products, params.search);
-  }
-
-  // Filter by brand
-  if (params.brand) {
-    products = products.filter(
-      (product: any) =>
-        product.brand &&
-        product.brand.toLowerCase().includes(params.brand!.toLowerCase())
-    );
-  }
-
-  // Filter by price range
-  if (params.min_price || params.max_price) {
-    const minPrice = params.min_price ? parseFloat(params.min_price) : 0;
-    const maxPrice = params.max_price ? parseFloat(params.max_price) : Infinity;
-    products = products.filter(
-      (product: any) => product.price >= minPrice && product.price <= maxPrice
-    );
-  }
-
-  // Filter by color
-  if (params.color) {
-    products = products.filter((product: any) => {
-      const colorLower = params.color!.toLowerCase();
-      // Check in tags
-      if (product.tags && Array.isArray(product.tags)) {
-        const hasColorInTags = product.tags.some((tag: string) =>
-          tag.toLowerCase().includes(colorLower)
-        );
-        if (hasColorInTags) return true;
-      }
-      // Check in title
-      return product.title.toLowerCase().includes(colorLower);
-    });
-  }
+  const products = productsData.products || [];
+  const facets = productsData.facets || {};
 
   // Get the page title based on category
   const getPageTitle = () => {
@@ -229,8 +174,10 @@ const ProductsPage = async ({ searchParams }: Props) => {
         <div className="w-full lg:w-1/5 order-1 lg:order-1">
           <EnhancedProductsSideNav
             categories={categoriesData}
-            brands={uniqueBrands}
-            allProducts={allProducts}
+            brands={facets.brands || []}
+            colors={facets.colors || []}
+            priceBounds={facets.priceBounds || { min: 0, max: 0 }}
+            totalProducts={facets.totalProducts || 0}
           />
         </div>
 
@@ -239,6 +186,8 @@ const ProductsPage = async ({ searchParams }: Props) => {
           <InfiniteProductList
             products={products}
             currentSort={params.sort || "default"}
+            totalCount={productsData.total || 0}
+            initialHasMore={productsData.hasMore === true}
           />
         </div>
       </div>

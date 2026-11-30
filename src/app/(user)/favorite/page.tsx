@@ -10,8 +10,9 @@ import Link from "next/link";
 import { FaHeart, FaShoppingCart, FaTrash } from "react-icons/fa";
 import { MdFavoriteBorder, MdFavorite } from "react-icons/md";
 import toast from "react-hot-toast";
-import PriceFormat from "@/components/PriceFormat";
+import ProductPrice from "@/components/ProductPrice";
 import { isProductAvailable } from "@/lib/productLimits";
+import { getProductUnitPrice } from "@/lib/productPricing";
 
 const FavoritePage = () => {
   const { favorite } = useSelector((state: StateType) => state?.aweGift);
@@ -27,7 +28,12 @@ const FavoritePage = () => {
   };
 
   const handleAddToCart = (product: ProductType) => {
-    dispatch(addToCart(product));
+    const price = getProductUnitPrice(product);
+    if (product.variations?.length || price === null || !isProductAvailable(product)) {
+      toast.error("This product requires a quote or is unavailable.");
+      return;
+    }
+    dispatch(addToCart({ ...product, price }));
     toast.success("Added to cart successfully!");
   };
 
@@ -150,26 +156,21 @@ const FavoritePage = () => {
 
                   {/* Price */}
                   <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center space-x-2">
-                      <PriceFormat
-                        amount={product.price}
-                        className="font-bold text-lg"
-                      />
-                    </div>
+                    <ProductPrice product={product} />
                   </div>
 
                   {/* Add to Cart Button */}
                   <button
                     onClick={() => handleAddToCart(product)}
-                    disabled={!isProductAvailable(product)}
+                    disabled={!isProductAvailable(product) || Boolean(product.variations?.length) || getProductUnitPrice(product) === null}
                     className={`w-full flex items-center justify-center gap-2 px-4 py-2 rounded-md font-medium transition-colors duration-200 ${
-                      !isProductAvailable(product)
+                      !isProductAvailable(product) || Boolean(product.variations?.length) || getProductUnitPrice(product) === null
                         ? "bg-gray-100 text-gray-400 cursor-not-allowed"
                         : "bg-theme-color text-white hover:bg-theme-color/90"
                     }`}
                   >
                     <FaShoppingCart className="h-4 w-4" />
-                    {!isProductAvailable(product) ? "Out of Stock" : "Add to Cart"}
+                    {!isProductAvailable(product) ? "Out of Stock" : product.variations?.length ? "Choose options on product page" : getProductUnitPrice(product) === null ? "Request a Quote" : "Add to Cart"}
                   </button>
                 </div>
               </div>

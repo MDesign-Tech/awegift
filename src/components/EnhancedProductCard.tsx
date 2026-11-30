@@ -6,6 +6,9 @@ import ProductPrice from "./ProductPrice";
 import { FaStar, FaHeart, FaWhatsapp } from "react-icons/fa";
 import ProductActionsClient from "./ProductActionsClient";
 import { isProductAvailable } from "@/lib/productLimits";
+import Image from "next/image";
+import {useLocale} from "next-intl";
+import {getLocalizedProductText} from "@/lib/product-localization";
 
 interface Props {
   product: ProductType;
@@ -13,6 +16,10 @@ interface Props {
 }
 
 const EnhancedProductCard = ({ product, view = "grid" }: Props) => {
+  const locale = useLocale() as 'en' | 'fr' | 'rw';
+  const localizedProduct = product as unknown as Record<string, unknown>;
+  const localizedTitle = getLocalizedProductText(localizedProduct, locale, 'title');
+  const localizedDescription = getLocalizedProductText(localizedProduct, locale, 'description');
   const regularPrice = product?.price;
   // const discountedPrice =
   //   product?.price - (product?.price * product?.discountPercentage) / 100;
@@ -25,10 +32,12 @@ const EnhancedProductCard = ({ product, view = "grid" }: Props) => {
           <div className="w-48 h-48 flex-shrink-0 bg-light-bg relative group/image">
             <Link href={`/products/${product?.id}`}>
               {product?.thumbnail ? (
-                <img
+                <Image
                   src={product.thumbnail}
-                  alt={product.title}
-                  className="w-full h-full object-cover group-hover/image:scale-105 transition-transform duration-300"
+                  alt={localizedTitle}
+                  fill
+                  sizes="192px"
+                  className="object-cover group-hover/image:scale-105 transition-transform duration-300"
                 />
               ) : (
                 <div className="w-full h-full flex items-center justify-center bg-light-bg">
@@ -94,12 +103,12 @@ const EnhancedProductCard = ({ product, view = "grid" }: Props) => {
 
               <Link href={`/products/${product?.id}`}>
                 <h3 className="text-lg font-semibold text-gray-900 hover:text-theme-color transition-colors line-clamp-1 sm:line-clamp-2 mb-2">
-                  {product?.title}
+                  {localizedTitle}
                 </h3>
               </Link>
 
               <p className="text-gray-600 text-sm line-clamp-2 mb-3 hidden sm:block">
-                {product?.description}
+                {localizedDescription}
               </p>
 
               <div className="mb-4">
@@ -132,10 +141,12 @@ const EnhancedProductCard = ({ product, view = "grid" }: Props) => {
       <div className="relative aspect-square overflow-hidden bg-light-bg">
         <Link href={`/products/${product?.id}`}>
           {product?.thumbnail ? (
-            <img
+            <Image
               src={product.thumbnail}
-              alt={product.title}
-              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                alt={localizedTitle}
+              fill
+              sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
+              className="object-cover group-hover:scale-110 transition-transform duration-500"
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center bg-light-bg">
@@ -205,7 +216,7 @@ const EnhancedProductCard = ({ product, view = "grid" }: Props) => {
 
         <Link href={`/products/${product?.id}`}>
           <h3 className="font-semibold text-gray-900 hover:text-theme-color transition-colors truncate mb-3 leading-tight text-sm">
-            {product?.title}
+                  {localizedTitle}
           </h3>
         </Link>
 
