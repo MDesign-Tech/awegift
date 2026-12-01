@@ -4,16 +4,18 @@ import { useRef, useState } from "react";
 import { signIn, useSession } from "next-auth/react";
 import { FaGoogle, FaEye, FaEyeSlash } from "react-icons/fa";
 import { toast } from "react-hot-toast";
-import { requestEmailVerificationModal } from "@/lib/authModal";
+import { getSafeAuthReturnPath, requestEmailVerificationModal } from "@/lib/authModal";
 import {useTranslations} from "next-intl";
 
 interface RegisterFormProps {
-  onSuccess?: (email: string) => void | Promise<void>;
+  onSuccess?: (email: string, password: string) => void | Promise<void>;
+  callbackUrl?: string;
   onRequestSignIn?: () => void;
 }
 
 export default function RegisterForm({
   onSuccess,
+  callbackUrl: callbackUrlProp,
   onRequestSignIn,
 }: RegisterFormProps = {}) {
   const [name, setName] = useState("");
@@ -26,6 +28,7 @@ export default function RegisterForm({
   const registrationInFlight = useRef(false);
   const { data: session } = useSession();
   const t = useTranslations('Auth');
+  const callbackUrl = getSafeAuthReturnPath(callbackUrlProp);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -60,7 +63,8 @@ export default function RegisterForm({
       const data = await response.json();
 
       if (response.ok) {
-        toast.success("Registration successful! Please check your email for the verification code.");
+        toast.success("Your account was created. Verify your email to finish setting it up.");
+        const submittedPassword = password;
         // Clear form
         setName("");
         const registeredEmail = email; // Store email before clearing
@@ -70,7 +74,7 @@ export default function RegisterForm({
 
         // Redirect to verify email page
         if (onSuccess) {
-          await onSuccess(registeredEmail);
+          await onSuccess(registeredEmail, submittedPassword);
         } else {
           requestEmailVerificationModal(registeredEmail, true);
         }
@@ -94,7 +98,7 @@ export default function RegisterForm({
 
     registrationInFlight.current = true;
     try {
-      await signIn(provider, { callbackUrl: "/" });
+      await signIn(provider, { callbackUrl });
     } catch (error) {
       toast.error("Google sign-in could not be completed. Please try again.");
     } finally {
@@ -119,6 +123,7 @@ export default function RegisterForm({
               type="text"
               autoComplete="name"
               required
+              disabled={isLoading}
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md placeholder-gray-400 focus:outline-none focus:ring-theme-color focus:border-theme-color"
@@ -141,6 +146,7 @@ export default function RegisterForm({
               type="email"
               autoComplete="email"
               required
+              disabled={isLoading}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md placeholder-gray-400 focus:outline-none focus:ring-theme-color focus:border-theme-color"
@@ -163,6 +169,7 @@ export default function RegisterForm({
               type={showPassword ? "text" : "password"}
               autoComplete="new-password"
               required
+              disabled={isLoading}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="appearance-none block w-full px-3 py-2 pr-10 border border-gray-300 rounded-md placeholder-gray-400 focus:outline-none focus:ring-theme-color focus:border-theme-color"
@@ -171,6 +178,8 @@ export default function RegisterForm({
             />
             <button
               type="button"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              disabled={isLoading}
               className="absolute inset-y-0 right-0 pr-3 flex items-center"
               onClick={() => setShowPassword(!showPassword)}
             >
@@ -200,6 +209,7 @@ export default function RegisterForm({
               type={showConfirmPassword ? "text" : "password"}
               autoComplete="new-password"
               required
+              disabled={isLoading}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               className="appearance-none block w-full px-3 py-2 pr-10 border border-gray-300 rounded-md placeholder-gray-400 focus:outline-none focus:ring-theme-color focus:border-theme-color"
@@ -207,6 +217,8 @@ export default function RegisterForm({
             />
             <button
               type="button"
+              aria-label={showConfirmPassword ? "Hide password confirmation" : "Show password confirmation"}
+              disabled={isLoading}
               className="absolute inset-y-0 right-0 pr-3 flex items-center"
               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
             >
@@ -244,7 +256,9 @@ export default function RegisterForm({
 
         <div className="mt-6">
           <button
+            type="button"
             onClick={() => handleOAuthSignIn("google")}
+            disabled={isLoading}
             className="w-full inline-flex justify-center py-2 px-4 border border-gray-300 rounded-md shadow-sm bg-white text-sm font-medium text-gray-500 hover:bg-gray-50"
           >
             <FaGoogle className="h-5 w-5 text-red-500" />

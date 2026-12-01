@@ -1,20 +1,22 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { FaArrowLeft, FaMobileAlt } from "react-icons/fa";
 import { toast } from "react-hot-toast";
-import { signIn } from "next-auth/react";
-import { requestAuthModal } from "@/lib/authModal";
+import { signIn, useSession } from "next-auth/react";
+import { getSafeAuthReturnPath, requestAuthModal } from "@/lib/authModal";
 
 export default function Verify2FAPage() {
   const [otp, setOtp] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const searchParams = useSearchParams();
+  const router = useRouter();
+  const { update } = useSession();
   const email = searchParams.get("email");
   const tempToken = searchParams.get("token");
-  const callbackUrl = searchParams.get("callbackUrl") || "/";
+  const callbackUrl = getSafeAuthReturnPath(searchParams.get("callbackUrl") || undefined);
 
   useEffect(() => {
     if (!email || !tempToken) {
@@ -60,9 +62,10 @@ export default function Verify2FAPage() {
       });
 
       if (result?.ok) {
+        await update();
         toast.success("Sign in successful!");
-        // Redirect to intended page or home
-        window.location.href = callbackUrl;
+        router.replace(callbackUrl);
+        router.refresh();
       } else {
         toast.error("Login failed after 2FA verification");
         requestAuthModal("signIn");

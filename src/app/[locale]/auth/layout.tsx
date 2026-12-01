@@ -1,4 +1,3 @@
-import Providers from "@/components/Providers";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -10,5 +9,5 @@ export default function AuthLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <Providers>{children}</Providers>;
+  return <>{children}</>;
 }

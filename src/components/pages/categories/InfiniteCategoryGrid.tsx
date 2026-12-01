@@ -24,15 +24,15 @@ interface InfiniteCategoryGridProps {
 
 // Category skeleton component
 const CategorySkeleton = () => (
-  <div className="bg-white rounded-2xl shadow-md overflow-hidden h-full animate-pulse border border-gray-100">
-    <div className="h-36 lg:h-44 bg-gray-200"></div>
+  <div className="w-48 max-w-full bg-white rounded-2xl shadow-md overflow-hidden h-full animate-pulse border border-gray-100 dark:border-gray-700 dark:bg-gray-900">
+    <div className="aspect-[3/4] bg-gray-200 dark:bg-gray-800"></div>
     <div className="p-4 lg:p-5">
-      <div className="h-4 lg:h-5 bg-gray-200 rounded mb-2"></div>
-      <div className="h-3 bg-gray-200 rounded mb-1"></div>
-      <div className="h-3 bg-gray-200 rounded w-3/4 mb-3"></div>
+      <div className="mb-2 h-4 rounded bg-gray-200 lg:h-5 dark:bg-gray-700"></div>
+      <div className="mb-1 h-3 rounded bg-gray-200 dark:bg-gray-700"></div>
+      <div className="mb-3 h-3 w-3/4 rounded bg-gray-200 dark:bg-gray-700"></div>
       <div className="flex items-center justify-between">
-        <div className="h-3 bg-gray-200 rounded w-20"></div>
-        <div className="h-4 w-4 bg-gray-200 rounded"></div>
+        <div className="h-3 w-20 rounded bg-gray-200 dark:bg-gray-700"></div>
+        <div className="h-4 w-4 rounded bg-gray-200 dark:bg-gray-700"></div>
       </div>
     </div>
   </div>
@@ -52,19 +52,19 @@ const CategoryCard: React.FC<{ category: Category; index: number }> = ({
 
   const cardContent = (
     <div
-      className={`relative bg-white rounded-2xl shadow-md overflow-hidden h-full border transition-all duration-500 ${
+      className={`relative w-full rounded-2xl border bg-white shadow-md overflow-hidden h-full transition-all duration-500 dark:bg-gray-900 ${
         isDisabled
-          ? "border-gray-200 opacity-60 cursor-not-allowed"
-          : "group border-gray-100 hover:border-accent-color hover:shadow-2xl transform hover:-translate-y-3 hover:scale-[1.02]"
+          ? "border-gray-200 opacity-60 cursor-not-allowed dark:border-gray-700"
+          : "group border-gray-100 hover:border-accent-color hover:shadow-2xl transform hover:-translate-y-3 hover:scale-[1.02] dark:border-gray-700"
       }`}
     >
       {/* Image Container */}
-      <div className="relative h-max lg:h-44 overflow-hidden">
+      <div className="relative aspect-[3/4] overflow-hidden">
         {category.url ? (
           <img
             src={category.url}
             alt={categoryName}
-            className={`w-full h-full object-cover transition-transform duration-700 ${
+            className={`block h-full w-full object-cover object-center transition-transform duration-700 ${
               isDisabled
                 ? "filter grayscale"
                 : "group-hover:scale-110 filter group-hover:brightness-110"
@@ -72,7 +72,7 @@ const CategoryCard: React.FC<{ category: Category; index: number }> = ({
             loading="lazy"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center bg-gray-100">
+          <div className="w-full h-full flex items-center justify-center bg-gray-100 dark:bg-gray-800">
             <svg
               className="h-12 w-12 text-gray-400"
               fill="none"
@@ -110,7 +110,7 @@ const CategoryCard: React.FC<{ category: Category; index: number }> = ({
 
         {/* Category Icon with Enhanced Animation - Only for enabled categories */}
         {!isDisabled && (
-          <div className="absolute top-3 right-3 bg-white/95 backdrop-blur-sm rounded-full p-2 shadow-lg opacity-0 group-hover:opacity-100 transition-all duration-500 transform translate-x-4 translate-y-[-4px] group-hover:translate-x-0 group-hover:translate-y-0 group-hover:rotate-12">
+          <div className="absolute top-3 right-3 rounded-full bg-white/95 p-2 shadow-lg backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-all duration-500 transform translate-x-4 translate-y-[-4px] group-hover:translate-x-0 group-hover:translate-y-0 group-hover:rotate-12 dark:bg-gray-900/95">
             <FiPackage className="w-4 h-4 text-theme-color" />
           </div>
         )}
@@ -118,8 +118,8 @@ const CategoryCard: React.FC<{ category: Category; index: number }> = ({
         {/* Disabled Overlay */}
         {isDisabled && (
           <div className="absolute inset-0 bg-gray-900/30 flex items-center justify-center">
-            <div className="bg-white/90 backdrop-blur-sm rounded-full px-4 py-2">
-              <span className="text-gray-700 text-sm font-medium">
+            <div className="rounded-full bg-white/90 px-4 py-2 backdrop-blur-sm dark:bg-gray-800/95">
+              <span className="text-sm font-medium text-gray-700 dark:text-gray-100">
                 {storefront("outOfStock")}
               </span>
             </div>
@@ -140,8 +140,8 @@ const CategoryCard: React.FC<{ category: Category; index: number }> = ({
           <h3
             className={`text-base lg:text-lg font-bold transition-colors duration-300 line-clamp-1 ${
               isDisabled
-                ? "text-gray-500"
-                : "text-gray-900 group-hover:text-theme-color group-hover:tracking-wide"
+                ? "text-gray-500 dark:text-gray-400"
+                : "text-gray-900 group-hover:text-theme-color group-hover:tracking-wide dark:text-gray-100"
             }`}
           >
             {categoryName}
@@ -149,7 +149,7 @@ const CategoryCard: React.FC<{ category: Category; index: number }> = ({
           <div
             className={`flex items-center transition-all duration-300 ${
               isDisabled
-                ? "text-gray-400"
+                ? "text-gray-400 dark:text-gray-500"
                 : "text-theme-color group-hover:text-accent-color"
             }`}
           >
@@ -180,7 +180,14 @@ const CategoryCard: React.FC<{ category: Category; index: number }> = ({
     return cardContent;
   }
 
-  return <Link href={`/products?category=${categorySlug}`}>{cardContent}</Link>;
+  return (
+    <Link
+      href={`/products?category=${categorySlug}`}
+      className="block w-48 max-w-full"
+    >
+      {cardContent}
+    </Link>
+  );
 };
 
 const InfiniteCategoryGrid: React.FC<InfiniteCategoryGridProps> = ({
@@ -257,18 +264,16 @@ const InfiniteCategoryGrid: React.FC<InfiniteCategoryGridProps> = ({
       {/* Categories Grid */}
       {categories.length === 0 ? (
         <div className="rounded-2xl bg-gray-50 py-12 text-center">
-          <p className="text-lg text-gray-600">
+          <p className="text-lg text-gray-600 dark:text-gray-300">
             {storefront("noCategoriesWithProducts")}
           </p>
         </div>
       ) : (
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+      <div className="flex flex-wrap justify-center gap-6">
         {categories.map((category, index) => (
-          <CategoryCard
-            key={`${category.slug}-${index}`}
-            category={category}
-            index={index}
-          />
+          <div key={`${category.slug}-${index}`} className="w-48 max-w-full">
+            <CategoryCard category={category} index={index} />
+          </div>
         ))}
 
         {/* Loading Skeletons */}

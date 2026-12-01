@@ -52,7 +52,7 @@ const CartSummary = ({ cart }: Props) => {
 
   const handleCheckout = async () => {
     if (!session?.user) {
-      openAuthModal("signIn", "/cart");
+      openAuthModal("signIn");
       return;
     }
 
@@ -225,7 +225,7 @@ const CartSummary = ({ cart }: Props) => {
               </p>
               <Button
                 size="sm"
-                onClick={() => openAuthModal("signIn", "/cart")}
+                onClick={() => openAuthModal("signIn")}
                 className="gap-2 active:scale-95 active:bg-accent-color"
               >
                 <FaSignInAlt className="w-3 h-3" />

@@ -1,31 +1,37 @@
 "use client";
-import { persistor, store } from "@/redux/store";
-import { SessionProvider } from "next-auth/react";
-import { Provider } from "react-redux";
+import { persistor } from "@/redux/store";
 import { PersistGate } from "redux-persist/integration/react";
-import MainLoader from "../MainLoader";
-import { UserSyncProvider } from "../UserSyncProvider";
+import SiteLoadingSkeleton from "@/components/skeletons/SiteLoadingSkeleton";
 import { usePathname } from "next/navigation";
 
 const Layout = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
-  const isPublicCatalogRoute =
-    pathname === "/" ||
-    pathname === "/products" ||
-    pathname.startsWith("/products/") ||
-    pathname === "/categories";
+  const routePath = pathname.replace(/^\/(en|fr|rw)(?=\/|$)/, "") || "/";
+  const loadingVariant = routePath.startsWith("/products/")
+    ? "product"
+    : routePath === "/products"
+      ? "products"
+      : routePath === "/categories"
+        ? "categories"
+        : routePath.startsWith("/cart")
+          ? "cart"
+          : routePath.startsWith("/checkout")
+            ? "checkout"
+            : routePath.startsWith("/account")
+              ? "account"
+              : routePath.startsWith("/favorite")
+                ? "products"
+                : routePath === "/"
+                  ? "home"
+                  : "content";
 
   return (
-    <SessionProvider>
-      <Provider store={store}>
-        <PersistGate
-          loading={isPublicCatalogRoute ? children : <MainLoader />}
-          persistor={persistor}
-        >
-          <UserSyncProvider>{children}</UserSyncProvider>
-        </PersistGate>
-      </Provider>
-    </SessionProvider>
+    <PersistGate
+      loading={<SiteLoadingSkeleton variant={loadingVariant} />}
+      persistor={persistor}
+    >
+      {children}
+    </PersistGate>
   );
 };
 

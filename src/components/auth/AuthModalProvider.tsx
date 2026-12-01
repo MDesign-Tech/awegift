@@ -10,14 +10,15 @@ import {
   useRef,
   useState,
 } from "react";
-import { createPortal } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
+import { Dialog, DialogPanel, Transition, TransitionChild } from "@headlessui/react";
+import { signIn, useSession } from "next-auth/react";
 import { IoClose } from "react-icons/io5";
 import toast from "react-hot-toast";
 import SignInForm from "@/components/auth/SignInForm";
 import RegisterForm from "@/components/auth/RegisterForm";
 import ForgotPasswordForm from "@/components/auth/ForgotPasswordForm";
-import { AuthModalMode } from "@/lib/authModal";
+import { AuthModalMode, getSafeAuthReturnPath } from "@/lib/authModal";
 import EmailVerificationForm from "@/components/auth/EmailVerificationForm";
 
 type AuthModalState =
@@ -50,20 +51,23 @@ export default function AuthModalProvider({
   const [mode, setMode] = useState<AuthModalState | null>(null);
   const [callbackUrl, setCallbackUrl] = useState<string>();
   const [registeredEmail, setRegisteredEmail] = useState("");
+  const pendingSignupCredentials = useRef<{ email: string; password: string } | null>(null);
   const isSendingVerification = useRef(false);
   const verificationRequestId = useRef(0);
   const pathname = usePathname();
   const router = useRouter();
+  const { update } = useSession();
 
   const openAuthModal = useCallback(
     (nextMode: AuthModalMode = "signIn", nextCallbackUrl?: string) => {
-      setCallbackUrl(nextCallbackUrl);
+      setCallbackUrl(getSafeAuthReturnPath(nextCallbackUrl));
       setMode(nextMode);
     },
     []
   );
   const closeModal = useCallback(() => {
     verificationRequestId.current += 1;
+    pendingSignupCredentials.current = null;
     setMode(null);
   }, []);
 
@@ -156,10 +160,14 @@ export default function AuthModalProvider({
         "/auth/register": "signUp",
         "/auth/forgot-password": "forgotPassword",
       };
-      const nextMode = routes[url.pathname];
+      const normalizedPath = url.pathname.replace(/^\/(en|fr|rw)(?=\/)/, "");
+      const nextMode = routes[normalizedPath];
       if (!nextMode) return;
       event.preventDefault();
-      openAuthModal(nextMode, url.searchParams.get("callbackUrl") || undefined);
+      openAuthModal(
+        nextMode,
+        url.searchParams.get("callbackUrl") || getSafeAuthReturnPath()
+      );
     };
     document.addEventListener("click", handleAnchorClick, true);
     return () => document.removeEventListener("click", handleAnchorClick, true);
@@ -171,10 +179,14 @@ export default function AuthModalProvider({
       "/auth/register": "signUp",
       "/auth/forgot-password": "forgotPassword",
     };
-    const routeMode = routeModes[pathname];
-    if (routeMode) openAuthModal(routeMode);
+    const normalizedPath = pathname.replace(/^\/(en|fr|rw)(?=\/)/, "");
+    const routeMode = routeModes[normalizedPath];
+    if (routeMode) {
+      const requestedReturn = new URLSearchParams(window.location.search).get("callbackUrl") || undefined;
+      openAuthModal(routeMode, requestedReturn);
+    }
 
-    if (pathname === "/auth/verify-email") {
+    if (normalizedPath === "/auth/verify-email") {
       const email = new URLSearchParams(window.location.search).get("email");
       if (email) {
         setRegisteredEmail(email);
@@ -183,41 +195,62 @@ export default function AuthModalProvider({
     }
   }, [pathname, openAuthModal]);
 
-  useEffect(() => {
-    if (!mode) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") closeModal();
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [mode, closeModal]);
-
   const value = useMemo(() => ({ openAuthModal }), [openAuthModal]);
 
   const handleSignInSuccess = useCallback(async () => {
     closeModal();
     router.refresh();
-    if (callbackUrl) {
-      try {
-        const destination = new URL(callbackUrl, window.location.origin);
-        const relativeDestination =
-          `${destination.pathname}${destination.search}${destination.hash}`;
-        if (
-          destination.origin === window.location.origin &&
-          relativeDestination !== pathname
-        ) {
-          router.push(relativeDestination);
-        }
-      } catch {
-        return;
-      }
+    const destination = getSafeAuthReturnPath(callbackUrl);
+    const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (destination !== current) router.replace(destination);
+  }, [callbackUrl, closeModal, router]);
+
+  const handleRegistrationSuccess = useCallback((email: string, password: string) => {
+    pendingSignupCredentials.current = { email, password };
+    setRegisteredEmail(email);
+    setMode("verificationSent");
+  }, []);
+
+  const handleEmailVerified = useCallback(async () => {
+    const credentials = pendingSignupCredentials.current;
+    if (!credentials) {
+      setMode("emailVerified");
+      return;
     }
-  }, [callbackUrl, closeModal, pathname, router]);
+
+    pendingSignupCredentials.current = null;
+    let result;
+    try {
+      result = await signIn("credentials", {
+        email: credentials.email,
+        password: credentials.password,
+        redirect: false,
+      });
+    } catch {
+      setMode("emailVerified");
+      toast("Email verified. Sign in to continue.");
+      return;
+    }
+    if (!result?.ok) {
+      setMode("emailVerified");
+      toast("Email verified. Sign in to continue.");
+      return;
+    }
+
+    try {
+      await update();
+    } catch {
+      setMode("emailVerified");
+      toast("Email verified. Sign in to continue.");
+      return;
+    }
+    toast.success("Your account is ready. You’re signed in.");
+    closeModal();
+    router.refresh();
+    const destination = getSafeAuthReturnPath(callbackUrl);
+    const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (destination !== current) router.replace(destination);
+  }, [callbackUrl, closeModal, router, update]);
 
   const maskedEmail = registeredEmail.replace(
     /^(.{1,2})[^@]*(@.*)$/,
@@ -227,20 +260,28 @@ export default function AuthModalProvider({
   return (
     <AuthModalContext.Provider value={value}>
       {children}
-      {mode && typeof document !== "undefined" &&
-        createPortal(
-          <div
-            className="fixed inset-0 z-[120] flex items-center justify-center bg-black/50 p-4"
-            onMouseDown={(event) => {
-              if (event.target === event.currentTarget) closeModal();
-            }}
+      <Transition show={!!mode} appear>
+        <Dialog open={!!mode} onClose={closeModal} className="relative z-[120]">
+          <TransitionChild
+            enter="ease-out duration-200"
+            enterFrom="opacity-0"
+            enterTo="opacity-100"
+            leave="ease-in duration-150"
+            leaveFrom="opacity-100"
+            leaveTo="opacity-0"
           >
-            <section
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="auth-modal-title"
-              className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-lg bg-white p-6 shadow-xl sm:p-8"
+            <div aria-hidden="true" className="fixed inset-0 bg-black/50 backdrop-blur-sm" />
+          </TransitionChild>
+          <div className="fixed inset-0 flex items-end justify-center sm:items-center sm:p-4">
+            <TransitionChild
+              enter="ease-out duration-200"
+              enterFrom="translate-y-6 opacity-0 sm:translate-y-0 sm:scale-95"
+              enterTo="translate-y-0 opacity-100 sm:scale-100"
+              leave="ease-in duration-150"
+              leaveFrom="translate-y-0 opacity-100 sm:scale-100"
+              leaveTo="translate-y-6 opacity-0 sm:translate-y-0 sm:scale-95"
             >
+            <DialogPanel className="relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-white p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-xl sm:rounded-2xl sm:p-8">
               <button
                 type="button"
                 onClick={closeModal}
@@ -275,6 +316,7 @@ export default function AuthModalProvider({
                 <SignInForm
                   onSuccess={handleSignInSuccess}
                   callbackUrl={callbackUrl || pathname}
+                  onTwoFactorRequired={closeModal}
                   onRequestSignUp={() => setMode("signUp")}
                   onRequestForgotPassword={() => setMode("forgotPassword")}
                   onRequestEmailVerification={handleRequestEmailVerification}
@@ -282,10 +324,8 @@ export default function AuthModalProvider({
               )}
               {mode === "signUp" && (
                 <RegisterForm
-                  onSuccess={(email) => {
-                    setRegisteredEmail(email);
-                    setMode("verificationSent");
-                  }}
+                  onSuccess={handleRegistrationSuccess}
+                  callbackUrl={callbackUrl}
                   onRequestSignIn={() => setMode("signIn")}
                 />
               )}
@@ -313,7 +353,7 @@ export default function AuthModalProvider({
               {mode === "verificationCode" && (
                 <EmailVerificationForm
                   email={registeredEmail}
-                  onVerified={() => setMode("emailVerified")}
+                  onVerified={() => void handleEmailVerified()}
                 />
               )}
               {mode === "emailVerified" && (
@@ -325,10 +365,11 @@ export default function AuthModalProvider({
                   Continue to Sign In
                 </button>
               )}
-            </section>
-          </div>,
-          document.body
-        )}
+            </DialogPanel>
+            </TransitionChild>
+          </div>
+        </Dialog>
+      </Transition>
     </AuthModalContext.Provider>
   );
 }

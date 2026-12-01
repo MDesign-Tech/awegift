@@ -19,46 +19,46 @@ export default function DynamicFeaturedCategoriesView({
   const storefront = useTranslations("Storefront");
 
   return (
-    <section className="bg-gradient-to-b from-gray-50 to-white py-12 md:py-16">
+    <section className="bg-gradient-to-b from-gray-50 to-white py-12 md:py-16 dark:from-gray-950 dark:to-gray-900">
       <div className="container mx-auto px-4">
         <div className="mb-8 text-center md:mb-12">
-          <h2 className="mb-4 text-3xl font-bold text-gray-900 md:text-4xl">
+          <h2 className="mb-4 text-3xl font-bold text-gray-900 md:text-4xl dark:text-gray-100">
             {home("categories")}
           </h2>
-          <p className="mx-auto max-w-2xl text-gray-600">
+          <p className="mx-auto max-w-2xl text-gray-600 dark:text-gray-300">
             {storefront("categoryIntroduction")}
           </p>
         </div>
         {categories.length ? (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+          <div className="flex flex-wrap justify-center gap-4">
             {categories.map((category) => {
               const name = getLocalizedCategoryName(category, locale);
               return (
                 <Link
                   key={category.id || category.slug}
                   href={`/products?category=${encodeURIComponent(category.slug)}`}
-                  className="group overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-theme-color"
+                  className="group w-[calc(50%-0.5rem)] max-w-[15rem] overflow-hidden rounded-xl border border-gray-100 bg-white text-left shadow-sm transition hover:-translate-y-1 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-theme-color sm:w-48 md:w-52 dark:border-gray-800 dark:bg-gray-900"
                 >
-                  <div className="relative aspect-[4/3] overflow-hidden bg-gray-100">
+                  <div className="relative aspect-[3/4] overflow-hidden bg-gray-100 dark:bg-gray-800">
                     {category.image ? (
                       <Image
                         src={category.image}
                         alt={name}
                         fill
                         sizes="(max-width: 639px) 50vw, (max-width: 1023px) 33vw, 20vw"
-                        className="object-cover transition-transform duration-300 group-hover:scale-105"
+                        className="object-cover object-center transition-transform duration-300 group-hover:scale-105"
                       />
                     ) : (
-                      <div className="flex h-full items-center justify-center text-sm text-gray-400">
+                      <div className="flex h-full items-center justify-center bg-gray-100 text-sm text-gray-400 dark:bg-gray-800">
                         AweGift
                       </div>
                     )}
                   </div>
                   <div className="p-3 sm:p-4">
-                    <h3 className="font-semibold text-gray-900 group-hover:text-theme-color">
+                    <h3 className="text-center font-semibold text-gray-900 group-hover:text-theme-color dark:text-gray-100">
                       {name}
                     </h3>
-                    <p className="mt-1 text-sm text-gray-500">
+                    <p                     className="mt-1 text-center text-sm text-gray-500 dark:text-gray-400">
                       {storefront("productCount", {
                         count: category.productCount,
                       })}

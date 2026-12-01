@@ -1,7 +1,7 @@
-import ProductsPageSkeleton from "@/components/ProductsPageSkeleton";
+import SiteLoadingSkeleton from "@/components/skeletons/SiteLoadingSkeleton";
 
 const loading = () => {
-  return <ProductsPageSkeleton />;
+  return <SiteLoadingSkeleton variant="products" />;
 };
 
 export default loading;

@@ -49,7 +49,7 @@ const CategoriesCarousel: React.FC<CategoriesCarouselProps> = ({
       if (window.innerWidth >= 1024) return 5; // lg
       if (window.innerWidth >= 768) return 4; // md
       if (window.innerWidth >= 640) return 3; // sm
-      return 3; // xs
+      return 2; // xs
     }
     return 2;
   };
@@ -136,14 +136,14 @@ const CategoriesCarousel: React.FC<CategoriesCarouselProps> = ({
   }
 
   return ( 
-    <section className=" bg-gradient-to-b from-gray-50 to-white">
+    <section className="bg-gradient-to-b from-gray-50 to-white dark:from-gray-950 dark:to-gray-900">
       <Container className="container mx-auto py-4 sm:py-8">
         {/* Header */}
         <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4 dark:text-gray-100">
             {storefront("shopByCategory")}
           </h2>
-          <p className="text-gray-600 max-w-2xl mx-auto">
+          <p className="text-gray-600 max-w-2xl mx-auto dark:text-gray-300">
             {storefront("categoryIntroduction")}
           </p>
         </div>
@@ -160,16 +160,16 @@ const CategoriesCarousel: React.FC<CategoriesCarouselProps> = ({
                     disabled={currentIndex === 0}
                     className={`absolute left-0 top-[30%] -translate-y-1/2 z-10 border border-gray-200 rounded-full p-2 md:p-3 transition-all duration-300 group -ml-4 ${
                       currentIndex === 0
-                        ? "bg-gray-100 cursor-not-allowed opacity-50"
-                        : "bg-white shadow-lg hover:shadow-xl hover:bg-gray-50 cursor-pointer"
+                        ? "bg-gray-100 cursor-not-allowed opacity-50 dark:border-gray-700 dark:bg-gray-800"
+                        : "bg-white shadow-lg hover:shadow-xl hover:bg-gray-50 cursor-pointer dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700"
                     }`}
                     aria-label={common("previous")}
                   >
                     <FaArrowLeft
                       className={`transition-colors duration-300 ${
                         currentIndex === 0
-                          ? "text-gray-400"
-                          : "text-gray-600 group-hover:text-gray-800"
+                          ? "text-gray-400 dark:text-gray-500"
+                          : "text-gray-600 group-hover:text-gray-800 dark:text-gray-300 dark:group-hover:text-gray-100"
                       }`}
                     />
                   </button>
@@ -179,16 +179,16 @@ const CategoriesCarousel: React.FC<CategoriesCarouselProps> = ({
                     disabled={currentIndex === maxIndex}
                     className={`absolute right-0 top-[30%] -translate-y-1/2 z-10 border border-gray-200 rounded-full p-2 md:p-3 transition-all duration-300 group -mr-4 ${
                       currentIndex === maxIndex
-                        ? "bg-gray-100 cursor-not-allowed opacity-50"
-                        : "bg-white shadow-lg hover:shadow-xl hover:bg-gray-50 cursor-pointer"
+                        ? "bg-gray-100 cursor-not-allowed opacity-50 dark:border-gray-700 dark:bg-gray-800"
+                        : "bg-white shadow-lg hover:shadow-xl hover:bg-gray-50 cursor-pointer dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700"
                     }`}
                     aria-label={common("next")}
                   >
                     <FaArrowRight
                       className={`transition-colors duration-300 ${
                         currentIndex === maxIndex
-                          ? "text-gray-400"
-                          : "text-gray-600 group-hover:text-gray-800"
+                          ? "text-gray-400 dark:text-gray-500"
+                          : "text-gray-600 group-hover:text-gray-800 dark:text-gray-300 dark:group-hover:text-gray-100"
                       }`}
                     />
                   </button>
@@ -225,7 +225,7 @@ const CategoriesCarousel: React.FC<CategoriesCarouselProps> = ({
                       <Link href={`/products?category=${category.slug}`}>
                         <div className="group cursor-pointer">
                           {/* Image Container with Rectangle Border */}
-                          <div className="relative mb-3 border border-gray-200 rounded-lg aspect-[4/3] bg-gradient-to-br from-gray-100 to-gray-200 shadow-md hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 overflow-hidden">
+                          <div className="relative mb-3 border border-gray-200 rounded-lg aspect-[3/4] bg-gradient-to-br from-gray-100 to-gray-200 shadow-md hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 overflow-hidden dark:border-gray-700 dark:from-gray-800 dark:to-gray-900">
                             {/* Multiple layered shadows for depth */}
                             <div className="absolute inset-0 shadow-inner"></div>
                             <div className="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-white/20"></div>
@@ -237,11 +237,11 @@ const CategoriesCarousel: React.FC<CategoriesCarouselProps> = ({
                                     (category as any).image || category.image
                                   }
                                   alt={getLocalizedCategoryName(category, locale)}
-                                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                  className="block h-full w-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
                                   loading="lazy"
                                 />
                               ) : (
-                                <div className="w-full h-full flex items-center justify-center bg-gray-100">
+                                <div className="w-full h-full flex items-center justify-center bg-gray-100 dark:bg-gray-800">
                                   <ImageFallback />
                                 </div>
                               )}
@@ -261,7 +261,7 @@ const CategoriesCarousel: React.FC<CategoriesCarouselProps> = ({
 
                           {/* Category Info */}
                           <div className="text-center space-y-1 px-2">
-                            <h3 className="font-semibold text-gray-900 group-hover:text-theme-color transition-colors duration-300 text-sm">
+                            <h3 className="font-semibold text-gray-900 group-hover:text-theme-color transition-colors duration-300 text-sm dark:text-gray-100">
                               {getLocalizedCategoryName(category, locale)}
                             </h3>
                           </div>
@@ -284,7 +284,7 @@ const CategoriesCarousel: React.FC<CategoriesCarouselProps> = ({
                       className={`w-2 h-2 rounded-full transition-all duration-300 ${
                         index === currentIndex
                           ? "bg-theme-color w-8"
-                          : "bg-gray-300 hover:bg-gray-400"
+                          : "bg-gray-300 hover:bg-gray-400 dark:bg-gray-700 dark:hover:bg-gray-600"
                       }`}
                       aria-label={`Go to slide ${index + 1}`}
                     />
@@ -295,10 +295,13 @@ const CategoriesCarousel: React.FC<CategoriesCarouselProps> = ({
           ) : (
             <div className="flex justify-center flex-wrap gap-6">
               {categories.map((category) => (
-                <div key={category.slug} className="w-40 md:w-48 px-2">
+                <div
+                  key={category.slug}
+                  className="w-[calc(50%-0.75rem)] max-w-48 px-2 sm:w-40 md:w-48"
+                >
                   <Link href={`/products?category=${category.slug}`}>
                     <div className="group cursor-pointer">
-                      <div className="relative mb-3 border border-gray-200 rounded-lg aspect-[4/3] bg-gradient-to-br from-gray-100 to-gray-200 shadow-md hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 overflow-hidden">
+                      <div className="relative mb-3 border border-gray-200 rounded-lg aspect-[3/4] bg-gradient-to-br from-gray-100 to-gray-200 shadow-md hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 overflow-hidden dark:border-gray-700 dark:from-gray-800 dark:to-gray-900">
                         <div className="absolute inset-0 shadow-inner"></div>
                         <div className="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-white/20"></div>
                         <div className="overflow-hidden w-full h-full">
@@ -306,11 +309,11 @@ const CategoriesCarousel: React.FC<CategoriesCarouselProps> = ({
                             <img
                               src={(category as any).image || category.image}
                               alt={getLocalizedCategoryName(category, locale)}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                              className="block h-full w-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
                               loading="lazy"
                             />
                           ) : (
-                            <div className="w-full h-full flex items-center justify-center bg-gray-100">
+                            <div className="w-full h-full flex items-center justify-center bg-gray-100 dark:bg-gray-800">
                               <ImageFallback />
                             </div>
                           )}
@@ -323,7 +326,7 @@ const CategoriesCarousel: React.FC<CategoriesCarouselProps> = ({
                         </div>
                       </div>
                       <div className="text-center space-y-1 px-2">
-                        <h3 className="font-semibold text-gray-900 group-hover:text-theme-color transition-colors duration-300 text-sm">
+                        <h3 className="font-semibold text-gray-900 group-hover:text-theme-color transition-colors duration-300 text-sm dark:text-gray-100">
                           {getLocalizedCategoryName(category, locale)}
                         </h3>
                       </div>

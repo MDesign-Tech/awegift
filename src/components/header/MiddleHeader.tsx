@@ -12,6 +12,7 @@ import { Session } from "next-auth";
 import { useState } from "react";
 import MobileMenuPopup from "./MobileMenuPopup";
 import {useTranslations} from "next-intl";
+import { requestAuthModal } from "@/lib/authModal";
 
 const MiddleHeader = ({ session }: { session: Session | null }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -59,7 +60,13 @@ const MiddleHeader = ({ session }: { session: Session | null }) => {
                   <LiaUser />
                 </div>
                 <div className="flex flex-col leading-tight">
-                  <Link href={"/auth/signin"}>
+                  <Link
+                    href="/auth/signin"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      requestAuthModal("signIn");
+                    }}
+                  >
                     <p className="text-xs hover:text-sky-color ease-in-out duration-300 cursor-pointer">
                       {t('welcome')}
                     </p>
@@ -68,9 +75,24 @@ const MiddleHeader = ({ session }: { session: Session | null }) => {
                   <div className="text-sm flex items-center">
                     <Link
                       href={"/auth/signin"}
+                      onClick={(event) => {
+                        event.preventDefault();
+                        requestAuthModal("signIn");
+                      }}
                       className="hover:text-sky-color ease-in-out duration-300 cursor-pointer"
                     >
                       {t('signIn')}
+                    </Link>
+                    <span className="px-1 text-gray-400">/</span>
+                    <Link
+                      href="/auth/register"
+                      onClick={(event) => {
+                        event.preventDefault();
+                        requestAuthModal("signUp");
+                      }}
+                      className="hover:text-sky-color ease-in-out duration-300 cursor-pointer"
+                    >
+                      {t('signUp')}
                     </Link>
                   </div>
                 </div>

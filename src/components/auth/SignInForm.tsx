@@ -6,7 +6,7 @@ import Link from "next/link";
 import { FaGoogle, FaEye, FaEyeSlash } from "react-icons/fa";
 import { toast } from "react-hot-toast";
 import { signIn, useSession } from "next-auth/react";
-import { requestEmailVerificationModal } from "@/lib/authModal";
+import { getSafeAuthReturnPath, requestEmailVerificationModal } from "@/lib/authModal";
 import {useTranslations} from "next-intl";
 
 function getSignInErrorMessage(error: unknown): string {
@@ -32,6 +32,7 @@ function getSignInErrorMessage(error: unknown): string {
 interface SignInFormProps {
   onSuccess?: () => void | Promise<void>;
   callbackUrl?: string;
+  onTwoFactorRequired?: () => void;
   onRequestSignUp?: () => void;
   onRequestForgotPassword?: () => void;
   onRequestEmailVerification?: (email: string) => void | Promise<void>;
@@ -40,6 +41,7 @@ interface SignInFormProps {
 export default function SignInForm({
   onSuccess,
   callbackUrl: callbackUrlProp,
+  onTwoFactorRequired,
   onRequestSignUp,
   onRequestForgotPassword,
   onRequestEmailVerification,
@@ -54,7 +56,9 @@ export default function SignInForm({
   const router = useRouter();
   const { data: session, update } = useSession();
   const searchParams = new URLSearchParams(typeof window !== "undefined" ? window.location.search : "");
-  const callbackUrl = callbackUrlProp || searchParams.get("callbackUrl") || "/";
+  const callbackUrl = getSafeAuthReturnPath(
+    callbackUrlProp || searchParams.get("callbackUrl") || undefined
+  );
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -113,7 +117,7 @@ export default function SignInForm({
         } else if (result.error.startsWith("2FA_REQUIRED:")) {
           const tempToken = result.error.split(":")[1];
           toast.success("2-Step Verification required");
-          if (onSuccess) await onSuccess();
+          onTwoFactorRequired?.();
           router.push(`/verify-2fa?email=${encodeURIComponent(email)}&token=${tempToken}&callbackUrl=${encodeURIComponent(callbackUrl)}`);
         } else {
           const message = getSignInErrorMessage(result.error);
@@ -126,7 +130,9 @@ export default function SignInForm({
         if (onSuccess) {
           await onSuccess();
         } else {
-          window.location.href = "/";
+          const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+          if (callbackUrl !== current) router.replace(callbackUrl);
+          router.refresh();
         }
       }
     } catch (error) {
@@ -148,7 +154,7 @@ export default function SignInForm({
 
     signInInFlight.current = true;
     try {
-      await signIn(provider, { callbackUrl: onSuccess ? callbackUrl : "/" });
+      await signIn(provider, { callbackUrl });
     } catch (error) {
       const message = getSignInErrorMessage(error);
       setAuthError(message);
@@ -173,8 +179,9 @@ export default function SignInForm({
               id="email"
               name="email"
               type="email"
-              autoComplete="off"
+              autoComplete="username"
               required
+              disabled={isLoading}
               value={email}
               onChange={(e) => {
                 setEmail(e.target.value);
@@ -198,8 +205,9 @@ export default function SignInForm({
               id="password"
               name="password"
               type={showPassword ? "text" : "password"}
-              autoComplete="off"
+              autoComplete="current-password"
               required
+              disabled={isLoading}
               value={password}
               onChange={(e) => {
                 setPassword(e.target.value);
@@ -210,6 +218,8 @@ export default function SignInForm({
             />
             <button
               type="button"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              disabled={isLoading}
               className="absolute inset-y-0 right-0 pr-3 flex items-center"
               onClick={() => setShowPassword(!showPassword)}
             >
@@ -275,6 +285,7 @@ export default function SignInForm({
           <button
             type="button"
             onClick={() => handleOAuthSignIn("google")}
+            disabled={isLoading}
             className="w-full inline-flex justify-center py-2 px-4 border border-gray-300 rounded-md shadow-sm bg-white text-sm font-medium text-gray-500 hover:bg-gray-50"
           >
             <FaGoogle className="h-5 w-5 text-red-500" />

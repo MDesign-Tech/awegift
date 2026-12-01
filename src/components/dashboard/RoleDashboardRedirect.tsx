@@ -4,7 +4,7 @@ import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { getDefaultDashboardRoute, UserRole } from "@/lib/rbac/roles";
-import MainLoader from "@/components/MainLoader";
+import SiteLoadingSkeleton from "@/components/skeletons/SiteLoadingSkeleton";
 import { requestAuthModal } from "@/lib/authModal";
 
 export default function RoleDashboardRedirect() {
@@ -27,12 +27,8 @@ export default function RoleDashboardRedirect() {
   }, [session, status, router]);
 
   if (status === "loading") {
-    return <MainLoader />;
+    return <SiteLoadingSkeleton variant="dashboard" />;
   }
 
-  return (
-    <div className="min-h-screen flex items-center justify-center">
-      <MainLoader />
-    </div>
-  );
+  return <SiteLoadingSkeleton variant="dashboard" />;
 }

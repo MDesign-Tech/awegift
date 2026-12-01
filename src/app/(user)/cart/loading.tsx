@@ -1,12 +1,7 @@
-import Container from "@/components/Container";
-import CartSkeleton from "@/components/cart/CartSkeleton";
+import SiteLoadingSkeleton from "@/components/skeletons/SiteLoadingSkeleton";
 
 const Loading = () => {
-  return (
-    <Container>
-      <CartSkeleton />
-    </Container>
-  );
+  return <SiteLoadingSkeleton variant="cart" />;
 };
 
 export default Loading;

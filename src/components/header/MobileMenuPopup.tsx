@@ -10,6 +10,7 @@ import { Session } from "next-auth";
 import { useSelector } from "react-redux";
 import { StateType } from "../../../type";
 import {useTranslations} from "next-intl";
+import { requestAuthModal } from "@/lib/authModal";
 
 interface MobileMenuPopupProps {
   isOpen: boolean;
@@ -107,7 +108,11 @@ const MobileMenuPopup = ({
             ) : (
               <Link
                 href="/auth/signin"
-                onClick={onClose}
+                onClick={(event) => {
+                  event.preventDefault();
+                  onClose();
+                  requestAuthModal("signIn");
+                }}
                 className="flex flex-col items-center gap-2"
               >
                 <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center text-xl">
@@ -117,6 +122,34 @@ const MobileMenuPopup = ({
               </Link>
             )}
           </div>
+
+          {!isAuthenticated && (
+            <div className="flex items-center justify-center gap-3 border-t pt-5 text-sm">
+              <Link
+                href="/auth/signin"
+                onClick={(event) => {
+                  event.preventDefault();
+                  onClose();
+                  requestAuthModal("signIn");
+                }}
+                className="font-medium text-theme-color"
+              >
+                {auth('signIn')}
+              </Link>
+              <span aria-hidden="true" className="text-gray-300">|</span>
+              <Link
+                href="/auth/register"
+                onClick={(event) => {
+                  event.preventDefault();
+                  onClose();
+                  requestAuthModal("signUp");
+                }}
+                className="font-medium text-theme-color"
+              >
+                {auth('signUp')}
+              </Link>
+            </div>
+          )}
 
           {/* Menu items */}
           <div className="border-t pt-6">

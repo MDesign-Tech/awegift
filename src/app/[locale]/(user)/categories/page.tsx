@@ -79,24 +79,24 @@ export default async function CategoriesPage() {
       {/* Page Header */}
       <div className="mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-4 dark:text-gray-100">
             {nav("categories")}
           </h1>
-          <p className="text-lg text-gray-600 max-w-2xl">
+          <p className="text-lg text-gray-600 max-w-2xl dark:text-gray-300">
             {storefront("categoryIntroduction")}
           </p>
         </div>
 
         {/* Breadcrumb */}
         <nav className="text-xs sm:text-sm">
-          <ol className="flex items-center space-x-2 text-gray-500">
+          <ol className="flex items-center space-x-2 text-gray-500 dark:text-gray-400">
             <li>
-              <Link href="/" className="hover:text-gray-700 transition-colors">
+              <Link href="/" className="transition-colors hover:text-gray-700 dark:hover:text-gray-200">
                 {nav("home")}
               </Link>
             </li>
             <li>/</li>
-            <li className="text-gray-900 font-medium">{nav("categories")}</li>
+            <li className="font-medium text-gray-900 dark:text-gray-100">{nav("categories")}</li>
           </ol>
         </nav>
       </div>

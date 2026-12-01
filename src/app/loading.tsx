@@ -1,7 +1,5 @@
-import MainLoader from "../components/MainLoader";
+import SiteLoadingSkeleton from "@/components/skeletons/SiteLoadingSkeleton";
 
-const loading = () => {
-  return <MainLoader />;
-};
-
-export default loading;
+export default function Loading() {
+  return <SiteLoadingSkeleton variant="content" />;
+}

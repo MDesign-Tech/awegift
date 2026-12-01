@@ -69,14 +69,14 @@ const BottomHeader = () => {
   }, [pathname]);
 
   return (
-    <div className="border-b border-b-gray-400">
+    <div className="border-b border-b-gray-400 dark:border-gray-700">
       <Container className="flex items-center justify-between py-2">
         <div className="text-[10px] md:text-xs font-medium flex items-center gap-5 uppercase">
           <div ref={dropdownRef} className="relative">
             <button
               type="button"
               onClick={() => setIsDropdownOpen((prev) => !prev)}
-              className="flex items-center gap-1 text-gray-700 hover:text-theme-color transition-colors duration-200"
+              className="flex items-center gap-1 text-gray-700 transition-colors duration-200 hover:text-theme-color dark:text-gray-300"
               aria-expanded={isDropdownOpen}
             >
               {t('categories').toUpperCase()}
@@ -86,7 +86,7 @@ const BottomHeader = () => {
             </button>
 
             {isDropdownOpen && (
-              <div className="absolute left-0 top-full z-50 mt-2 w-80 min-w-[18rem] overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl">
+              <div className="absolute left-0 top-full z-50 mt-2 w-80 min-w-[18rem] overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl dark:border-gray-700 dark:bg-gray-900">
                 <div className="max-h-72 overflow-y-auto">
                   {categories.length > 0 ? (
                     categories.slice(0, 5).map((category) => (
@@ -94,18 +94,18 @@ const BottomHeader = () => {
                         key={category.slug}
                         href={`/products?category=${category.slug}`}
                         onClick={() => setIsDropdownOpen(false)}
-                        className="flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50"
+                        className="flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-800"
                       >
-                        <div className="h-10 w-10 flex-shrink-0 overflow-hidden rounded-lg bg-gray-100">
+                        <div className="aspect-[3/4] h-12 flex-shrink-0 overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-800">
                           {category.image ? (
                             <img
                               src={category.image}
                               alt={getLocalizedCategoryName(category, locale)}
-                              className="h-full w-full object-cover"
+                              className="block h-full w-full object-cover object-center"
                               loading="lazy"
                             />
                           ) : (
-                            <div className="flex h-full w-full items-center justify-center text-xs text-gray-500">
+                            <div className="flex h-full w-full items-center justify-center text-xs text-gray-500 dark:text-gray-400">
                               {storefront('noImage')}
                             </div>
                           )}
@@ -114,15 +114,15 @@ const BottomHeader = () => {
                       </Link>
                     ))
                   ) : (
-                    <div className="px-4 py-3 text-sm text-gray-500">
+                    <div className="px-4 py-3 text-sm text-gray-500 dark:text-gray-400">
                       {storefront('noCategoriesAvailable')}
                     </div>
                   )}
                 </div>
-                <div className="border-t border-gray-200" />
+                <div className="border-t border-gray-200 dark:border-gray-700" />
                 <Link
                   href="/categories"
-                  className="block w-full px-4 py-3 text-sm font-semibold text-center text-gray-900 bg-gray-50 hover:bg-gray-100 transition-colors duration-200"
+                  className="block w-full bg-gray-50 px-4 py-3 text-center text-sm font-semibold text-gray-900 transition-colors duration-200 hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700"
                   onClick={() => setIsDropdownOpen(false)}
                 >
                   {storefront('allCategories')}
@@ -142,7 +142,7 @@ const BottomHeader = () => {
                 className={`transition-colors duration-200 ${
                   isActive
                     ? "text-theme-color font-bold"
-                    : "text-gray-700 hover:text-theme-color"
+                    : "text-gray-700 hover:text-theme-color dark:text-gray-300"
                 }`}
               >
                 {label}
