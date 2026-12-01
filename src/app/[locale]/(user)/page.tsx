@@ -4,7 +4,6 @@ import DynamicFeaturedCategories from "@/components/pages/home/DynamicFeaturedCa
 import ServicesPromotion from "@/components/pages/home/ServicesPromotion";
 import FAQClient from "@/components/FAQClient";
 import SectionDivider from "@/components/ui/SectionDivider";
-import HomeFlexCarousel from "@/components/pages/home/HomeFlexCarousel";
 import JsonLd from "@/components/JsonLd";
 import { SITE_URL } from "@/lib/seo";
 import { Suspense } from "react";
@@ -58,31 +57,6 @@ export default async function Home() {
     <main>
       <JsonLd data={structuredData} />
       <Banner />
-
-      <HomeFlexCarousel
-        preset="arch"
-        intro="none"
-        cardHeight={0.5}
-        gap={12}
-        squeeze={0.2}
-        focusOnClick
-        captions
-        fit="natural"
-        radius={15}
-        lensWidth={0.8}
-        lensHeight={0.79}
-        tilt={0}
-        roundness={0.02}
-        bend={0}
-        reach={0.36}
-        curl="fall"
-        dispersion={0.4}
-        liquid={0}
-        followCursor
-        autoplay
-        interval={4}
-        captureWheel
-      />
 
       {/* Featured Categories Section */}
       <Suspense fallback={<CategoriesSkeleton />}>

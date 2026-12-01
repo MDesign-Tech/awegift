@@ -52,12 +52,12 @@ export default async function RegisterPage() {
               </h1>
               <p className="text-gray-600">
                 Already have an account?{" "}
-                <a
+                <Link
                   href="/auth/signin"
                   className="text-orange-500 font-semibold hover:text-orange-600"
                 >
                   Sign in
-                </a>
+                </Link>
               </p>
             </div>
           </div>

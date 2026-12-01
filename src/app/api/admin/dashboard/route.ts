@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { adminDb } from "@/lib/firebase/admin";
-import { fetchUserFromFirestore } from "@/lib/firebase/adminUser";
 import { hasPermission, UserRole } from "@/lib/rbac/roles";
 export const runtime = "nodejs";
 const TZ_OFFSET = 2 * 60 * 60 * 1000;
@@ -19,10 +18,15 @@ export async function GET(request: NextRequest) {
  try {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const user = await fetchUserFromFirestore(session.user.id);
-  if (!user) return NextResponse.json({ error: "User deleted", code: "USER_DELETED" }, { status: 401 });
+  // Read directly here so transient Firestore errors are handled by the route's
+  // server-error path. fetchUserFromFirestore intentionally returns null for
+  // both missing documents and read failures, which can misreport outages as
+  // deleted accounts.
+  const userDoc = await adminDb.collection("users").doc(session.user.id).get();
+  if (!userDoc.exists) return NextResponse.json({ error: "User deleted", code: "USER_DELETED" }, { status: 401 });
+  const user = userDoc.data();
   const role = session.user.role as UserRole;
-  if (user.role !== "admin" || role !== "admin" || !hasPermission(role, "canViewOverview")) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (user?.role !== "admin" || role !== "admin" || !hasPermission(role, "canViewOverview")) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   const requested = request.nextUrl.searchParams.get("range") || "month";
   const range = ["day","week","month","year"].includes(requested)?requested:"month";

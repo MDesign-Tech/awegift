@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Link from "next/link";
 import Container from "@/components/Container";
 import Title from "@/components/Title";
 
@@ -429,12 +430,12 @@ export default function MDesignClient() {
         </section>
 
         <div className="text-center mt-8">
-          <a
+          <Link
             href="/contact"
             className="inline-block rounded-full border border-orange-400 px-7 py-3 text-sm font-semibold uppercase tracking-wider text-orange-100 transition-all duration-200 hover:bg-orange-500 hover:text-white"
           >
             Talk to MDesign Experts
-          </a>
+          </Link>
         </div>
       </Container>
     </main>

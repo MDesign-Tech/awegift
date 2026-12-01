@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import Container from "@/components/Container";
 import Title from "@/components/Title";
 import {
@@ -186,12 +187,12 @@ export default function FAQClient() {
           {storefront("faqContactIntro")}
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <a
+          <Link
             href="/contact"
             className="inline-block bg-theme-color text-theme-white px-6 py-3 rounded-lg hover:bg-theme-color/90 transition-colors duration-200 font-medium"
           >
             {storefront("contactSupport")}
-          </a>
+          </Link>
           <a
             href="mailto:support@awegift.com"
             className="inline-block bg-theme-white text-theme-color border-2 border-theme-color px-6 py-3 rounded-lg hover:bg-theme-color hover:text-theme-white transition-colors duration-200 font-medium"

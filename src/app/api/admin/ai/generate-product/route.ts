@@ -1,10 +1,17 @@
-import { GoogleGenAI } from "@google/genai";
+import { ApiError, GoogleGenAI } from "@google/genai";
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { fetchUserFromFirestore } from "@/lib/firebase/adminUser";
+import { adminDb } from "@/lib/firebase/admin";
 import { hasPermission, UserRole } from "@/lib/rbac/roles";
 import { isProductSuggestions, ProductSuggestions } from "@/lib/ai/productSuggestions";
+import {
+  ImageSizeLimitError,
+  InvalidImageInputError,
+  isProductImageMimeType,
+  validateProductImageBytes,
+} from "@/lib/ai/productImageValidation";
+import { getGeminiErrorResponse, isGeminiApiKeyConfigured } from "@/lib/ai/geminiErrors";
 
 export const runtime = "nodejs";
 
@@ -14,30 +21,13 @@ const MAX_TOTAL_SIZE = 20 * 1024 * 1024;
 const MAX_MULTIPART_SIZE = MAX_TOTAL_SIZE + 1024 * 1024;
 const REQUEST_COOLDOWN_MS = 60_000;
 const MAX_TRACKED_REQUESTS = 10_000;
-const ALLOWED_MODEL = "gemini-2.5-flash";
-const MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 const rateLimitState = globalThis as typeof globalThis & {
   __awegiftGeminiRequests?: Map<string, number>;
 };
 const recentRequests = (rateLimitState.__awegiftGeminiRequests ??= new Map());
 
 type ImageInput = { mimeType: string; data: string; size: number };
-class InvalidImageInputError extends Error {}
-class ImageSizeLimitError extends InvalidImageInputError {}
-
-function isValidImageBytes(bytes: Uint8Array, mimeType: string): boolean {
-  if (mimeType === "image/jpeg") {
-    return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
-  }
-  if (mimeType === "image/png") {
-    return bytes.length >= 8 &&
-      bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47 &&
-      bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a;
-  }
-  return mimeType === "image/webp" && bytes.length >= 12 &&
-    String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" &&
-    String.fromCharCode(...bytes.slice(8, 12)) === "WEBP";
-}
 
 function toImageInput(bytes: Uint8Array, mimeType: string): ImageInput {
   return { mimeType, data: Buffer.from(bytes).toString("base64"), size: bytes.byteLength };
@@ -92,12 +82,8 @@ async function readMultipartBody(request: NextRequest): Promise<Uint8Array> {
 }
 
 async function validateFile(file: File): Promise<ImageInput> {
-  if (!MIME_TYPES.has(file.type)) throw new InvalidImageInputError("Use JPEG, PNG, or WebP product images.");
-  if (file.size === 0 || file.size > MAX_IMAGE_SIZE) {
-    throw new InvalidImageInputError("Each product image must be smaller than 10 MB.");
-  }
   const bytes = new Uint8Array(await file.arrayBuffer());
-  if (!isValidImageBytes(bytes, file.type)) throw new InvalidImageInputError("An uploaded file does not match its image format.");
+  validateProductImageBytes(bytes, file.type, MAX_IMAGE_SIZE);
   return toImageInput(bytes, file.type);
 }
 
@@ -129,37 +115,60 @@ async function downloadCloudinaryImage(value: string): Promise<ImageInput> {
   const response = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(10_000) });
   if (!response.ok) throw new Error("A product image could not be retrieved. Please upload it again.");
   const mimeType = response.headers.get("content-type")?.split(";")[0].trim().toLowerCase() || "";
-  if (!MIME_TYPES.has(mimeType)) throw new InvalidImageInputError("Use JPEG, PNG, or WebP product images.");
+  if (!isProductImageMimeType(mimeType)) throw new InvalidImageInputError("Use JPEG, PNG, or WebP product images.");
   const contentLength = Number(response.headers.get("content-length") || 0);
   if (contentLength > MAX_IMAGE_SIZE) throw new InvalidImageInputError("Each product image must be smaller than 10 MB.");
   const bytes = await readImageResponse(response);
   if (bytes.length === 0 || bytes.length > MAX_IMAGE_SIZE) {
     throw new InvalidImageInputError("Each product image must be smaller than 10 MB.");
   }
-  if (!isValidImageBytes(bytes, mimeType)) throw new InvalidImageInputError("A product image has invalid image data.");
+  try {
+    validateProductImageBytes(bytes, mimeType, MAX_IMAGE_SIZE);
+  } catch (error) {
+    if (error instanceof ImageSizeLimitError) throw error;
+    throw new InvalidImageInputError("A product image has invalid image data.");
+  }
   return toImageInput(bytes, mimeType);
 }
 
 export async function POST(request: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
+    let session;
+    try {
+      session = await getServerSession(authOptions);
+    } catch (error) {
+      console.error("Product image analysis could not read the admin session", {
+        name: error instanceof Error ? error.name : "UnknownError",
+      });
+      return NextResponse.json({ error: "Unable to verify your admin session. Please sign in again." }, { status: 503 });
+    }
     if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-    const user = await fetchUserFromFirestore(session.user.id);
+    let user;
+    try {
+      const userDoc = await adminDb.collection("users").doc(session.user.id).get();
+      user = userDoc.exists ? userDoc.data() : null;
+    } catch (error) {
+      console.error("Product image analysis could not verify the admin account", {
+        name: error instanceof Error ? error.name : "UnknownError",
+      });
+      return NextResponse.json({ error: "Unable to verify your admin permissions right now. Please try again." }, { status: 503 });
+    }
     if (!user) return NextResponse.json({ error: "User deleted", code: "USER_DELETED" }, { status: 401 });
     const role = session.user.role as UserRole;
-    if (!hasPermission(role, "canCreateProducts") && !hasPermission(role, "canUpdateProducts")) {
+    if (
+      user.role !== "admin" ||
+      role !== "admin" ||
+      (!hasPermission(role, "canCreateProducts") && !hasPermission(role, "canUpdateProducts"))
+    ) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
     const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey?.trim()) {
+    if (!isGeminiApiKeyConfigured(apiKey)) {
       return NextResponse.json({ error: "AI generation is not configured. Ask an administrator to set GEMINI_API_KEY." }, { status: 503 });
     }
-    const configuredModel = process.env.GEMINI_MODEL?.trim() || ALLOWED_MODEL;
-    if (configuredModel !== ALLOWED_MODEL) {
-      return NextResponse.json({ error: `GEMINI_MODEL must be ${ALLOWED_MODEL} to use the free-tier integration.` }, { status: 503 });
-    }
+    const configuredModel = process.env.GEMINI_MODEL?.trim() || DEFAULT_MODEL;
     for (const [userId, timestamp] of recentRequests) {
       if (Date.now() - timestamp >= REQUEST_COOLDOWN_MS) recentRequests.delete(userId);
     }
@@ -260,6 +269,14 @@ Return only the requested JSON fields. Never invent specifications, dimensions, 
           abortSignal: controller.signal,
         },
       });
+    } catch (error) {
+      const result = getGeminiErrorResponse(error);
+      console.error("Gemini product generation request failed", {
+        name: error instanceof Error ? error.name : "UnknownError",
+        status: error instanceof ApiError ? error.status : undefined,
+        model: configuredModel,
+      });
+      return NextResponse.json({ error: result.error }, { status: result.status });
     } finally {
       clearTimeout(timeout);
     }
@@ -284,9 +301,7 @@ Return only the requested JSON fields. Never invent specifications, dimensions, 
       return NextResponse.json({ error: error.message }, { status: 413 });
     }
     if (message.includes("quota") || message.includes("resource_exhausted") || message.includes("429")) {
-      return NextResponse.json({
-        error: "The free Gemini quota is temporarily exhausted. Please try again when the quota resets.",
-      }, { status: 429 });
+      return NextResponse.json({ error: "The Gemini free-tier quota is temporarily exhausted. Please try again when the quota resets." }, { status: 429 });
     }
     if (error instanceof InvalidImageInputError) {
       return NextResponse.json({ error: error.message }, { status: 400 });

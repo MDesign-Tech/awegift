@@ -8,6 +8,7 @@ type FeaturedCategory = CategoryType & { productCount: number };
 
 export default async function DynamicFeaturedCategories() {
   let categories: FeaturedCategory[] = [];
+  let loadFailed = false;
 
   try {
     const [allCategories, products] = await Promise.all([
@@ -42,8 +43,11 @@ export default async function DynamicFeaturedCategories() {
       return [{ ...category, productCount: activeCounts.get(name) || 0 }];
     });
   } catch (error) {
+    loadFailed = true;
     console.error("Error fetching homepage featured categories:", error);
   }
+
+  if (loadFailed) return null;
 
   return <DynamicFeaturedCategoriesView categories={categories} />;
 }
