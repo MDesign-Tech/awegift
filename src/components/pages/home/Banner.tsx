@@ -202,12 +202,10 @@ const Banner = () => {
                 >
                   <TypedRotatingText
                     texts={[
-                      t('heroTitle'),
-                      t('heroPersonalize'),
-                      t('heroIdeas'),
-                      t('heroOffice'),
+                      t('heroWelcomeShort'),
+                      t('heroYourIdeasShort'),
+                      t('heroCreativityShort'),
                       t('heroDetails'),
-                      t('heroReality'),
                     ]}
                     effect="flip"
                     direction="up"
