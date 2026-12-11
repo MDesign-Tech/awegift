@@ -11,12 +11,12 @@ const Header = async () => {
   return (
     <header className="w-full bg-theme-white sticky top-0 z-49">
       {/* TopHeader */}
-      <TopHeader freeShippingThreshold={freeShippingThreshold} />
+        <div className="hidden md:block"><TopHeader freeShippingThreshold={freeShippingThreshold} /></div>
       <div>
         {/* Middle Header */}
         <MiddleHeader session={session} />
         {/* BottomHeader */}
-        <BottomHeader />
+        <div className="hidden md:block"><BottomHeader /></div>
       </div>
     </header>
   );

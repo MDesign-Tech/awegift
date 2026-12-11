@@ -83,7 +83,12 @@ export function getLocalizedCategoryName(
     }
   }
 
-  const nameFromLocalizedField = readLocalizedText(category.name, locale);
+  // A plain `name` field is the English source label. Prefer the shared
+  // category dictionary for its translation before falling back to English.
+  const nameFromLocalizedField =
+    typeof category.name === "object"
+      ? readLocalizedText(category.name, locale)
+      : undefined;
   if (nameFromLocalizedField) return nameFromLocalizedField;
 
   const key = getCategoryTranslationKey(category);

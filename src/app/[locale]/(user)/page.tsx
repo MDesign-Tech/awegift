@@ -22,7 +22,7 @@ export default async function Home() {
         "@type": "Organization",
         "@id": `${SITE_URL}/#organization`,
         name: "AweGift",
-        url: `${SITE_URL}/`,
+        url: `${SITE_URL}/${locale}`,
         logo: {
           "@type": "ImageObject",
           url: `${SITE_URL}/AWEGIFT%20LOGO.svg`,
@@ -46,7 +46,7 @@ export default async function Home() {
         inLanguage: locale,
         potentialAction: {
           "@type": "SearchAction",
-          target: `${SITE_URL}/products?search={search_term_string}`,
+          target: `${SITE_URL}/${locale}/products?q={search_term_string}`,
           "query-input": "required name=search_term_string",
         },
       },

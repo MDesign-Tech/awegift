@@ -7,6 +7,7 @@ import { FaChevronRight, FaChevronLeft } from "react-icons/fa";
 import GiftButton from "@/components/GiftButton";
 import GiftCharacter from "@/components/GiftCharacter";
 import Container from "@/components/Container";
+import Image from "next/image";
 import RotatingText from "@/components/RotatingText";
 import { bannerImages } from "@/assets";
 import {useTranslations} from "next-intl";
@@ -151,7 +152,7 @@ const Banner = () => {
       <Container className="container  w-full mx-auto overflow-hidden">
         <section
           ref={heroRef}
-          className="relative gap-2 py-16 flex w-full overflow-hidden h-full items-center justify-center lg:justify-between"
+          className="relative flex h-full w-full items-center justify-center gap-2 overflow-hidden py-7 sm:py-10 lg:justify-between lg:py-16"
           style={{ willChange: "transform" }}
         >
           {/* Left Floating Cards */}
@@ -193,7 +194,7 @@ const Banner = () => {
               transition={{ delay: 0.3, duration: 0.5 }}
             >
               {/* Text Content */}
-              <div className="flex flex-col items-center justify-center gap-10 mb-4">
+              <div className="mb-5 flex flex-col items-center justify-center gap-4 sm:mb-6 sm:gap-6 lg:mb-4 lg:gap-10">
                 <motion.h1
                   className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-extrabold text-dark-text leading-[1.1] text-center"
                   initial={{ opacity: 0, y: 20 }}
@@ -219,10 +220,24 @@ const Banner = () => {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.5, duration: 0.5 }}
                 >
-                  {/* <GiftButton href="/products">Shop Now</GiftButton> */}
+                  <GiftButton href="/products">{t("shopNow")}</GiftButton>
                 </motion.div>
               </div>
             </motion.div>
+            <div className="mb-5 w-full overflow-hidden rounded-2xl shadow-sm lg:hidden">
+              <Image
+                src={bannerImages[0].src}
+                alt=""
+                width={1200}
+                height={675}
+                sizes="(max-width: 1023px) 100vw, 1px"
+                className="aspect-[16/9] w-full object-cover"
+                priority
+              />
+            </div>
+            <div
+              className="hidden lg:block"
+            >
             <div
               className="relative w-full h-max rounded-2xl overflow-hidden z-2"
               style={{
@@ -247,6 +262,7 @@ const Banner = () => {
 
               {/* Video overlay with brand */}
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex items-end justify-center pb-8"></div>
+            </div>
             </div>
           </motion.div>
 

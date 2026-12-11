@@ -25,7 +25,7 @@ export interface ProductType {
   localizedContent?: Partial<
     Record<
       "en" | "fr" | "rw",
-      { name?: string; title?: string; description?: string }
+      { name?: string; title?: string; description?: string; seoTitle?: string; metaDescription?: string }
     >
   >;
   slug?: string;
@@ -93,6 +93,7 @@ export interface ProductType {
   warrantyInformation: string;
   seoTitle?: string;
   metaDescription?: string;
+  seoIndexable?: boolean;
   seoKeywords?: string[];
   canonicalUrl?: string;
   socialSharingImage?: string;
@@ -277,8 +278,14 @@ export interface CategoryType {
   description: string;
   image: string;
   localizedContent?: Partial<
-    Record<"en" | "fr" | "rw", { name?: string; description?: string }>
+    Record<"en" | "fr" | "rw", { name?: string; description?: string; seoTitle?: string; metaDescription?: string }>
   >;
+  seoTitle?: string;
+  metaDescription?: string;
+  seoKeywords?: string[];
+  canonicalUrl?: string;
+  socialSharingImage?: string;
+  seoIndexable?: boolean;
   isFeatured?: boolean;
   productCount?: number;
   meta?: {

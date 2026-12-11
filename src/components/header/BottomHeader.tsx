@@ -2,7 +2,6 @@
 
 import Container from "../Container";
 import Link from "next/link";
-import { FaWhatsapp } from "react-icons/fa";
 import { FiChevronDown } from "react-icons/fi";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -151,15 +150,6 @@ const BottomHeader = () => {
           })}
         </div>
 
-        <a
-          href="https://wa.me/250781990310?text=Hello%20I%20would%20like%20to%20inquire%20about%20your%20products"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center gap-1 text-[#25D366] text-sm font-medium transition-colors duration-200"
-        >
-          <FaWhatsapp className="text-lg" />
-          {t('contact')}
-        </a>
       </Container>
     </div>
   );

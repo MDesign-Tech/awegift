@@ -14,7 +14,7 @@ const GiftButton = ({ href, children }: GiftButtonProps) => {
     return (
         <motion.a
             href={href}
-            className="relative inline-flex items-center justify-center gap-3 text-theme-color px-4 py-2 font-bold text-md overflow-hidden group"
+            className="relative inline-flex min-h-11 items-center justify-center gap-3 overflow-hidden rounded-full px-5 py-2 text-md font-bold text-white shadow-sm group"
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
             whileHover={{ scale: 1.02 }}

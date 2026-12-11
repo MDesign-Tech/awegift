@@ -6,9 +6,10 @@ interface Props {
   images: string[];
   thumbsail?: string;
   productName: string;
+  imageAltText?: string;
 }
 
-const ProductImages = ({ images, thumbsail, productName }: Props) => {
+const ProductImages = ({ images, thumbsail, productName, imageAltText }: Props) => {
   const thumbnailImages = thumbsail
     ? [thumbsail, ...images.filter((img) => img !== thumbsail)]
     : images;
@@ -31,7 +32,7 @@ const ProductImages = ({ images, thumbsail, productName }: Props) => {
         {currentImage && (
           <Image
             src={currentImage}
-            alt={productName}
+            alt={imageAltText?.trim() || productName}
             fill
             sizes="(max-width: 767px) 100vw, 50vw"
             priority

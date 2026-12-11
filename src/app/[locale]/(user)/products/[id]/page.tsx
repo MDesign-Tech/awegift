@@ -10,11 +10,10 @@ import ProductSpecifications from "@/components/ProductSpecifications";
 import RelatedProducts from "@/components/RelatedProducts";
 import ProductActionsClient from "@/components/ProductActionsClient";
 import { notFound } from "next/navigation";
-import { generateSEO } from "@/lib/seo";
+import { generateSEO, getCanonicalUrl, SITE_URL } from "@/lib/seo";
 import type { Metadata } from "next";
 import { getProductPriceBounds } from "@/lib/productPricing";
 import JsonLd from "@/components/JsonLd";
-import { SITE_URL } from "@/lib/seo";
 import {getLocale, getTranslations} from 'next-intl/server';
 import {getLocalizedProductText} from '@/lib/product-localization';
 import { getLocalizedCategoryName } from "@/lib/category-localization";
@@ -32,22 +31,39 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   try {
     const product: ProductType = await getData(`/api/products/${id}`);
     const productTitle = getLocalizedProductText(product, locale, "title");
-    const title = `${productTitle} | AweGift`;
+    const localizedSeo = product.localizedContent?.[locale];
+    const title = localizedSeo?.seoTitle || (locale === "en" ? product.seoTitle : undefined) || `${productTitle} | AweGift`;
     const description =
+      localizedSeo?.metaDescription || (locale === "en" ? product.metaDescription : undefined) ||
       getLocalizedProductText(product, locale, "description") ||
       productTitle;
-    const image = product.images?.[0] || product.thumbnail || undefined;
-    return generateSEO({
+    const image = (locale === "en" ? product.socialSharingImage : undefined) || product.images?.[0] || product.thumbnail || undefined;
+    const path = `/${locale}/products/${encodeURIComponent(id)}`;
+    const fallbackCanonical = getCanonicalUrl(path);
+    const canonical = getCanonicalUrl(path, locale === "en" ? product.canonicalUrl : undefined);
+    const metadata = generateSEO({
       title,
       description,
       image,
-      url: `/products/${id}`,
+      url: canonical,
+      locale,
+      keywords: locale === "en" ? product.seoKeywords : undefined,
+      noindex: product.seoIndexable === false,
     });
+    const languages: Record<string, string> = { "x-default": fallbackCanonical };
+    for (const language of ["en", "fr", "rw"] as const) {
+      const content = product.localizedContent?.[language];
+      if (language === "en" || ((content?.title || content?.name) && content?.description)) {
+        languages[language] = language === "en" ? canonical : new URL(`/${language}/products/${encodeURIComponent(id)}`, SITE_URL).href;
+      }
+    }
+    return { ...metadata, alternates: { canonical, languages } };
   } catch (error) {
     return generateSEO({
       title: "Product | AweGift",
       description: "View product information from AweGift.",
-      url: `/products/${id}`,
+      url: `/${locale}/products/${encodeURIComponent(id)}`,
+      locale,
       noindex: true,
     });
   }
@@ -83,19 +99,28 @@ const SingleProductPage = async ({ params }: Props) => {
   );
   const sellingBounds = getProductPriceBounds(product);
   const offer =
-    sellingBounds
+    sellingBounds && product.currency
       ? {
           "@type": sellingBounds.min === sellingBounds.max ? "Offer" : "AggregateOffer",
           url: productUrl,
           ...(sellingBounds.min === sellingBounds.max
             ? { price: sellingBounds.min }
             : { lowPrice: sellingBounds.min, highPrice: sellingBounds.max }),
-          ...(product.currency ? { priceCurrency: product.currency } : {}),
-          ...(product.isUnlimitedStock === true ||
-          (typeof product.stock === "number" && product.stock > 0)
-            ? { availability: "https://schema.org/InStock" }
-            : typeof product.stock === "number"
-              ? { availability: "https://schema.org/OutOfStock" }
+          priceCurrency: product.currency,
+          ...(({
+            in_stock: "https://schema.org/InStock",
+            out_of_stock: "https://schema.org/OutOfStock",
+            preorder: "https://schema.org/PreOrder",
+            backorder: "https://schema.org/BackOrder",
+          } as const)[product.stockStatus as "in_stock" | "out_of_stock" | "preorder" | "backorder"]
+            ? { availability: ({
+                in_stock: "https://schema.org/InStock",
+                out_of_stock: "https://schema.org/OutOfStock",
+                preorder: "https://schema.org/PreOrder",
+                backorder: "https://schema.org/BackOrder",
+              } as const)[product.stockStatus as "in_stock" | "out_of_stock" | "preorder" | "backorder"] }
+            : product.enableStockManagement === true && typeof product.stock === "number"
+              ? { availability: product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" }
               : {}),
         }
       : undefined;
@@ -148,6 +173,7 @@ const SingleProductPage = async ({ params }: Props) => {
             images={product?.images}
             thumbsail={product?.thumbnail}
             productName={productTitle}
+            imageAltText={product.imageAltText}
           />
           {/* Product Details */}
           <div className="flex flex-col gap-4 ">

@@ -9,6 +9,8 @@ import { CategoryType } from "../../../../../type";
 import JsonLd from "@/components/JsonLd";
 import { SITE_URL } from "@/lib/seo";
 import { getLocale, getTranslations } from "next-intl/server";
+import { getProductLocale } from "@/lib/product-localization";
+import { getLocalizedCategoryName } from "@/lib/category-localization";
 
 type CategoryWithCount = CategoryType & { productCount: number };
 type EnrichedCategory = CategoryWithCount & { count: number };
@@ -27,12 +29,14 @@ export async function generateMetadata(): Promise<Metadata> {
       "wedding gifts",
       "shop by category",
     ],
-    url: "/categories",
+    url: `/${locale}/categories`,
+    locale: getProductLocale(locale),
   });
 }
 
 export default async function CategoriesPage() {
   const locale = await getLocale();
+  const productLocale = getProductLocale(locale);
   const nav = await getTranslations({ locale, namespace: "Navigation" });
   const storefront = await getTranslations({ locale, namespace: "Storefront" });
   // Fetch categories with product counts from API
@@ -42,31 +46,32 @@ export default async function CategoriesPage() {
   const enrichedCategories =
     categoriesData?.map((category) => ({
       slug: category.slug,
-      name: category.name,
+      name: getLocalizedCategoryName(category, productLocale),
       url: category.image || "",
-      description: category.description || "",
+      description: category.localizedContent?.[productLocale]?.description || category.description || "",
       count: category.productCount || 0,
       localizedContent: category.localizedContent,
     })) || [];
+  const localePrefix = `/${locale}`;
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "CollectionPage",
-        name: "Product Categories | AweGift",
-        url: `${SITE_URL}/categories`,
-        description:
-          "Browse AweGift product categories, including personalized products, printing, branding, packaging and corporate supplies in Rwanda.",
+        name: `${nav("categories")} | AweGift`,
+        url: `${SITE_URL}${localePrefix}/categories`,
+        inLanguage: locale,
+        description: storefront("categoryIntroduction"),
       },
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+          { "@type": "ListItem", position: 1, name: nav("home"), item: `${SITE_URL}${localePrefix}` },
           {
             "@type": "ListItem",
             position: 2,
-            name: "Categories",
-            item: `${SITE_URL}/categories`,
+            name: nav("categories"),
+            item: `${SITE_URL}${localePrefix}/categories`,
           },
         ],
       },

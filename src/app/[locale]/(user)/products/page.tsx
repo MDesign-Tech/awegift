@@ -3,11 +3,13 @@ import EnhancedProductsSideNav from "@/components/products/EnhancedProductsSideN
 import { getData } from "../helpers";
 import InfiniteProductList from "@/components/products/InfiniteProductList";
 import Link from "next/link";
-import { generateSEO } from "@/lib/seo";
+import { generateSEO, getCanonicalUrl, SITE_URL } from "@/lib/seo";
 import type { Metadata } from "next";
 import {getLocale, getTranslations} from "next-intl/server";
 import { getLocalizedCategoryName } from "@/lib/category-localization";
 import { getProductLocale } from "@/lib/product-localization";
+import { getCatalogCategories } from "@/lib/firebase/catalogCache";
+import type { CategoryType } from "../../../../../type";
 
 interface Props {
   searchParams: Promise<{
@@ -49,23 +51,37 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
       getLocalizedCategoryName({ slug: category }, getProductLocale(locale))
     )
     .join(", ");
+  const categoryRecords = categories.length === 1
+    ? await getCatalogCategories<CategoryType>().catch(() => [])
+    : [];
+  const selectedCategory = categoryRecords.find((category) =>
+    category.slug?.toLowerCase() === categories[0]?.toLowerCase() ||
+    category.name?.toLowerCase() === categories[0]?.toLowerCase()
+  );
+  const localizedCategory = selectedCategory?.localizedContent?.[getProductLocale(locale)];
   const title = isCategoryLanding
-    ? `Shop ${categoryLabel} Products | AweGift`
+    ? localizedCategory?.seoTitle || (locale === "en" ? selectedCategory?.seoTitle : undefined) || `Shop ${categoryLabel} Products | AweGift`
     : `${t('title')} | AweGift`;
   const description = isCategoryLanding
-    ? `Browse ${categoryLabel} products at AweGift, your online showroom for personalized products, printing and branding in Rwanda.`
+    ? localizedCategory?.metaDescription || (locale === "en" ? selectedCategory?.metaDescription : undefined) || localizedCategory?.description || `Browse ${categoryLabel} products at AweGift, your online showroom for personalized products, printing and branding in Rwanda.`
     : t('seoDescription');
   const categoryQuery = new URLSearchParams();
   categories.forEach((category) => categoryQuery.append("category", category));
+  const categoryPath = `/products?${categoryQuery.toString()}`;
+  const canonicalUrl = getCanonicalUrl(
+    isCategoryLanding ? `/${locale}${categoryPath}` : `/${locale}/products`,
+    locale === "en" && isCategoryLanding ? selectedCategory?.canonicalUrl : undefined,
+  );
 
-  return generateSEO({
+  const metadata = generateSEO({
     title,
     description,
-    url: isCategoryLanding
-      ? `/products?${categoryQuery.toString()}`
-      : "/products",
+    url: canonicalUrl,
+    image: (locale === "en" ? selectedCategory?.socialSharingImage : undefined) || selectedCategory?.image || undefined,
+    keywords: locale === "en" ? selectedCategory?.seoKeywords : undefined,
+    locale: getProductLocale(locale),
     noindex:
-      !isCategoryLanding &&
+      (isCategoryLanding && (categories.length !== 1 || !selectedCategory || selectedCategory.seoIndexable === false)) || (!isCategoryLanding &&
       Boolean(
         params.search ||
           params.category ||
@@ -77,8 +93,18 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
           params.color ||
           params.sort ||
           params.page
-      ),
+      )),
   });
+  if (!isCategoryLanding || !selectedCategory) return metadata;
+  const englishUrl = getCanonicalUrl(`/en${categoryPath}`, selectedCategory.canonicalUrl);
+  const languages: Record<string, string> = { en: englishUrl, "x-default": englishUrl };
+  for (const language of ["fr", "rw"] as const) {
+    const content = selectedCategory.localizedContent?.[language];
+    if (content?.name && content.description) {
+      languages[language] = new URL(`/${language}${categoryPath}`, SITE_URL).href;
+    }
+  }
+  return { ...metadata, alternates: { canonical: canonicalUrl, languages } };
 }
 
 

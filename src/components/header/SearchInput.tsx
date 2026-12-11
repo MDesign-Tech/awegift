@@ -198,8 +198,9 @@ const SearchInput = () => {
       <div className="md:hidden">
         <button
           onClick={() => setIsMobileSearchOpen((prev) => !prev)}
-          className="text-2xl hover:text-theme-color duration-200 cursor-pointer flex items-center justify-center"
-          aria-label="Toggle Mobile Search"
+          className="flex h-11 w-11 items-center justify-center rounded-lg text-2xl text-gray-700 duration-200 hover:text-theme-color dark:text-gray-200"
+          aria-label={t('search')}
+          aria-expanded={isMobileSearchOpen}
         >
           <RiSearchLine />
         </button>
@@ -211,7 +212,7 @@ const SearchInput = () => {
               animate={{ opacity: 1, y: 0, scaleY: 1 }}
               exit={{ opacity: 0, y: -20, scaleY: 0.9 }}
               transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-              className="fixed top-28 left-1/2 -translate-x-1/2 w-[90vw] max-w-lg z-50 origin-top"
+              className="fixed left-3 right-3 top-[4.25rem] z-[55] origin-top sm:left-1/2 sm:right-auto sm:w-[min(90vw,32rem)] sm:-translate-x-1/2"
             >
               <div className="bg-white rounded-md shadow-2xl border border-gray-200 overflow-hidden">
                 <div className="relative flex items-center h-14 border-b border-gray-100 px-4 bg-white">

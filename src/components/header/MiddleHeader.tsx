@@ -17,6 +17,7 @@ import { requestAuthModal } from "@/lib/authModal";
 const MiddleHeader = ({ session }: { session: Session | null }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const t = useTranslations('Auth');
+  const navigation = useTranslations('Navigation');
 
   // If session exists but user data is missing or invalid, treat as unauthenticated
   const isAuthenticated = session?.user && session.user.email ? true : false;
@@ -25,17 +26,23 @@ const MiddleHeader = ({ session }: { session: Session | null }) => {
     <div className="border-b border-b-gray-400 relative z-50">
       {/* Mobile Layout */}
       <div className="md:hidden">
-        <Container className="py-5 flex items-center justify-between gap-4">
+        <Container className="flex min-h-16 items-center justify-between gap-1 py-2">
           <Logo />
-          <div className="gap-3 flex ">
-          <SearchInput />
-          {isAuthenticated && session?.user ? (
-            <UserProfileDropdown user={session.user} />
-          ) : null}
-          <RiMenu3Fill
-            className="text-2xl text-gray-500 hover:text-theme-color duration-200 cursor-pointer"
-            onClick={() => setIsMobileMenuOpen(true)}
-          />
+          <div className="flex shrink-0 items-center gap-0 sm:gap-1">
+            <SearchInput />
+            {isAuthenticated ? (
+              <Link href="/account" aria-label={navigation('myAccount')} className="flex h-11 w-11 items-center justify-center rounded-lg text-2xl text-gray-700 hover:text-theme-color dark:text-gray-200">
+                <LiaUser />
+              </Link>
+            ) : (
+              <button type="button" aria-label={t('signIn')} onClick={() => requestAuthModal("signIn")} className="flex h-11 w-11 items-center justify-center rounded-lg text-2xl text-gray-700 hover:text-theme-color dark:text-gray-200">
+                <LiaUser />
+              </button>
+            )}
+            <HeaderIcons showFavorites={false} />
+            <button type="button" aria-label={navigation('openMenu')} aria-expanded={isMobileMenuOpen} onClick={() => setIsMobileMenuOpen(true)} className="flex h-11 w-11 items-center justify-center rounded-lg text-2xl text-gray-700 hover:text-theme-color dark:text-gray-200">
+              <RiMenu3Fill aria-hidden="true" />
+            </button>
           </div>
         </Container>
       </div>

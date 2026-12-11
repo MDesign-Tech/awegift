@@ -32,6 +32,13 @@ export default function CategoryForm({ category, onCancel, onSuccess, refetchCat
     description: "",
     image: "",
     isFeatured: false,
+    seoTitle: "",
+    metaDescription: "",
+    seoKeywords: "",
+    canonicalUrl: "",
+    socialSharingImage: "",
+    seoIndexable: true,
+    localizedContent: { fr: { name: "", description: "", seoTitle: "", metaDescription: "" }, rw: { name: "", description: "", seoTitle: "", metaDescription: "" } },
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -44,9 +51,26 @@ export default function CategoryForm({ category, onCancel, onSuccess, refetchCat
         description: category.description || "",
         image: category.image || "",
         isFeatured: category.isFeatured || false,
+        seoTitle: category.seoTitle || "",
+        metaDescription: category.metaDescription || "",
+        seoKeywords: category.seoKeywords?.join(", ") || "",
+        canonicalUrl: category.canonicalUrl || "",
+        socialSharingImage: category.socialSharingImage || "",
+        seoIndexable: category.seoIndexable !== false,
+        localizedContent: {
+          fr: { name: category.localizedContent?.fr?.name || "", description: category.localizedContent?.fr?.description || "", seoTitle: category.localizedContent?.fr?.seoTitle || "", metaDescription: category.localizedContent?.fr?.metaDescription || "" },
+          rw: { name: category.localizedContent?.rw?.name || "", description: category.localizedContent?.rw?.description || "", seoTitle: category.localizedContent?.rw?.seoTitle || "", metaDescription: category.localizedContent?.rw?.metaDescription || "" },
+        },
       });
     }
   }, [category]);
+
+  const seoWarnings = [
+    !formData.slug.trim() ? "Add a stable category slug." : "",
+    !formData.description.trim() ? "Add category introduction copy." : "",
+    formData.metaDescription && formData.metaDescription.length > 160 ? "Meta description is over 160 characters." : "",
+    !formData.seoTitle.trim() ? "The category name will be used as the SEO title." : "",
+  ].filter(Boolean);
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
@@ -78,7 +102,7 @@ export default function CategoryForm({ category, onCancel, onSuccess, refetchCat
       const response = await fetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, seoKeywords: formData.seoKeywords.split(",").map((item) => item.trim()).filter(Boolean) }),
       });
 
       if (response.ok) { 
@@ -245,6 +269,47 @@ if (response.status === 401 && errorData.code === 'USER_DELETED') {
 
         </div>
       </div>
+
+      {/* Form Actions */}
+      <section aria-labelledby="category-seo-heading" className="space-y-4 rounded-xl border border-gray-200 p-4">
+        <h3 id="category-seo-heading" className="text-lg font-medium text-gray-900">Search appearance</h3>
+        <div className={`rounded-md border p-3 text-sm ${seoWarnings.length ? "border-amber-300 bg-amber-50 text-amber-900" : "border-emerald-300 bg-emerald-50 text-emerald-900"}`} role="status">
+          <strong>{seoWarnings.length ? `SEO review needed (${seoWarnings.length})` : "SEO basics covered"}</strong>
+          {seoWarnings.length > 0 && <ul className="mt-1 list-disc pl-5">{seoWarnings.map((warning) => <li key={warning}>{warning}</li>)}</ul>}
+          <p className="mt-1">A category appears in the sitemap when it has public products.</p>
+        </div>
+        <label className="block text-sm font-medium text-gray-700">SEO title
+          <input value={formData.seoTitle} onChange={(e) => handleInputChange("seoTitle", e.target.value)} className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2" />
+        </label>
+        <label className="block text-sm font-medium text-gray-700">Meta description
+          <textarea rows={3} value={formData.metaDescription} onChange={(e) => handleInputChange("metaDescription", e.target.value)} className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2" />
+          <span className="font-normal text-gray-500">{formData.metaDescription.length}/160 characters</span>
+        </label>
+        <label className="block text-sm font-medium text-gray-700">Focus topics (comma separated)
+          <input value={formData.seoKeywords} onChange={(e) => handleInputChange("seoKeywords", e.target.value)} className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2" />
+        </label>
+        <label className="block text-sm font-medium text-gray-700">Canonical URL (optional, same site only)
+          <input type="url" value={formData.canonicalUrl} onChange={(e) => handleInputChange("canonicalUrl", e.target.value)} className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2" />
+        </label>
+        <label className="block text-sm font-medium text-gray-700">Social sharing image URL
+          <input type="url" value={formData.socialSharingImage} onChange={(e) => handleInputChange("socialSharingImage", e.target.value)} className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2" />
+        </label>
+        <label className="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" checked={formData.seoIndexable} onChange={(e) => setFormData((current) => ({ ...current, seoIndexable: e.target.checked }))} className="h-4 w-4 accent-theme-color" />Allow search engines to index this category</label>
+        <details className="rounded-lg border border-gray-200 p-3">
+          <summary className="cursor-pointer text-sm font-medium text-gray-800">French and Kinyarwanda content and search metadata</summary>
+          <p className="mt-2 text-xs text-gray-600">Provide complete translations before advertising these language versions to search engines.</p>
+          {(["fr", "rw"] as const).map((language) => (
+            <fieldset key={language} className="mt-4 grid grid-cols-1 gap-3 border-t border-gray-200 pt-3 sm:grid-cols-2">
+              <legend className="px-1 text-sm font-semibold text-gray-800">{language === "fr" ? "French" : "Kinyarwanda"}</legend>
+              {(["name", "description", "seoTitle", "metaDescription"] as const).map((field) => (
+                <label key={field} className="text-xs font-medium capitalize text-gray-700">{field.replace(/([A-Z])/g, " $1")}
+                  <textarea rows={field === "description" || field === "metaDescription" ? 3 : 1} value={formData.localizedContent[language][field]} onChange={(event) => setFormData((current) => ({ ...current, localizedContent: { ...current.localizedContent, [language]: { ...current.localizedContent[language], [field]: event.target.value } } }))} className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm" />
+                </label>
+              ))}
+            </fieldset>
+          ))}
+        </details>
+      </section>
 
       {/* Form Actions */}
       <div className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 pt-6 border-t">

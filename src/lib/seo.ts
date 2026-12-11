@@ -9,10 +9,22 @@ interface SEOOptions {
   type?: "website" | "article";
   noindex?: boolean;
   nofollow?: boolean;
+  locale?: "en" | "fr" | "rw";
 }
 
 const SITE_NAME = "AweGift";
 export const SITE_URL = "https://aweegift.com";
+
+export function getCanonicalUrl(path: string, override?: string): string {
+  const fallback = new URL(path, SITE_URL).href;
+  if (!override?.trim()) return fallback;
+  try {
+    const candidate = new URL(override, SITE_URL);
+    return candidate.origin === SITE_URL ? candidate.href : fallback;
+  } catch {
+    return fallback;
+  }
+}
 const DEFAULT_TITLE =
   "AweGift | Personalized Products, Printing & Branding in Rwanda";
 const DEFAULT_DESCRIPTION =
@@ -38,6 +50,7 @@ export function generateSEO(options: SEOOptions = {}): Metadata {
     type = "website",
     noindex = false,
     nofollow = false,
+    locale,
   } = options;
 
   const fullTitle = title.toLowerCase().includes(SITE_NAME.toLowerCase())
@@ -52,6 +65,7 @@ export function generateSEO(options: SEOOptions = {}): Metadata {
     authors: [{ name: SITE_NAME }],
     creator: SITE_NAME,
     publisher: SITE_NAME,
+    ...(url ? { alternates: { canonical: new URL(url, SITE_URL).href } } : {}),
     robots: {
       index: !noindex,
       follow: !nofollow,
@@ -74,8 +88,9 @@ export function generateSEO(options: SEOOptions = {}): Metadata {
           type: imageUrl.endsWith(".svg") ? "image/svg+xml" : undefined,
         },
       ],
-      locale: "en_RW",
+      ...(locale ? { locale: locale === "fr" ? "fr_RW" : locale === "rw" ? "rw_RW" : "en_RW" } : {}),
       type,
+      ...(url ? { url: new URL(url, SITE_URL).href } : {}),
     },
     twitter: {
       card: "summary_large_image",

@@ -5,9 +5,11 @@ import { MdFavoriteBorder } from "react-icons/md";
 import { BiShoppingBag } from "react-icons/bi";
 import { useSelector } from "react-redux";
 import { StateType } from "../../../type";
+import { useTranslations } from "next-intl";
 
-const HeaderIcons = () => {
+const HeaderIcons = ({ showFavorites = true }: { showFavorites?: boolean }) => {
   const { cart, favorite } = useSelector((state: StateType) => state?.aweGift);
+  const navigation = useTranslations("Navigation");
   const [hasHydrated, setHasHydrated] = useState(false);
 
   useEffect(() => {
@@ -21,18 +23,14 @@ const HeaderIcons = () => {
 
   return (
     <>
-      <Link href={"/favorite"} className="text-2xl relative">
+      {showFavorites && <Link href={"/favorite"} aria-label={`${navigation("wishlist")} (${favoriteCount})`} className="relative flex h-11 w-11 items-center justify-center text-2xl">
         <MdFavoriteBorder />
-        <span className="absolute -top-1 -right-1 text-[10px] font-medium w-4 h-4 bg-[#ed4c07] text-white rounded-full flex items-center justify-center">
-          {favoriteCount}
-        </span>
-      </Link>
+        {favoriteCount > 0 && <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#ed4c07] text-[10px] font-medium text-white">{favoriteCount}</span>}
+      </Link>}
 
-      <Link href="/cart" className="text-2xl relative">
+      <Link href="/cart" aria-label={`${navigation("cart")} (${cartCount})`} className="relative flex h-11 w-11 items-center justify-center text-2xl">
         <BiShoppingBag />
-        <span className="absolute -top-1 -right-1 text-[10px] font-medium w-4 h-4 bg-[#ed4c07] text-white rounded-full flex items-center justify-center">
-          {cartCount}
-        </span>
+        {cartCount > 0 && <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#ed4c07] text-[10px] font-medium text-white">{cartCount}</span>}
       </Link>
     </>
   );
