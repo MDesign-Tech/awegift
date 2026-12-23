@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { adminDb } from "@/lib/firebase/admin";
-import { getServerSession } from "next-auth"; import { authOptions } from "@/lib/auth";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 import { hasPermission, UserRole } from "@/lib/rbac/roles";
 import { fetchUserFromFirestore } from "@/lib/firebase/adminUser";
 
@@ -11,48 +12,48 @@ export async function GET(request: NextRequest) {
     if (!session) {
       return NextResponse.json(
         { error: "Unauthorized - No session found" },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
     // Fetch user role
-        const user = await fetchUserFromFirestore(session.user.id);
-        if (!user) {
-            return NextResponse.json(
-              { error: "User deleted", code: "USER_DELETED" },
-              { status: 401 }
-            );
-        }
+    const user = await fetchUserFromFirestore(session.user.id);
+    if (!user) {
+      return NextResponse.json(
+        { error: "User deleted", code: "USER_DELETED" },
+        { status: 401 },
+      );
+    }
 
     const userRole = session.user.role as UserRole;
     if (!userRole || !hasPermission(userRole, "canViewOrders")) {
       return NextResponse.json(
         { error: "Forbidden - Insufficient permissions" },
-        { status: 403 }
+        { status: 403 },
       );
     }
 
     const { searchParams } = new URL(request.url);
-    const limit = parseInt(searchParams.get('limit') || '20');
-    const offset = parseInt(searchParams.get('offset') || '0');
-    const q = searchParams.get('q') || '';
-    const status = searchParams.get('status') || '';
-    const paymentStatus = searchParams.get('paymentStatus') || '';
+    const limit = parseInt(searchParams.get("limit") || "20");
+    const offset = parseInt(searchParams.get("offset") || "0");
+    const q = searchParams.get("q") || "";
+    const status = searchParams.get("status") || "";
+    const paymentStatus = searchParams.get("paymentStatus") || "";
 
     // Build query
     let query: any = adminDb.collection("orders");
 
     // Apply filters
     if (status) {
-      query = query.where('status', '==', status);
+      query = query.where("status", "==", status);
     }
     if (paymentStatus) {
-      query = query.where('paymentStatus', '==', paymentStatus);
+      query = query.where("paymentStatus", "==", paymentStatus);
     }
 
     // Apply pagination first
     const ordersSnapshot = await query
-      .orderBy('createdAt', 'desc')
+      .orderBy("createdAt", "desc")
       .limit(limit + 1) // +1 to check if there are more
       .offset(offset)
       .get();
@@ -62,26 +63,40 @@ export async function GET(request: NextRequest) {
 
     // Only fetch customer documents that are needed for this page. The prior
     // implementation scanned the full users collection for every order page.
-    const missingCustomerIds = Array.from(new Set<string>(ordersToReturn.flatMap((doc: any) => {
-      const data = doc.data();
-      return data.userId && (!data.customerName || !data.customerEmail)
-        ? [String(data.userId)]
-        : [];
-    })));
-    const userDocs = await Promise.all(missingCustomerIds.map((id) =>
-      adminDb.collection("users").doc(id).get()
-    ));
-    const usersMap = new Map(userDocs.filter(doc => doc.exists).map(doc => {
-      const userData = doc.data() || {};
-      return [doc.id, {
-        name: userData.name || userData.displayName || "Unknown User",
-        email: userData.email || "No Email",
-      }];
-    }));
+    const missingCustomerIds = Array.from(
+      new Set<string>(
+        ordersToReturn.flatMap((doc: any) => {
+          const data = doc.data();
+          return data.userId && (!data.customerName || !data.customerEmail)
+            ? [String(data.userId)]
+            : [];
+        }),
+      ),
+    );
+    const userDocs = await Promise.all(
+      missingCustomerIds.map((id) => adminDb.collection("users").doc(id).get()),
+    );
+    const usersMap = new Map(
+      userDocs
+        .filter((doc) => doc.exists)
+        .map((doc) => {
+          const userData = doc.data() || {};
+          return [
+            doc.id,
+            {
+              name: userData.name || userData.displayName || "Unknown User",
+              email: userData.email || "No Email",
+            },
+          ];
+        }),
+    );
 
     let orders = ordersToReturn.map((doc: any) => {
       const data = doc.data();
-      const userInfo = usersMap.get(data.userId) || { name: "Unknown User", email: "No Email" };
+      const userInfo = usersMap.get(data.userId) || {
+        name: "Unknown User",
+        email: "No Email",
+      };
 
       return {
         id: doc.id,
@@ -91,11 +106,9 @@ export async function GET(request: NextRequest) {
         status: data.status,
         paymentStatus: data.paymentStatus,
         createdAt:
-          data.createdAt?.toDate?.()?.toISOString() ||
-          new Date().toISOString(),
+          data.createdAt?.toDate?.()?.toISOString() || new Date().toISOString(),
         updatedAt:
-          data.updatedAt?.toDate?.()?.toISOString() ||
-          new Date().toISOString(),
+          data.updatedAt?.toDate?.()?.toISOString() || new Date().toISOString(),
         items: data.items || [],
         customerEmail: data.customerEmail || userInfo.email,
         customerName: data.customerName || userInfo.name,
@@ -118,7 +131,7 @@ export async function GET(request: NextRequest) {
           order.id.toLowerCase().includes(q.toLowerCase()) ||
           order.userId.toLowerCase().includes(q.toLowerCase()) ||
           order.customerName?.toLowerCase().includes(q.toLowerCase()) ||
-          order.customerEmail?.toLowerCase().includes(q.toLowerCase())
+          order.customerEmail?.toLowerCase().includes(q.toLowerCase()),
       );
     }
 
@@ -126,7 +139,7 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     return NextResponse.json(
       { error: "Internal Server Error" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -138,30 +151,33 @@ export async function PUT(request: NextRequest) {
     if (!session) {
       return NextResponse.json(
         { error: "Unauthorized - No session found" },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
     // Fetch user role
     const user = await fetchUserFromFirestore(session.user.id);
     if (!user) {
-        return NextResponse.json(
-          { error: "User deleted", code: "USER_DELETED" },
-          { status: 401 }
-        );
+      return NextResponse.json(
+        { error: "User deleted", code: "USER_DELETED" },
+        { status: 401 },
+      );
     }
 
     const userRole = session.user.role as UserRole;
     if (!userRole || !hasPermission(userRole, "canUpdateOrders")) {
       return NextResponse.json(
         { error: "Forbidden - Insufficient permissions" },
-        { status: 403 }
+        { status: 403 },
       );
     }
 
     const body = await request.json();
     if (!body || typeof body !== "object" || Array.isArray(body)) {
-      return NextResponse.json({ error: "Invalid order update." }, { status: 400 });
+      return NextResponse.json(
+        { error: "Invalid order update." },
+        { status: 400 },
+      );
     }
     const { orderId, userId, updates, status, paymentStatus } = body;
 
@@ -170,8 +186,14 @@ export async function PUT(request: NextRequest) {
     }
 
     // Build updates object from individual fields or use provided updates
-    if (updates !== undefined && (!updates || typeof updates !== "object" || Array.isArray(updates))) {
-      return NextResponse.json({ error: "Invalid order updates." }, { status: 400 });
+    if (
+      updates !== undefined &&
+      (!updates || typeof updates !== "object" || Array.isArray(updates))
+    ) {
+      return NextResponse.json(
+        { error: "Invalid order updates." },
+        { status: 400 },
+      );
     }
     const updateFields = updates ? { ...updates } : {};
     if (status) updateFields.status = status;
@@ -184,7 +206,10 @@ export async function PUT(request: NextRequest) {
     ];
     if (pawapayInternalFields.some((field) => field in updateFields)) {
       return NextResponse.json(
-        { error: "PawaPay payment records can only be updated by verified payment processing." },
+        {
+          error:
+            "PawaPay payment records can only be updated by verified payment processing.",
+        },
         { status: 400 },
       );
     }
@@ -205,7 +230,10 @@ export async function PUT(request: NextRequest) {
           currentOrderData?.pawapayPaymentStatus !== "COMPLETED"
         ) {
           return NextResponse.json(
-            { error: "PawaPay payments must be verified before an order can be marked paid." },
+            {
+              error:
+                "PawaPay payments must be verified before an order can be marked paid.",
+            },
             { status: 409 },
           );
         }
@@ -214,7 +242,10 @@ export async function PUT(request: NextRequest) {
         const newStatus = updateFields.status;
 
         // Handle statusHistory if status is changing
-        let updatedFields = { ...updateFields, updatedAt: new Date().toISOString() };
+        let updatedFields = {
+          ...updateFields,
+          updatedAt: new Date().toISOString(),
+        };
         if (newStatus && newStatus !== oldStatus) {
           const statusHistory = currentOrderData?.statusHistory || [];
           const newHistoryEntry = {
@@ -248,7 +279,7 @@ export async function PUT(request: NextRequest) {
         const orders = userData?.orders || [];
 
         const orderIndex = orders.findIndex(
-          (order: any) => order.id === orderId
+          (order: any) => order.id === orderId,
         );
         if (orderIndex !== -1) {
           const currentOrder = orders[orderIndex];
@@ -256,7 +287,11 @@ export async function PUT(request: NextRequest) {
           const newStatus = updateFields.status;
 
           // Handle statusHistory if status is changing
-          let updatedOrder = { ...currentOrder, ...updateFields, updatedAt: new Date().toISOString() };
+          let updatedOrder = {
+            ...currentOrder,
+            ...updateFields,
+            updatedAt: new Date().toISOString(),
+          };
           if (newStatus && newStatus !== oldStatus) {
             const statusHistory = currentOrder.statusHistory || [];
             const newHistoryEntry = {
@@ -291,7 +326,11 @@ export async function PUT(request: NextRequest) {
         const newStatus = updateFields.status;
 
         // Handle statusHistory if status is changing
-        let updatedOrder = { ...currentOrder, ...updateFields, updatedAt: new Date().toISOString() };
+        let updatedOrder = {
+          ...currentOrder,
+          ...updateFields,
+          updatedAt: new Date().toISOString(),
+        };
         if (newStatus && newStatus !== oldStatus) {
           const statusHistory = currentOrder.statusHistory || [];
           const newHistoryEntry = {
@@ -315,7 +354,7 @@ export async function PUT(request: NextRequest) {
   } catch (error) {
     return NextResponse.json(
       { error: "Internal Server Error" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -327,24 +366,24 @@ export async function DELETE(request: NextRequest) {
     if (!session) {
       return NextResponse.json(
         { error: "Unauthorized - No session found" },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
     // Fetch user role
     const user = await fetchUserFromFirestore(session.user.id);
     if (!user) {
-        return NextResponse.json(
-          { error: "User deleted", code: "USER_DELETED" },
-          { status: 401 }
-        );
+      return NextResponse.json(
+        { error: "User deleted", code: "USER_DELETED" },
+        { status: 401 },
+      );
     }
 
     const userRole = session.user.role as UserRole;
     if (!userRole || !hasPermission(userRole, "canDeleteOrders")) {
       return NextResponse.json(
         { error: "Forbidden - Insufficient permissions" },
-        { status: 403 }
+        { status: 403 },
       );
     }
 
@@ -380,7 +419,7 @@ export async function DELETE(request: NextRequest) {
         const orders = userData?.orders || [];
 
         const filteredOrders = orders.filter(
-          (order: any) => order.id !== orderId
+          (order: any) => order.id !== orderId,
         );
 
         if (filteredOrders.length !== orders.length) {
@@ -394,7 +433,7 @@ export async function DELETE(request: NextRequest) {
   } catch (error) {
     return NextResponse.json(
       { error: "Internal Server Error" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

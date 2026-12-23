@@ -4,12 +4,8 @@ import { useRef, useEffect, useState, type ComponentType } from "react";
 import { motion, useAnimation } from "framer-motion";
 import { useScrollProgress } from "@/hooks/useScrollProgress";
 import { FaChevronRight, FaChevronLeft } from "react-icons/fa";
-import GiftButton from "@/components/GiftButton";
-import GiftCharacter from "@/components/GiftCharacter";
 import Container from "@/components/Container";
-import Image from "next/image";
 import RotatingText from "@/components/RotatingText";
-import { bannerImages } from "@/assets";
 import {useTranslations} from "next-intl";
 
 const TypedRotatingText = RotatingText as unknown as ComponentType<{
@@ -29,11 +25,7 @@ const Banner = () => {
   const [rightImages, setRightImages] = useState<string[]>([]);
   const [extendedImages, setExtendedImages] = useState<string[]>([]);
   const [currentImageIndex, setCurrentImageIndex] = useState(1); // Start at 1 to show first real image
-  const leftControls = useAnimation();
   const rightControls = useAnimation();
-
-  // Sample images for floating cards
-  const leftImages = bannerImages.map((img) => img.src).slice(0, 4); // First 4 images for left side
 
   // Entrance animation on load
   useEffect(() => {
@@ -143,7 +135,6 @@ const Banner = () => {
   }, [currentImageIndex, extendedImages.length, rightControls]);
 
   // Calculate transforms based on scroll progress
-  const leftTranslateX = -120 + (isLoaded ? 120 : 0) - scrollProgress * 1300;
   const rightTranslateX = 120 - (isLoaded ? 120 : 0) + scrollProgress * 1300;
   const videoScale = isLargeScreen ? 1 + scrollProgress * 5 : 1;
 
@@ -152,37 +143,12 @@ const Banner = () => {
       <Container className="container  w-full mx-auto overflow-hidden">
         <section
           ref={heroRef}
-          className="relative flex h-full w-full items-center justify-center gap-2 overflow-hidden py-7 sm:py-10 lg:justify-between lg:py-16"
+          className="relative flex h-full w-full items-center justify-center gap-2 overflow-hidden py-7 sm:py-10 lg:justify-between lg:gap-8 lg:py-16"
           style={{ willChange: "transform" }}
         >
-          {/* Left Floating Cards */}
-          <motion.div
-            className="hidden lg:flex translate-x-18 -translate-y-24 flex-col gap-4 flex-shrink-0"
-            initial={{ x: "-120%" }}
-            animate={{
-              x: `${leftTranslateX}%`,
-            }}
-            transition={{
-              type: "spring",
-              stiffness: 100,
-              damping: 20,
-              mass: 1,
-            }}
-            style={{ willChange: "transform" }}
-          >
-            {/* Main large card */}
-            <div className="relative bg-white md:w-70 md:h-max rounded-2xl overflow-hidden">
-              <img
-                src={leftImages[0]}
-                alt="Featured product"
-                className="w-full h-full object-cover"
-              />
-            </div>
-          </motion.div>
-
           {/* Central Video Container */}
           <motion.div
-            className="flex flex-col items-center justify-center flex-1"
+            className="flex min-w-0 flex-1 flex-col items-center justify-center"
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.6, ease: "easeOut" }}
@@ -194,7 +160,7 @@ const Banner = () => {
               transition={{ delay: 0.3, duration: 0.5 }}
             >
               {/* Text Content */}
-              <div className="mb-5 flex flex-col items-center justify-center gap-4 sm:mb-6 sm:gap-6 lg:mb-4 lg:gap-10">
+              <div className="mb-5 flex flex-col items-center justify-center gap-4 sm:mb-6 sm:gap-6 lg:mb-4 lg:gap-8">
                 <motion.h1
                   className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-extrabold text-dark-text leading-[1.1] text-center"
                   initial={{ opacity: 0, y: 20 }}
@@ -215,60 +181,35 @@ const Banner = () => {
                   />
                 </motion.h1>
 
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.5, duration: 0.5 }}
-                >
-                  <GiftButton href="/products">{t("shopNow")}</GiftButton>
-                </motion.div>
               </div>
             </motion.div>
-            <div className="mb-5 w-full overflow-hidden rounded-2xl shadow-sm lg:hidden">
-              <Image
-                src={bannerImages[0].src}
-                alt=""
-                width={1200}
-                height={675}
-                sizes="(max-width: 1023px) 100vw, 1px"
-                className="aspect-[16/9] w-full object-cover"
-                priority
-              />
-            </div>
             <div
-              className="hidden lg:block"
-            >
-            <div
-              className="relative w-full h-max rounded-2xl overflow-hidden z-2"
+              className="relative mb-5 w-full max-w-5xl overflow-hidden rounded-2xl shadow-sm lg:z-2 lg:mb-0"
               style={{
                 scale: videoScale,
                 transition: "scale 0.1s ease-out",
               }}
             >
               <video
-                autoPlay={isLargeScreen}
+                autoPlay
                 loop
                 muted
                 playsInline
-                preload={isLargeScreen ? "metadata" : "none"}
-                className="w-full object-cover"
-                poster="https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=1200&h=675&fit=crop"
+                preload="auto"
+                className="aspect-[16/9] w-full object-cover"
+                aria-label="AweGift hero video"
               >
-                <source
-                  src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
-                  type="video/mp4"
-                />
+                <source src="/videos/awegift-hero.mp4" type="video/mp4" />
               </video>
 
               {/* Video overlay with brand */}
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex items-end justify-center pb-8"></div>
             </div>
-            </div>
           </motion.div>
 
           {/* Right Floating Cards */}
           <motion.div
-            className="hidden lg:flex -translate-x-18 -translate-y-24 flex-col items-end flex-shrink-0"
+            className="hidden flex-shrink-0 flex-col items-end lg:flex lg:-translate-x-24 lg:translate-y-12"
             initial={{ x: "120%" }}
             animate={{
               x: `${rightTranslateX}%`,
