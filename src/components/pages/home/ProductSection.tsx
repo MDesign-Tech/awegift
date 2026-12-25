@@ -1,11 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import Container from "../../Container";
 import { ProductType } from "../../../../type";
 import ProductCard from "../../ProductCard";
-import Button from "../../ui/Button";
 import { useTranslations } from "next-intl";
+import ViewAllButton from "./ViewAllButton";
 
 interface Props {
   title: string;
@@ -21,24 +20,20 @@ const ProductSection = ({ title, products, viewMoreLink, subtitle }: Props) => {
 
   return (
     <Container className="py-4 sm:py-8">
-      <div className="flex items-center justify-between mb-8">
-        <div>
-          <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">
+      <div className="mb-8 flex flex-col gap-4 sm:mb-10 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0 text-center sm:text-left">
+          <h2 className="mb-2 text-3xl font-bold text-gray-900 md:text-4xl">
             {title}
           </h2>
           {subtitle && (
-            <p className="text-gray-600 text-sm md:text-base">{subtitle}</p>
+            <p className="mx-auto max-w-2xl px-2 text-sm text-gray-600 sm:mx-0 sm:px-0 sm:text-left md:text-base">{subtitle}</p>
           )}
         </div>
-        <Link href={viewMoreLink}>
-          <Button
-            variant="outline"
-            size="md"
-            className="transition-all duration-300"
-          >
-            {storefront("viewMore")}
-          </Button>
-        </Link>
+        <div className="flex justify-center sm:justify-end">
+          <ViewAllButton href={viewMoreLink}>
+            {storefront("viewAllProducts")}
+          </ViewAllButton>
+        </div>
       </div>
 
       {displayProducts.length > 0 ? (
@@ -54,6 +49,11 @@ const ProductSection = ({ title, products, viewMoreLink, subtitle }: Props) => {
           </p>
         </div>
       )}
+      <div className="mt-6 flex justify-center sm:mt-8 sm:justify-end">
+        <ViewAllButton href={viewMoreLink}>
+          {storefront("viewAllProducts")}
+        </ViewAllButton>
+      </div>
     </Container>
   );
 };
