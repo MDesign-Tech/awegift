@@ -30,22 +30,22 @@ export default function DynamicFeaturedCategoriesView({
           </p>
         </div>
         {categories.length ? (
-          <div className="flex flex-wrap justify-center gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {categories.map((category) => {
               const name = getLocalizedCategoryName(category, locale);
               return (
                 <Link
                   key={category.id || category.slug}
                   href={`/products?category=${encodeURIComponent(category.slug)}`}
-                  className="group w-[calc(50%-0.5rem)] max-w-[15rem] overflow-hidden rounded-xl border border-gray-100 bg-white text-left shadow-sm transition hover:-translate-y-1 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-theme-color sm:w-48 md:w-52 dark:border-gray-800 dark:bg-gray-900"
+                  className="group w-full overflow-hidden rounded-xl border border-gray-100 bg-white text-left shadow-sm transition hover:-translate-y-1 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-theme-color dark:border-gray-800 dark:bg-gray-900"
                 >
-                  <div className="relative aspect-[3/4] overflow-hidden bg-gray-100 dark:bg-gray-800">
+                  <div className="relative aspect-[4/5] overflow-hidden bg-gray-100 dark:bg-gray-800">
                     {category.image ? (
                       <Image
                         src={category.image}
                         alt={name}
                         fill
-                        sizes="(max-width: 639px) 50vw, (max-width: 1023px) 33vw, 20vw"
+                        sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 25vw"
                         className="object-cover object-center transition-transform duration-300 group-hover:scale-105"
                       />
                     ) : (
@@ -58,7 +58,7 @@ export default function DynamicFeaturedCategoriesView({
                     <h3 className="text-center font-semibold text-gray-900 group-hover:text-theme-color dark:text-gray-100">
                       {name}
                     </h3>
-                    <p                     className="mt-1 text-center text-sm text-gray-500 dark:text-gray-400">
+                    <p className="mt-1 text-center text-sm text-gray-500 dark:text-gray-400">
                       {storefront("productCount", {
                         count: category.productCount,
                       })}

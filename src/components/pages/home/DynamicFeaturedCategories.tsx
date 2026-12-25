@@ -27,12 +27,11 @@ export default async function DynamicFeaturedCategories() {
 
     const seenNames = new Set<string>();
     const seenSlugs = new Set<string>();
-      categories = allCategories.flatMap((category) => {
+    categories = allCategories.flatMap((category) => {
       const name = category.name.trim().toLocaleLowerCase();
       const slug = category.slug.trim().toLocaleLowerCase();
       if (
         category.isFeatured !== true ||
-        !activeCounts.has(name) ||
         seenNames.has(name) ||
         seenSlugs.has(slug)
       ) {
@@ -41,7 +40,7 @@ export default async function DynamicFeaturedCategories() {
       seenNames.add(name);
       seenSlugs.add(slug);
       return [{ ...category, productCount: activeCounts.get(name) || 0 }];
-    });
+    }).slice(0, 4);
   } catch (error) {
     loadFailed = true;
     console.error("Error fetching homepage featured categories:", error);

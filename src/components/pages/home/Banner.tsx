@@ -25,11 +25,9 @@ const Banner = () => {
     return () => clearTimeout(timer);
   }, []);
 
-  // Keep the hero lightweight on phones and honor reduced-motion preferences.
+  // Let mobile browsers autoplay too, while honoring reduced-motion preferences.
   useEffect(() => {
-    const mediaQuery = window.matchMedia(
-      "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
-    );
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: no-preference)");
     const updatePlayback = () => setShouldPlayHeroVideo(mediaQuery.matches);
     updatePlayback();
     mediaQuery.addEventListener("change", updatePlayback);
