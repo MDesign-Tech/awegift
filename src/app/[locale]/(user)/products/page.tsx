@@ -8,8 +8,9 @@ import type { Metadata } from "next";
 import {getLocale, getTranslations} from "next-intl/server";
 import { getLocalizedCategoryName } from "@/lib/category-localization";
 import { getProductLocale } from "@/lib/product-localization";
-import { getCatalogCategories } from "@/lib/firebase/catalogCache";
-import type { CategoryType } from "../../../../../type";
+import { getCatalogCategories, getCatalogProducts } from "@/lib/firebase/catalogCache";
+import { getCustomerFacingCategories } from "@/lib/customerCategoryVisibility";
+import type { CategoryType, ProductType } from "../../../../../type";
 
 interface Props {
   searchParams: Promise<{
@@ -52,7 +53,14 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     )
     .join(", ");
   const categoryRecords = categories.length === 1
-    ? await getCatalogCategories<CategoryType>().catch(() => [])
+    ? await Promise.all([
+        getCatalogCategories<CategoryType>(),
+        getCatalogProducts<ProductType>(),
+      ])
+        .then(([allCategories, products]) =>
+          getCustomerFacingCategories(allCategories, products),
+        )
+        .catch(() => [])
     : [];
   const selectedCategory = categoryRecords.find((category) =>
     category.slug?.toLowerCase() === categories[0]?.toLowerCase() ||

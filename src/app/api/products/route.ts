@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { ProductType } from "../../../../type";
+import type { CategoryType, ProductType } from "../../../../type";
 import { getCatalogProducts } from "@/lib/firebase/catalogCache";
 import { getCatalogCategories } from "@/lib/firebase/catalogCache";
 import { databaseFailureMessage, databaseFailureStatus, getDatabaseFailureKind } from "@/lib/firebase/errorHandling";
+import { getCustomerFacingCategories } from "@/lib/customerCategoryVisibility";
 import { getProductPriceBounds, getProductSortPrice, isProductPubliclyVisible, productMatchesPriceRange } from "@/lib/productPricing";
 
 export async function GET(request: NextRequest) {
@@ -26,9 +27,10 @@ export async function GET(request: NextRequest) {
 
     const [allProducts, categories] = await Promise.all([
       getCatalogProducts<ProductType>(),
-      categorySlugs.length ? getCatalogCategories<{ name: string; slug: string }>() : Promise.resolve([]),
+      categorySlugs.length ? getCatalogCategories<CategoryType>() : Promise.resolve([]),
     ]);
     const visibleProducts = allProducts.filter((product) => isProductPubliclyVisible(product));
+    const visibleCategories = getCustomerFacingCategories(categories, allProducts);
     let filteredProducts = visibleProducts;
     if (searchQuery) {
       filteredProducts = filteredProducts.filter((product) =>
@@ -41,7 +43,7 @@ export async function GET(request: NextRequest) {
 
     if (categorySlugs.length > 0) {
       const categoryFilters = categorySlugs.map((selected) =>
-        categories.find((category) =>
+        visibleCategories.find((category) =>
           category.slug?.toLowerCase() === selected.toLowerCase() ||
           category.name?.toLowerCase() === selected.toLowerCase()
         )?.name ?? selected

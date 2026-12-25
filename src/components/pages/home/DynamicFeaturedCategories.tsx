@@ -1,13 +1,13 @@
 import type { CategoryType, ProductType } from "../../../../type";
 import { getCatalogCategories, getCatalogProducts } from "@/lib/firebase/catalogCache";
-import { isProductAvailable } from "@/lib/productLimits";
-import { isProductPubliclyVisible } from "@/lib/productPricing";
+import {
+  getCustomerFacingCategories,
+  type CustomerCategory,
+} from "@/lib/customerCategoryVisibility";
 import DynamicFeaturedCategoriesView from "./DynamicFeaturedCategoriesView";
 
-type FeaturedCategory = CategoryType & { productCount: number };
-
 export default async function DynamicFeaturedCategories() {
-  let categories: FeaturedCategory[] = [];
+  let categories: CustomerCategory[] = [];
   let loadFailed = false;
 
   try {
@@ -15,32 +15,10 @@ export default async function DynamicFeaturedCategories() {
       getCatalogCategories<CategoryType>(),
       getCatalogProducts<ProductType>(),
     ]);
-    const activeCounts = new Map<string, number>();
-
-    for (const product of products) {
-      if (!isProductPubliclyVisible(product) || !isProductAvailable(product)) continue;
-      for (const name of new Set(product.categories || [])) {
-        const key = name.trim().toLocaleLowerCase();
-        if (key) activeCounts.set(key, (activeCounts.get(key) || 0) + 1);
-      }
-    }
-
-    const seenNames = new Set<string>();
-    const seenSlugs = new Set<string>();
-    categories = allCategories.flatMap((category) => {
-      const name = category.name.trim().toLocaleLowerCase();
-      const slug = category.slug.trim().toLocaleLowerCase();
-      if (
-        category.isFeatured !== true ||
-        seenNames.has(name) ||
-        seenSlugs.has(slug)
-      ) {
-        return [];
-      }
-      seenNames.add(name);
-      seenSlugs.add(slug);
-      return [{ ...category, productCount: activeCounts.get(name) || 0 }];
-    }).slice(0, 4);
+    categories = getCustomerFacingCategories(allCategories, products, {
+      featuredOnly: true,
+      limit: 4,
+    });
   } catch (error) {
     loadFailed = true;
     console.error("Error fetching homepage featured categories:", error);

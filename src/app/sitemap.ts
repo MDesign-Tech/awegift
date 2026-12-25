@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
-import { adminDb } from "@/lib/firebase/admin";
-import { isProductAvailable } from "@/lib/productLimits";
+import { getCatalogCategories, getCatalogProducts } from "@/lib/firebase/catalogCache";
+import { getCustomerFacingCategories } from "@/lib/customerCategoryVisibility";
 import { isProductPubliclyVisible } from "@/lib/productPricing";
 import { getCanonicalUrl, SITE_URL } from "@/lib/seo";
 import { routing } from "@/i18n/routing";
@@ -23,37 +23,14 @@ const publicPages = [
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [productsSnapshot, categoriesSnapshot] = await Promise.all([
-    adminDb.collection("products").get(),
-    adminDb.collection("categories").get(),
+  const [allProducts, categories] = await Promise.all([
+    getCatalogProducts<ProductType>(),
+    getCatalogCategories<CategoryType>(),
   ]);
-  const publicProducts = productsSnapshot.docs
-    .map((doc) => ({ ...doc.data(), id: doc.id }) as ProductType)
-    .filter((product) => isProductPubliclyVisible(product));
+  const publicProducts = allProducts.filter((product) => isProductPubliclyVisible(product));
   const products = publicProducts.filter((product) => product.seoIndexable !== false);
-  const activeCategoryNames = new Set<string>();
-
-  for (const product of publicProducts) {
-    if (!isProductAvailable(product)) continue;
-    if (!Array.isArray(product.categories)) continue;
-    for (const name of product.categories) {
-      if (typeof name === "string" && name.trim()) {
-        activeCategoryNames.add(name.trim().toLocaleLowerCase());
-      }
-    }
-  }
-
-  const categoryRecords = categoriesSnapshot.docs
-    .map((doc) => doc.data() as CategoryType)
-    .filter(
-      (category) =>
-        typeof category.name === "string" &&
-        typeof category.slug === "string" &&
-        category.name.trim() &&
-        category.slug.trim() &&
-        category.seoIndexable !== false &&
-        activeCategoryNames.has(category.name.trim().toLocaleLowerCase())
-    );
+  const categoryRecords = getCustomerFacingCategories(categories, publicProducts)
+    .filter((category) => category.seoIndexable !== false);
 
   const pageEntries: MetadataRoute.Sitemap = routing.locales.flatMap((locale) =>
     publicPages.map((path) => ({
