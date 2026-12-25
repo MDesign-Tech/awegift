@@ -14,6 +14,10 @@ const CategoriesSkeleton = () => {
           <p className="mx-auto max-w-2xl text-gray-600 dark:text-gray-300">
             Discover our diverse range of products across various categories
           </p>
+          <div
+            aria-hidden="true"
+            className="mx-auto mt-6 h-11 w-52 animate-pulse rounded-full bg-theme-color/30"
+          />
         </div>
 
         {/* Skeleton Carousel */}
