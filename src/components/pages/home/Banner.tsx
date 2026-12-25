@@ -1,27 +1,17 @@
 "use client";
 
-import { useRef, useEffect, useState, type ComponentType } from "react";
+import { useRef, useEffect, useState } from "react";
 import { motion, useAnimation } from "framer-motion";
 import { useScrollProgress } from "@/hooks/useScrollProgress";
 import { FaChevronRight, FaChevronLeft } from "react-icons/fa";
 import Container from "@/components/Container";
-import RotatingText from "@/components/RotatingText";
-import {useTranslations} from "next-intl";
-
-const TypedRotatingText = RotatingText as unknown as ComponentType<{
-  texts: string[];
-  effect?: string;
-  direction?: string;
-  rotationInterval?: number;
-  mainClassName?: string;
-}>;
 
 const Banner = () => {
-  const t = useTranslations('Home');
   const heroRef = useRef<HTMLElement>(null);
   const scrollProgress = useScrollProgress(heroRef);
   const [isLoaded, setIsLoaded] = useState(false);
   const [isLargeScreen, setIsLargeScreen] = useState(false);
+  const [shouldPlayHeroVideo, setShouldPlayHeroVideo] = useState(false);
   const [rightImages, setRightImages] = useState<string[]>([]);
   const [extendedImages, setExtendedImages] = useState<string[]>([]);
   const [currentImageIndex, setCurrentImageIndex] = useState(1); // Start at 1 to show first real image
@@ -33,6 +23,17 @@ const Banner = () => {
       setIsLoaded(true);
     }, 300);
     return () => clearTimeout(timer);
+  }, []);
+
+  // Keep the hero lightweight on phones and honor reduced-motion preferences.
+  useEffect(() => {
+    const mediaQuery = window.matchMedia(
+      "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
+    );
+    const updatePlayback = () => setShouldPlayHeroVideo(mediaQuery.matches);
+    updatePlayback();
+    mediaQuery.addEventListener("change", updatePlayback);
+    return () => mediaQuery.removeEventListener("change", updatePlayback);
   }, []);
 
   // Check screen size for scaling
@@ -143,7 +144,7 @@ const Banner = () => {
       <Container className="container  w-full mx-auto overflow-hidden">
         <section
           ref={heroRef}
-          className="relative flex h-full w-full items-center justify-center gap-2 overflow-hidden py-7 sm:py-10 lg:justify-between lg:gap-8 lg:py-16"
+          className="relative flex h-full w-full items-center justify-center gap-2 overflow-hidden py-7 sm:py-10 lg:justify-between lg:gap-7 lg:py-16"
           style={{ willChange: "transform" }}
         >
           {/* Central Video Container */}
@@ -153,36 +154,6 @@ const Banner = () => {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.6, ease: "easeOut" }}
           >
-            <motion.div
-              className="relative"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3, duration: 0.5 }}
-            >
-              {/* Text Content */}
-              <div className="mb-5 flex flex-col items-center justify-center gap-4 sm:mb-6 sm:gap-6 lg:mb-4 lg:gap-8">
-                <motion.h1
-                  className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-extrabold text-dark-text leading-[1.1] text-center"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.3, duration: 0.5 }}
-                >
-                  <TypedRotatingText
-                    texts={[
-                      t('heroWelcomeShort'),
-                      t('heroYourIdeasShort'),
-                      t('heroCreativityShort'),
-                      t('heroDetails'),
-                    ]}
-                    effect="flip"
-                    direction="up"
-                    rotationInterval={2600}
-                    mainClassName="inline-block hero-rotating-text"
-                  />
-                </motion.h1>
-
-              </div>
-            </motion.div>
             <div
               className="relative mb-5 w-full max-w-5xl overflow-hidden rounded-2xl shadow-sm lg:z-2 lg:mb-0"
               style={{
@@ -190,17 +161,29 @@ const Banner = () => {
                 transition: "scale 0.1s ease-out",
               }}
             >
-              <video
-                autoPlay
-                loop
-                muted
-                playsInline
-                preload="auto"
-                className="aspect-[16/9] w-full object-cover"
-                aria-label="AweGift hero video"
-              >
-                <source src="/videos/awegift-hero.mp4" type="video/mp4" />
-              </video>
+              {shouldPlayHeroVideo ? (
+                <video
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  preload="none"
+                  poster="/videos/awegift-hero-poster.webp"
+                  className="aspect-[16/9] w-full object-cover"
+                  aria-label="AweGift hero video"
+                >
+                  <source src="/videos/awegift-hero-optimized.webm" type="video/webm" />
+                  <source src="/videos/awegift-hero-optimized.mp4" type="video/mp4" />
+                </video>
+              ) : (
+                <img
+                  src="/videos/awegift-hero-poster.webp"
+                  alt=""
+                  aria-hidden="true"
+                  fetchPriority="high"
+                  className="aspect-[16/9] w-full object-cover"
+                />
+              )}
 
               {/* Video overlay with brand */}
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex items-end justify-center pb-8"></div>
@@ -209,7 +192,7 @@ const Banner = () => {
 
           {/* Right Floating Cards */}
           <motion.div
-            className="hidden flex-shrink-0 flex-col items-end lg:flex lg:-translate-x-24 lg:translate-y-12"
+            className="hidden flex-shrink-0 flex-col items-end lg:flex"
             initial={{ x: "120%" }}
             animate={{
               x: `${rightTranslateX}%`,
