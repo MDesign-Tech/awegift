@@ -44,9 +44,7 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <h3 className="font-semibold text-gray-800 mb-1">Address</h3>
-                  <p className="text-light-text">
-                    KN 78 St, Kigali - Rwabda
-                  </p>
+                  <p className="text-light-text">KN 78 St, Kigali - Rwabda</p>
                 </div>
               </div>
 
@@ -113,7 +111,7 @@ export default function ContactPage() {
               Call Us Now
             </a>
             <a
-              href="mailto:support@awegift.com"
+              href="mailto:support@aweegift.com"
               className="inline-flex items-center gap-2 bg-theme-white text-theme-color border-2 border-theme-color px-6 py-3 rounded-lg hover:bg-theme-color hover:text-theme-white transition-colors duration-200 font-medium"
             >
               <FiMail className="w-4 h-4" />

@@ -4,13 +4,17 @@ import { formatCurrency } from "@/lib/currency";
 
 export async function generateReceiptPdf(
   order: OrderData,
-  user: UserData
+  user: UserData,
 ): Promise<Buffer> {
   let browser;
   try {
     browser = await puppeteer.launch({
       headless: true,
-      args: ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"],
+      args: [
+        "--no-sandbox",
+        "--disable-setuid-sandbox",
+        "--disable-dev-shm-usage",
+      ],
     });
 
     const page = await browser.newPage();
@@ -48,7 +52,10 @@ function generateReceiptHtml(order: OrderData, user: UserData): string {
     });
   };
 
-  const subtotal = order.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const subtotal = order.items.reduce(
+    (sum, item) => sum + item.price * item.quantity,
+    0,
+  );
   const deliveryFee = order.deliveryFee || 0;
   const discount = order.discount || 0;
   const grandTotal = subtotal + deliveryFee - discount;
@@ -375,14 +382,14 @@ function generateReceiptHtml(order: OrderData, user: UserData): string {
             <p><strong>Receipt #:</strong> RCP-${order.id.slice(-8).toUpperCase()}</p>
             <p><strong>Order ID:</strong> ${order.id}</p>
             <p><strong>Issue Date:</strong> ${formatDate(order.createdAt)}</p>
-            ${order.completedAt ? `<p><strong>Completed:</strong> ${formatDate(order.completedAt)}</p>` : ''}
+            ${order.completedAt ? `<p><strong>Completed:</strong> ${formatDate(order.completedAt)}</p>` : ""}
           </div>
           <div class="customer-info">
             <h4>Bill To</h4>
-            <p><strong>${user.profile?.firstName || ''} ${user.profile?.lastName || ''}</strong></p>
+            <p><strong>${user.profile?.firstName || ""} ${user.profile?.lastName || ""}</strong></p>
             <p>${user.email}</p>
-            ${user.profile?.phone ? `<p>${user.profile.phone}</p>` : ''}
-            ${order.orderAddress ? `<p>${order.orderAddress}</p>` : ''}
+            ${user.profile?.phone ? `<p>${user.profile.phone}</p>` : ""}
+            ${order.orderAddress ? `<p>${order.orderAddress}</p>` : ""}
           </div>
         </div>
 
@@ -405,20 +412,28 @@ function generateReceiptHtml(order: OrderData, user: UserData): string {
             </div>
             <div class="meta-item">
               <div class="meta-label">Payment Method</div>
-              <div class="meta-value">${order.paymentMethod?.toUpperCase() || 'N/A'}</div>
+              <div class="meta-value">${order.paymentMethod?.toUpperCase() || "N/A"}</div>
             </div>
-            ${order.confirmedAt ? `
+            ${
+              order.confirmedAt
+                ? `
             <div class="meta-item">
               <div class="meta-label">Confirmed</div>
               <div class="meta-value">${formatDate(order.confirmedAt)}</div>
             </div>
-            ` : ''}
-            ${order.readyAt ? `
+            `
+                : ""
+            }
+            ${
+              order.readyAt
+                ? `
             <div class="meta-item">
               <div class="meta-label">Ready</div>
               <div class="meta-value">${formatDate(order.readyAt)}</div>
             </div>
-            ` : ''}
+            `
+                : ""
+            }
           </div>
 
           <!-- Items Table -->
@@ -433,13 +448,15 @@ function generateReceiptHtml(order: OrderData, user: UserData): string {
               </tr>
             </thead>
             <tbody>
-              ${order.items.map(item => `
+              ${order.items
+                .map(
+                  (item) => `
                 <tr>
                   <td>
                     <div class="item-name">${item.title}</div>
-                    ${item.sku ? `<div class="item-sku">SKU: ${item.sku}</div>` : ''}
+                    ${item.sku ? `<div class="item-sku">SKU: ${item.sku}</div>` : ""}
                   </td>
-                  <td>${item.sku || ''}</td>
+                  <td>${item.sku || ""}</td>
                   <td style="text-align: center;">
                     <span class="item-quantity">${item.quantity}</span>
                   </td>
@@ -450,7 +467,9 @@ function generateReceiptHtml(order: OrderData, user: UserData): string {
                     <span class="item-total">${formatCurrency(item.price * item.quantity)}</span>
                   </td>
                 </tr>
-              `).join('')}
+              `,
+                )
+                .join("")}
             </tbody>
           </table>
 
@@ -460,18 +479,26 @@ function generateReceiptHtml(order: OrderData, user: UserData): string {
               <span class="totals-label">Subtotal</span>
               <span class="totals-value">${formatCurrency(subtotal)}</span>
             </div>
-            ${deliveryFee > 0 ? `
+            ${
+              deliveryFee > 0
+                ? `
             <div class="totals-row">
               <span class="totals-label">Delivery Fee</span>
               <span class="totals-value">${formatCurrency(deliveryFee)}</span>
             </div>
-            ` : ''}
-            ${discount > 0 ? `
+            `
+                : ""
+            }
+            ${
+              discount > 0
+                ? `
             <div class="totals-row">
               <span class="totals-label">Discount</span>
               <span class="totals-value">-${formatCurrency(discount)}</span>
             </div>
-            ` : ''}
+            `
+                : ""
+            }
             <div class="totals-row grand-total">
               <span class="totals-label">Grand Total</span>
               <span class="totals-value">${formatCurrency(grandTotal)}</span>
@@ -484,7 +511,7 @@ function generateReceiptHtml(order: OrderData, user: UserData): string {
             <div class="payment-details">
               <div class="payment-item">
                 <div class="payment-label">Method</div>
-                <div class="payment-value">${order.paymentMethod?.toUpperCase() || 'N/A'}</div>
+                <div class="payment-value">${order.paymentMethod?.toUpperCase() || "N/A"}</div>
               </div>
               <div class="payment-item">
                 <div class="payment-label">Status</div>
@@ -501,14 +528,18 @@ function generateReceiptHtml(order: OrderData, user: UserData): string {
             </div>
           </div>
 
-          ${order.notes ? `
+          ${
+            order.notes
+              ? `
           <div class="order-section">
             <h3 class="section-title">Order Notes</h3>
             <div style="background: #f9fafb; padding: 15px; border-radius: 8px; border: 1px solid #e5e7eb;">
               <p style="color: #374151; font-style: italic;">${order.notes}</p>
             </div>
           </div>
-          ` : ''}
+          `
+              : ""
+          }
         </div>
 
         <!-- Footer -->
@@ -516,7 +547,7 @@ function generateReceiptHtml(order: OrderData, user: UserData): string {
           <div class="footer-content">
             <div class="footer-section">
               <h5>Need Help?</h5>
-              <p>📧 support@awegift.com</p>
+              <p>📧 support@aweegift.com</p>
               <p>📱 +250 781 990 310</p>
               <p>🌐 www.awegift.com</p>
             </div>

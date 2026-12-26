@@ -183,9 +183,7 @@ export default function FAQClient() {
         <h2 className="text-2xl font-semibold text-theme-color mb-4">
           {storefront("stillHaveQuestions")}
         </h2>
-        <p className="text-light-text mb-6">
-          {storefront("faqContactIntro")}
-        </p>
+        <p className="text-light-text mb-6">{storefront("faqContactIntro")}</p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <Link
             href="/contact"
@@ -194,7 +192,7 @@ export default function FAQClient() {
             {storefront("contactSupport")}
           </Link>
           <a
-            href="mailto:support@awegift.com"
+            href="mailto:support@aweegift.com"
             className="inline-block bg-theme-white text-theme-color border-2 border-theme-color px-6 py-3 rounded-lg hover:bg-theme-color hover:text-theme-white transition-colors duration-200 font-medium"
           >
             {storefront("emailUs")}

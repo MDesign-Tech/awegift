@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import Container from "@/components/Container";
 import { useLocale, useTranslations } from "next-intl";
 import type { CategoryType } from "../../../../type";
 import { getLocalizedCategoryName } from "@/lib/category-localization";
@@ -21,7 +22,7 @@ export default function DynamicFeaturedCategoriesView({
 
   return (
     <section className="bg-gradient-to-b from-gray-50 to-white py-12 md:py-16 dark:from-gray-950 dark:to-gray-900">
-      <div className="container mx-auto px-4">
+      <Container>
         <div className="mb-8 flex flex-col gap-4 sm:mb-10 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0 text-center sm:text-left">
             <h2 className="mb-2 text-3xl font-bold text-gray-900 md:text-4xl dark:text-gray-100">
@@ -86,7 +87,7 @@ export default function DynamicFeaturedCategoriesView({
             {storefront("viewAllCategories")}
           </ViewAllButton>
         </div>
-      </div>
+      </Container>
     </section>
   );
 }

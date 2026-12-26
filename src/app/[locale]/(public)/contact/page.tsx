@@ -22,9 +22,7 @@ export default async function ContactPage() {
       <div className="max-w-6xl mx-auto">
         {/* Header Section */}
         <div className="text-center mb-12">
-          <h1 className="text-light-text text-lg">
-            {t("intro")}
-          </h1>
+          <h1 className="text-light-text text-lg">{t("intro")}</h1>
         </div>
 
         <div className="grid lg:grid-cols-2 gap-12">
@@ -45,10 +43,10 @@ export default async function ContactPage() {
                   <FiMapPin className="w-6 h-6 text-theme-color" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-gray-800 mb-1">{t("address")}</h3>
-                  <p className="text-light-text">
-                    {t("addressValue")}
-                  </p>
+                  <h3 className="font-semibold text-gray-800 mb-1">
+                    {t("address")}
+                  </h3>
+                  <p className="text-light-text">{t("addressValue")}</p>
                 </div>
               </div>
 
@@ -57,7 +55,9 @@ export default async function ContactPage() {
                   <FiPhone className="w-6 h-6 text-theme-color" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-gray-800 mb-1">{t("phone")}</h3>
+                  <h3 className="font-semibold text-gray-800 mb-1">
+                    {t("phone")}
+                  </h3>
                   <p className="text-light-text">+250 781 990 310</p>
                 </div>
               </div>
@@ -67,7 +67,9 @@ export default async function ContactPage() {
                   <FiMail className="w-6 h-6 text-theme-color" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-gray-800 mb-1">{t("email")}</h3>
+                  <h3 className="font-semibold text-gray-800 mb-1">
+                    {t("email")}
+                  </h3>
                   <p className="text-light-text">support@aweegift.com</p>
                 </div>
               </div>
@@ -115,7 +117,7 @@ export default async function ContactPage() {
               Call Us Now
             </a>
             <a
-              href="mailto:support@awegift.com"
+              href="mailto:support@aweegift.com"
               className="inline-flex items-center gap-2 bg-theme-white text-theme-color border-2 border-theme-color px-6 py-3 rounded-lg hover:bg-theme-color hover:text-theme-white transition-colors duration-200 font-medium"
             >
               <FiMail className="w-4 h-4" />

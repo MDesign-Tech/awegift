@@ -1,71 +1,86 @@
-import { EmailType, EmailPayload, OrderEmailData, QuotationEmailData, ProductLounchEmailData } from '@/../type';
-import { formatCurrency as formatCurrencyValue } from '@/lib/currency';
-import { SITE_URL } from '@/lib/seo';
+import {
+  EmailType,
+  EmailPayload,
+  OrderEmailData,
+  QuotationEmailData,
+  ProductLounchEmailData,
+} from "@/../type";
+import { formatCurrency as formatCurrencyValue } from "@/lib/currency";
+import { SITE_URL } from "@/lib/seo";
 
 /**
  * Email templates for different email types
  */
 export class EmailTemplates {
-  private static readonly BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || SITE_URL;
-  private static readonly COMPANY_NAME = 'Awegift';
-  private static readonly SUPPORT_EMAIL = 'support@awegift.com';
+  private static readonly BASE_URL =
+    process.env.NEXT_PUBLIC_API_BASE_URL || SITE_URL;
+  private static readonly COMPANY_NAME = "Awegift";
+  private static readonly SUPPORT_EMAIL = "support@aweegift.com";
 
   /**
    * Generate email template based on type and payload
    */
-  static generateTemplate(payload: EmailPayload): { subject: string; html: string; text: string } {
+  static generateTemplate(payload: EmailPayload): {
+    subject: string;
+    html: string;
+    text: string;
+  } {
     switch (payload.type) {
-      case 'WELCOME':
+      case "WELCOME":
         return this.generateWelcomeEmail(payload);
-      case 'EMAIL_VERIFICATION':
+      case "EMAIL_VERIFICATION":
         return this.generateEmailVerificationEmail(payload);
-      case 'PASSWORD_RESET':
+      case "PASSWORD_RESET":
         return this.generatePasswordResetEmail(payload);
-      case 'SECURITY_ALERT':
+      case "SECURITY_ALERT":
         return this.generateSecurityAlertEmail(payload);
-      case 'ORDER_CREATED':
+      case "ORDER_CREATED":
         return this.generateOrderCreatedEmail(payload);
-      case 'ORDER_CONFIRMED':
+      case "ORDER_CONFIRMED":
         return this.generateOrderConfirmationEmail(payload);
-      case 'ORDER_PAID':
+      case "ORDER_PAID":
         return this.generateOrderPaidEmail(payload);
-      case 'ORDER_READY':
+      case "ORDER_READY":
         return this.generateOrderReadyEmail(payload);
-      case 'ORDER_COMPLETED':
+      case "ORDER_COMPLETED":
         return this.generateOrderCompletedEmail(payload);
-      case 'ORDER_CANCELLED':
+      case "ORDER_CANCELLED":
         return this.generateOrderCancelledEmail(payload);
-      case 'ORDER_FAILED':
+      case "ORDER_FAILED":
         return this.generateOrderFailedEmail(payload);
-      case 'ORDER_REFUNDED':
+      case "ORDER_REFUNDED":
         return this.generateOrderRefundedEmail(payload);
-      case 'QUOTATION_RECEIVED':
+      case "QUOTATION_RECEIVED":
         return this.generateQuotationReceivedEmail(payload);
-      case 'QUOTATION_SENT':
+      case "QUOTATION_SENT":
         return this.generateQuotationSentEmail(payload);
-      case 'QUOTATION_ACCEPTED':
+      case "QUOTATION_ACCEPTED":
         return this.generateQuotationAcceptedEmail(payload);
-      case 'QUOTATION_REJECTED':
+      case "QUOTATION_REJECTED":
         return this.generateQuotationRejectedEmail(payload);
-      case 'NEW_PRODUCT_LAUNCH':
+      case "NEW_PRODUCT_LAUNCH":
         return this.generateNewProductLaunchEmail(payload);
-      case 'ADMIN_NEW_USER':
+      case "ADMIN_NEW_USER":
         return this.generateAdminNewUserEmail(payload);
-      case 'ADMIN_NEW_ORDER':
+      case "ADMIN_NEW_ORDER":
         return this.generateAdminNewOrderEmail(payload);
-      case 'ADMIN_NEW_QUOTATION':
+      case "ADMIN_NEW_QUOTATION":
         return this.generateAdminNewQuotationEmail(payload);
-      case 'CONTACT_MESSAGE':
+      case "CONTACT_MESSAGE":
         return this.generateContactMessageEmail(payload);
-      case 'CONTACT_REPLY':
+      case "CONTACT_REPLY":
         return this.generateContactReplyEmail(payload);
       default:
         throw new Error(`Unknown email type: ${payload.type}`);
     }
   }
 
-  private static generateWelcomeEmail(payload: EmailPayload): { subject: string; html: string; text: string } {
-    const name = payload.name || 'Customer';
+  private static generateWelcomeEmail(payload: EmailPayload): {
+    subject: string;
+    html: string;
+    text: string;
+  } {
+    const name = payload.name || "Customer";
     const subject = `Welcome to ${this.COMPANY_NAME}, ${name}!`;
 
     const html = `
@@ -131,41 +146,114 @@ The ${this.COMPANY_NAME} Team
   }
 
   private static escapeContactHtml(value: string) {
-    return value.replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[character] || character));
+    return value.replace(
+      /[&<>"']/g,
+      (character) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        })[character] || character,
+    );
   }
 
-  private static generateContactMessageEmail(payload: EmailPayload): { subject: string; html: string; text: string } {
+  private static generateContactMessageEmail(payload: EmailPayload): {
+    subject: string;
+    html: string;
+    text: string;
+  } {
     const contact = payload.contactMessage!;
     const safeName = this.escapeContactHtml(contact.name);
     const safeEmail = this.escapeContactHtml(contact.email);
     const safePhone = this.escapeContactHtml(contact.phone || "Not provided");
     const safeSubject = this.escapeContactHtml(contact.subject);
-    const safeMessage = this.escapeContactHtml(contact.message).replace(/\n/g, "<br>");
-    const messageId = this.escapeContactHtml(contact.messageId || "Unavailable");
-    const submittedAt = this.escapeContactHtml(contact.submittedAt || "Unavailable");
+    const safeMessage = this.escapeContactHtml(contact.message).replace(
+      /\n/g,
+      "<br>",
+    );
+    const messageId = this.escapeContactHtml(
+      contact.messageId || "Unavailable",
+    );
+    const submittedAt = this.escapeContactHtml(
+      contact.submittedAt || "Unavailable",
+    );
     return {
       subject: "New Contact Message – AweGift",
-      html: "<h2>New contact message</h2><p><strong>Message ID:</strong> " + messageId + "</p><p><strong>Submitted:</strong> " + submittedAt + "</p><p><strong>Customer:</strong> " + safeName + "</p><p><strong>Email:</strong> " + safeEmail + "</p><p><strong>Phone:</strong> " + safePhone + "</p><p><strong>Subject:</strong> " + safeSubject + "</p><p><strong>Message:</strong><br>" + safeMessage + "</p>",
-      text: "New Contact Message – AweGift\n\nMessage ID: " + messageId + "\nSubmitted: " + submittedAt + "\nCustomer: " + contact.name + "\nEmail: " + contact.email + "\nPhone: " + (contact.phone || "Not provided") + "\nSubject: " + contact.subject + "\n\n" + contact.message,
+      html:
+        "<h2>New contact message</h2><p><strong>Message ID:</strong> " +
+        messageId +
+        "</p><p><strong>Submitted:</strong> " +
+        submittedAt +
+        "</p><p><strong>Customer:</strong> " +
+        safeName +
+        "</p><p><strong>Email:</strong> " +
+        safeEmail +
+        "</p><p><strong>Phone:</strong> " +
+        safePhone +
+        "</p><p><strong>Subject:</strong> " +
+        safeSubject +
+        "</p><p><strong>Message:</strong><br>" +
+        safeMessage +
+        "</p>",
+      text:
+        "New Contact Message – AweGift\n\nMessage ID: " +
+        messageId +
+        "\nSubmitted: " +
+        submittedAt +
+        "\nCustomer: " +
+        contact.name +
+        "\nEmail: " +
+        contact.email +
+        "\nPhone: " +
+        (contact.phone || "Not provided") +
+        "\nSubject: " +
+        contact.subject +
+        "\n\n" +
+        contact.message,
     };
   }
 
-  private static generateContactReplyEmail(payload: EmailPayload): { subject: string; html: string; text: string } {
+  private static generateContactReplyEmail(payload: EmailPayload): {
+    subject: string;
+    html: string;
+    text: string;
+  } {
     const reply = payload.contactReply!;
     const safeName = this.escapeContactHtml(reply.name);
-    const safeMessage = this.escapeContactHtml(reply.message).replace(/\n/g, "<br>");
+    const safeMessage = this.escapeContactHtml(reply.message).replace(
+      /\n/g,
+      "<br>",
+    );
     return {
       subject: reply.subject,
-      html: "<p>Hello " + safeName + ",</p><p>" + safeMessage + "</p><p>Regards,<br>AweGift Support</p><p style=\"color:#777;font-size:12px\">Regarding message " + this.escapeContactHtml(reply.messageId) + "</p>",
-      text: "Hello " + reply.name + ",\n\n" + reply.message + "\n\nRegards,\nAweGift Support\n\nRegarding message " + reply.messageId,
+      html:
+        "<p>Hello " +
+        safeName +
+        ",</p><p>" +
+        safeMessage +
+        '</p><p>Regards,<br>AweGift Support</p><p style="color:#777;font-size:12px">Regarding message ' +
+        this.escapeContactHtml(reply.messageId) +
+        "</p>",
+      text:
+        "Hello " +
+        reply.name +
+        ",\n\n" +
+        reply.message +
+        "\n\nRegards,\nAweGift Support\n\nRegarding message " +
+        reply.messageId,
     };
   }
 
-  private static generateAdminNewUserEmail(payload: EmailPayload): { subject: string; html: string; text: string } {
-    const name = payload.name || 'Admin';
+  private static generateAdminNewUserEmail(payload: EmailPayload): {
+    subject: string;
+    html: string;
+    text: string;
+  } {
+    const name = payload.name || "Admin";
     const subject = `New User Registered - ${this.COMPANY_NAME}`;
-    const html =
-      `<!DOCTYPE html>
+    const html = `<!DOCTYPE html>
       <html>
       <head>
         <meta charset="utf-8">
@@ -212,10 +300,16 @@ The ${this.COMPANY_NAME} Team
     return { subject, html, text };
   }
 
-  private static generateEmailVerificationEmail(payload: EmailPayload): { subject: string; html: string; text: string } {
-    const name = payload.name || 'User';
-    const verificationLink = payload.verificationUrl || `${this.BASE_URL}/auth/verify-email?token=some-token`;
-    const otp = payload.otp || '000000';
+  private static generateEmailVerificationEmail(payload: EmailPayload): {
+    subject: string;
+    html: string;
+    text: string;
+  } {
+    const name = payload.name || "User";
+    const verificationLink =
+      payload.verificationUrl ||
+      `${this.BASE_URL}/auth/verify-email?token=some-token`;
+    const otp = payload.otp || "000000";
     const subject = `Verify your email address - ${this.COMPANY_NAME}`;
 
     const html = `
@@ -294,10 +388,15 @@ The ${this.COMPANY_NAME} Team
     return { subject, html, text };
   }
 
-
-  private static generatePasswordResetEmail(payload: EmailPayload): { subject: string; html: string; text: string } {
-    const name = payload.name || 'User';
-    const resetLink = payload.resetUrl || `${this.BASE_URL}/auth/reset-password?token=some-token`;
+  private static generatePasswordResetEmail(payload: EmailPayload): {
+    subject: string;
+    html: string;
+    text: string;
+  } {
+    const name = payload.name || "User";
+    const resetLink =
+      payload.resetUrl ||
+      `${this.BASE_URL}/auth/reset-password?token=some-token`;
     const subject = `Reset your password - ${this.COMPANY_NAME}`;
 
     const html = `
@@ -362,8 +461,12 @@ The ${this.COMPANY_NAME} Team
     return { subject, html, text };
   }
 
-  private static generateSecurityAlertEmail(payload: EmailPayload): { subject: string; html: string; text: string } {
-    const name = payload.name || 'User';
+  private static generateSecurityAlertEmail(payload: EmailPayload): {
+    subject: string;
+    html: string;
+    text: string;
+  } {
+    const name = payload.name || "User";
     const subject = `Security Alert - ${this.COMPANY_NAME}`;
 
     const html = `
@@ -439,10 +542,14 @@ The ${this.COMPANY_NAME} Team
     return { subject, html, text };
   }
 
-  private static generateOrderCreatedEmail(payload: EmailPayload): { subject: string; html: string; text: string } {
+  private static generateOrderCreatedEmail(payload: EmailPayload): {
+    subject: string;
+    html: string;
+    text: string;
+  } {
     const order = payload.order;
     if (!order) {
-      throw new Error('Order data is required for order confirmation email');
+      throw new Error("Order data is required for order confirmation email");
     }
 
     const subject = `Order Placed - Order #${order.orderId}`;
@@ -479,12 +586,16 @@ The ${this.COMPANY_NAME} Team
             <div class="order-details">
               <h3>Order Summary</h3>
               <div class="item-list">
-                ${order.items.map(item => `
+                ${order.items
+                  .map(
+                    (item) => `
                   <div class="item">
                     <span>${item.name} x ${item.quantity}</span>
                     <span>${this.formatCurrency(item.price * item.quantity, order.currency)}</span>
                   </div>
-                `).join('')}
+                `,
+                  )
+                  .join("")}
               </div>
               <div style="border-top: 2px solid #007bff; padding-top: 10px;">
                 <div style="display: flex; justify-content: space-between;">
@@ -505,15 +616,23 @@ The ${this.COMPANY_NAME} Team
               </div>
             </div>
 
-            ${order.deliveryAddress ? `
+            ${
+              order.deliveryAddress
+                ? `
               <h3>Delivery Information</h3>
               <p>${order.deliveryAddress}</p>
-            ` : ''}
+            `
+                : ""
+            }
 
-            ${order.estimatedDelivery ? `
+            ${
+              order.estimatedDelivery
+                ? `
               <h3>Estimated Delivery</h3>
               <p>${order.estimatedDelivery}</p>
-            ` : ''}
+            `
+                : ""
+            }
           </div>
           <div class="footer">
             <p>Track your order in your account dashboard or contact us if you have any questions.</p>
@@ -530,15 +649,15 @@ Order Confirmation - Order #${order.orderId}
 Thank you for your order! We've received your purchase and it's being processed.
 
 Order Summary:
-${order.items.map(item => `- ${item.name} x ${item.quantity}: ${this.formatCurrency(item.price * item.quantity, order.currency)}`).join('\n')}
+${order.items.map((item) => `- ${item.name} x ${item.quantity}: ${this.formatCurrency(item.price * item.quantity, order.currency)}`).join("\n")}
 
 Subtotal: ${this.formatCurrency(order.subtotal, order.currency)}
 Delivery Fee: ${this.formatCurrency(order.deliveryFee, order.currency)}
 Tax: ${this.formatCurrency(0, order.currency)}
 Total: ${totalFormatted}
 
-${order.deliveryAddress ? `Delivery Address: ${order.deliveryAddress}\n` : ''}
-${order.estimatedDelivery ? `Estimated Delivery: ${order.estimatedDelivery}\n` : ''}
+${order.deliveryAddress ? `Delivery Address: ${order.deliveryAddress}\n` : ""}
+${order.estimatedDelivery ? `Estimated Delivery: ${order.estimatedDelivery}\n` : ""}
 
 Track your order in your account dashboard or contact us if you have any questions.
 
@@ -549,10 +668,14 @@ The ${this.COMPANY_NAME} Team
     return { subject, html, text };
   }
 
-  private static generateOrderPaidEmail(payload: EmailPayload): { subject: string; html: string; text: string } {
+  private static generateOrderPaidEmail(payload: EmailPayload): {
+    subject: string;
+    html: string;
+    text: string;
+  } {
     const order = payload.order;
     if (!order) {
-      throw new Error('Order data is required for order paid email');
+      throw new Error("Order data is required for order paid email");
     }
 
     const subject = `Payment Confirmed - Order #${order.orderId}`;
@@ -589,12 +712,16 @@ The ${this.COMPANY_NAME} Team
             <div class="order-details">
               <h3>Order Summary</h3>
               <div class="item-list">
-                ${order.items.map(item => `
+                ${order.items
+                  .map(
+                    (item) => `
                   <div class="item">
                     <span>${item.name} x ${item.quantity}</span>
                     <span>${this.formatCurrency(item.price * item.quantity, order.currency)}</span>
                   </div>
-                `).join('')}
+                `,
+                  )
+                  .join("")}
               </div>
               <div style="border-top: 2px solid #28a745; padding-top: 10px;">
                 <div style="display: flex; justify-content: space-between;">
@@ -615,15 +742,23 @@ The ${this.COMPANY_NAME} Team
               </div>
             </div>
 
-            ${order.deliveryAddress ? `
+            ${
+              order.deliveryAddress
+                ? `
               <h3>Delivery Information</h3>
               <p>${order.deliveryAddress}</p>
-            ` : ''}
+            `
+                : ""
+            }
 
-            ${order.estimatedDelivery ? `
+            ${
+              order.estimatedDelivery
+                ? `
               <h3>Estimated Delivery</h3>
               <p>${order.estimatedDelivery}</p>
-            ` : ''}
+            `
+                : ""
+            }
           </div>
           <div class="footer">
             <p>You will receive updates as your order progresses. Track your order in your account dashboard.</p>
@@ -640,15 +775,15 @@ Payment Confirmed - Order #${order.orderId}
 Great news! Your payment has been successfully processed.
 
 Order Summary:
-${order.items.map(item => `- ${item.name} x ${item.quantity}: ${this.formatCurrency(item.price * item.quantity, order.currency)}`).join('\n')}
+${order.items.map((item) => `- ${item.name} x ${item.quantity}: ${this.formatCurrency(item.price * item.quantity, order.currency)}`).join("\n")}
 
 Subtotal: ${this.formatCurrency(order.subtotal, order.currency)}
 Delivery Fee: ${this.formatCurrency(order.deliveryFee, order.currency)}
 Tax: ${this.formatCurrency(0, order.currency)}
 Total: ${totalFormatted}
 
-${order.deliveryAddress ? `Delivery Address: ${order.deliveryAddress}\n` : ''}
-${order.estimatedDelivery ? `Estimated Delivery: ${order.estimatedDelivery}\n` : ''}
+${order.deliveryAddress ? `Delivery Address: ${order.deliveryAddress}\n` : ""}
+${order.estimatedDelivery ? `Estimated Delivery: ${order.estimatedDelivery}\n` : ""}
 
 You will receive updates as your order progresses. Track your order in your account dashboard.
 
@@ -659,10 +794,14 @@ The ${this.COMPANY_NAME} Team
     return { subject, html, text };
   }
 
-  private static generateOrderReadyEmail(payload: EmailPayload): { subject: string; html: string; text: string } {
+  private static generateOrderReadyEmail(payload: EmailPayload): {
+    subject: string;
+    html: string;
+    text: string;
+  } {
     const order = payload.order;
     if (!order) {
-      throw new Error('Order data is required for order ready email');
+      throw new Error("Order data is required for order ready email");
     }
 
     const subject = `Your Order is Ready - Order #${order.orderId}`;
@@ -717,10 +856,14 @@ The ${this.COMPANY_NAME} Team
     return { subject, html, text };
   }
 
-  private static generateOrderCompletedEmail(payload: EmailPayload): { subject: string; html: string; text: string } {
+  private static generateOrderCompletedEmail(payload: EmailPayload): {
+    subject: string;
+    html: string;
+    text: string;
+  } {
     const order = payload.order;
     if (!order) {
-      throw new Error('Order data is required for order completed email');
+      throw new Error("Order data is required for order completed email");
     }
 
     const subject = `Order Completed - Order #${order.orderId}`;
@@ -775,10 +918,14 @@ The ${this.COMPANY_NAME} Team
     return { subject, html, text };
   }
 
-  private static generateOrderCancelledEmail(payload: EmailPayload): { subject: string; html: string; text: string } {
+  private static generateOrderCancelledEmail(payload: EmailPayload): {
+    subject: string;
+    html: string;
+    text: string;
+  } {
     const order = payload.order;
     if (!order) {
-      throw new Error('Order data is required for order cancelled email');
+      throw new Error("Order data is required for order cancelled email");
     }
 
     const subject = `Order Cancelled - Order #${order.orderId}`;
@@ -833,10 +980,14 @@ The ${this.COMPANY_NAME} Team
     return { subject, html, text };
   }
 
-  private static generateOrderFailedEmail(payload: EmailPayload): { subject: string; html: string; text: string } {
+  private static generateOrderFailedEmail(payload: EmailPayload): {
+    subject: string;
+    html: string;
+    text: string;
+  } {
     const order = payload.order;
     if (!order) {
-      throw new Error('Order data is required for order failed email');
+      throw new Error("Order data is required for order failed email");
     }
 
     const subject = `Payment Failed - Order #${order.orderId}`;
@@ -895,10 +1046,14 @@ The ${this.COMPANY_NAME} Team
     return { subject, html, text };
   }
 
-  private static generateOrderRefundedEmail(payload: EmailPayload): { subject: string; html: string; text: string } {
+  private static generateOrderRefundedEmail(payload: EmailPayload): {
+    subject: string;
+    html: string;
+    text: string;
+  } {
     const order = payload.order;
     if (!order) {
-      throw new Error('Order data is required for order refunded email');
+      throw new Error("Order data is required for order refunded email");
     }
 
     const subject = `Refund Processed - Order #${order.orderId}`;
@@ -958,10 +1113,14 @@ The ${this.COMPANY_NAME} Team
     return { subject, html, text };
   }
 
-  private static generateOrderConfirmationEmail(payload: EmailPayload): { subject: string; html: string; text: string } {
+  private static generateOrderConfirmationEmail(payload: EmailPayload): {
+    subject: string;
+    html: string;
+    text: string;
+  } {
     const order = payload.order;
     if (!order) {
-      throw new Error('Order data is required for order confirmation email');
+      throw new Error("Order data is required for order confirmation email");
     }
 
     const subject = `Order Confirmed - Order #${order.orderId}`;
@@ -998,12 +1157,16 @@ The ${this.COMPANY_NAME} Team
             <div class="order-details">
               <h3>Order Summary</h3>
               <div class="item-list">
-                ${order.items.map(item => `
+                ${order.items
+                  .map(
+                    (item) => `
                   <div class="item">
                     <span>${item.name} x ${item.quantity}</span>
                     <span>${this.formatCurrency(item.price * item.quantity, order.currency)}</span>
                   </div>
-                `).join('')}
+                `,
+                  )
+                  .join("")}
               </div>
               <div style="border-top: 2px solid #28a745; padding-top: 10px;">
                 <div style="display: flex; justify-content: space-between;">
@@ -1024,15 +1187,23 @@ The ${this.COMPANY_NAME} Team
               </div>
             </div>
 
-            ${order.deliveryAddress ? `
+            ${
+              order.deliveryAddress
+                ? `
               <h3>Delivery Information</h3>
               <p>${order.deliveryAddress}</p>
-            ` : ''}
+            `
+                : ""
+            }
 
-            ${order.estimatedDelivery ? `
+            ${
+              order.estimatedDelivery
+                ? `
               <h3>Estimated Delivery</h3>
               <p>${order.estimatedDelivery}</p>
-            ` : ''}
+            `
+                : ""
+            }
           </div>
           <div class="footer">
             <p>You will receive updates as your order progresses. Track your order in your account dashboard.</p>
@@ -1049,15 +1220,15 @@ Order Confirmed - Order #${order.orderId}
 Great news! Your order has been confirmed by our team and is now being processed.
 
 Order Summary:
-${order.items.map(item => `- ${item.name} x ${item.quantity}: ${this.formatCurrency(item.price * item.quantity, order.currency)}`).join('\n')}
+${order.items.map((item) => `- ${item.name} x ${item.quantity}: ${this.formatCurrency(item.price * item.quantity, order.currency)}`).join("\n")}
 
 Subtotal: ${this.formatCurrency(order.subtotal, order.currency)}
 Delivery Fee: ${this.formatCurrency(order.deliveryFee, order.currency)}
 Tax: ${this.formatCurrency(0, order.currency)}
 Total: ${totalFormatted}
 
-${order.deliveryAddress ? `Delivery Address: ${order.deliveryAddress}\n` : ''}
-${order.estimatedDelivery ? `Estimated Delivery: ${order.estimatedDelivery}\n` : ''}
+${order.deliveryAddress ? `Delivery Address: ${order.deliveryAddress}\n` : ""}
+${order.estimatedDelivery ? `Estimated Delivery: ${order.estimatedDelivery}\n` : ""}
 
 You will receive updates as your order progresses. Track your order in your account dashboard.
 
@@ -1068,10 +1239,14 @@ The ${this.COMPANY_NAME} Team
     return { subject, html, text };
   }
 
-  private static generateAdminOrderAlertEmail(payload: EmailPayload): { subject: string; html: string; text: string } {
+  private static generateAdminOrderAlertEmail(payload: EmailPayload): {
+    subject: string;
+    html: string;
+    text: string;
+  } {
     const order = payload.order;
     if (!order) {
-      throw new Error('Order data is required for admin order alert email');
+      throw new Error("Order data is required for admin order alert email");
     }
 
     const subject = `New Order Alert - Order #${order.orderId}`;
@@ -1107,12 +1282,16 @@ The ${this.COMPANY_NAME} Team
             <div class="order-details">
               <h3>Order Details</h3>
               <div class="item-list">
-                ${order.items.map(item => `
+                ${order.items
+                  .map(
+                    (item) => `
                   <div class="item">
                     <span>${item.name} x ${item.quantity}</span>
                     <span>${this.formatCurrency(item.price * item.quantity, order.currency)}</span>
                   </div>
-                `).join('')}
+                `,
+                  )
+                  .join("")}
               </div>
               <div style="border-top: 2px solid #dc3545; padding-top: 10px;">
                 <div style="display: flex; justify-content: space-between;">
@@ -1144,7 +1323,7 @@ The ${this.COMPANY_NAME} Team
 A new order has been placed and requires your attention.
 
 Order Details:
-${order.items.map(item => `- ${item.name} x ${item.quantity}: ${this.formatCurrency(item.price * item.quantity, order.currency)}`).join('\n')}
+${order.items.map((item) => `- ${item.name} x ${item.quantity}: ${this.formatCurrency(item.price * item.quantity, order.currency)}`).join("\n")}
 
 Subtotal: ${this.formatCurrency(order.subtotal, order.currency)}
 Delivery Fee: ${this.formatCurrency(order.deliveryFee, order.currency)}
@@ -1157,14 +1336,23 @@ Please review this order in your admin dashboard.
     return { subject, html, text };
   }
 
-  private static generateQuotationSentEmail(payload: EmailPayload): { subject: string; html: string; text: string } {
+  private static generateQuotationSentEmail(payload: EmailPayload): {
+    subject: string;
+    html: string;
+    text: string;
+  } {
     const quotation = payload.quotation;
     if (!quotation) {
-      throw new Error('Quotation data is required for quotation response email');
+      throw new Error(
+        "Quotation data is required for quotation response email",
+      );
     }
 
     const subject = `Quotation Response - Quotation #${quotation.quotationId}`;
-    const totalFormatted = this.formatCurrency(quotation.total, quotation.currency);
+    const totalFormatted = this.formatCurrency(
+      quotation.total,
+      quotation.currency,
+    );
 
     const html = `
       <!DOCTYPE html>
@@ -1196,12 +1384,16 @@ Please review this order in your admin dashboard.
             <div class="quote-details">
               <h3>Quote Summary</h3>
               <div class="item-list">
-                ${quotation.items.map(item => `
+                ${quotation.items
+                  .map(
+                    (item) => `
                   <div class="item">
                     <span>${item.name} x ${item.quantity}</span>
                     <span>${this.formatCurrency(item.price * item.quantity, quotation.currency)}</span>
                   </div>
-                `).join('')}
+                `,
+                  )
+                  .join("")}
               </div>
               <div style="border-top: 2px solid #28a745; padding-top: 10px;">
                 <div style="display: flex; justify-content: space-between;">
@@ -1212,8 +1404,8 @@ Please review this order in your admin dashboard.
                   Total: ${totalFormatted}
                 </div>
               </div>
-              ${quotation.validityPeriod ? `<p><strong>Validity Period:</strong> ${quotation.validityPeriod}</p>` : ''}
-              ${quotation.contactInfo ? `<p><strong>Contact Information:</strong> ${quotation.contactInfo}</p>` : ''}
+              ${quotation.validityPeriod ? `<p><strong>Validity Period:</strong> ${quotation.validityPeriod}</p>` : ""}
+              ${quotation.contactInfo ? `<p><strong>Contact Information:</strong> ${quotation.contactInfo}</p>` : ""}
             </div>
           </div>
         </div>
@@ -1227,13 +1419,13 @@ Quotation Response - Quotation #${quotation.quotationId}
 Thank you for your . Here's our response to your quotation request:
 
 Quotation Summary:
-${quotation.items.map(item => `- ${item.name} x ${item.quantity}: ${this.formatCurrency(item.price * item.quantity, quotation.currency)}`).join('\n')}
+${quotation.items.map((item) => `- ${item.name} x ${item.quantity}: ${this.formatCurrency(item.price * item.quantity, quotation.currency)}`).join("\n")}
 
 Subtotal: ${this.formatCurrency(quotation.subtotal, quotation.currency)}
 Total: ${totalFormatted}
 
-${quotation.validityPeriod ? `Validity Period: ${quotation.validityPeriod}\n` : ''}
-${quotation.contactInfo ? `Contact Information: ${quotation.contactInfo}\n` : ''}
+${quotation.validityPeriod ? `Validity Period: ${quotation.validityPeriod}\n` : ""}
+${quotation.contactInfo ? `Contact Information: ${quotation.contactInfo}\n` : ""}
 
 Please contact us if you have any questions or would like to proceed with this quote.
     `;
@@ -1241,10 +1433,16 @@ Please contact us if you have any questions or would like to proceed with this q
     return { subject, html, text };
   }
 
-  private static generateQuotationAcceptedEmail(payload: EmailPayload): { subject: string; html: string; text: string } {
+  private static generateQuotationAcceptedEmail(payload: EmailPayload): {
+    subject: string;
+    html: string;
+    text: string;
+  } {
     const quotation = payload.quotation;
     if (!quotation) {
-      throw new Error('Quotation data is required for quotation accepted email');
+      throw new Error(
+        "Quotation data is required for quotation accepted email",
+      );
     }
 
     const subject = `Quotation Accepted - Quotation #${quotation.quotationId}`;
@@ -1299,10 +1497,16 @@ The ${this.COMPANY_NAME} Team
     return { subject, html, text };
   }
 
-  private static generateQuotationRejectedEmail(payload: EmailPayload): { subject: string; html: string; text: string } {
+  private static generateQuotationRejectedEmail(payload: EmailPayload): {
+    subject: string;
+    html: string;
+    text: string;
+  } {
     const quotation = payload.quotation;
     if (!quotation) {
-      throw new Error('Quotation data is required for quotation rejected email');
+      throw new Error(
+        "Quotation data is required for quotation rejected email",
+      );
     }
 
     const subject = `Quotation Update - Quotation #${quotation.quotationId}`;
@@ -1357,14 +1561,23 @@ The ${this.COMPANY_NAME} Team
     return { subject, html, text };
   }
 
-  private static generateNewProductLaunchEmail(payload: EmailPayload): { subject: string; html: string; text: string } {
+  private static generateNewProductLaunchEmail(payload: EmailPayload): {
+    subject: string;
+    html: string;
+    text: string;
+  } {
     const productLaunch = payload.productLaunchInfo;
     if (!productLaunch) {
-      throw new Error('Product launch data is required for new product launch email');
+      throw new Error(
+        "Product launch data is required for new product launch email",
+      );
     }
 
     const subject = `New Product Launch: ${productLaunch.productName}`;
-    const priceFormatted = this.formatCurrency(productLaunch.price, productLaunch.currency);
+    const priceFormatted = this.formatCurrency(
+      productLaunch.price,
+      productLaunch.currency,
+    );
 
     const html = `
       <!DOCTYPE html>
@@ -1392,11 +1605,15 @@ The ${this.COMPANY_NAME} Team
           </div>
           <div class="content">
             <h2 style="text-align: center;">${productLaunch.productName}</h2>
-            ${productLaunch.image ? `
+            ${
+              productLaunch.image
+                ? `
               <div class="product-image">
                 <img src="${productLaunch.image}" alt="${productLaunch.productName}" />
               </div>
-            ` : ''}
+            `
+                : ""
+            }
             <p>${productLaunch.description}</p>
             <div class="price">${priceFormatted}</div>
             <p style="text-align: center;">
@@ -1430,10 +1647,14 @@ The ${this.COMPANY_NAME} Team
     return { subject, html, text };
   }
 
-  private static generateAdminNewOrderEmail(payload: EmailPayload): { subject: string; html: string; text: string } {
+  private static generateAdminNewOrderEmail(payload: EmailPayload): {
+    subject: string;
+    html: string;
+    text: string;
+  } {
     const order = payload.order;
     if (!order) {
-      throw new Error('Order data is required for admin new order email');
+      throw new Error("Order data is required for admin new order email");
     }
 
     const subject = `New Order Alert - Order #${order.orderId}`;
@@ -1469,12 +1690,16 @@ The ${this.COMPANY_NAME} Team
             <div class="order-details">
               <h3>Order Details</h3>
               <div class="item-list">
-                ${order.items.map(item => `
+                ${order.items
+                  .map(
+                    (item) => `
                   <div class="item">
                     <span>${item.name} x ${item.quantity}</span>
                     <span>${this.formatCurrency(item.price * item.quantity, order.currency)}</span>
                   </div>
-                `).join('')}
+                `,
+                  )
+                  .join("")}
               </div>
               <div style="border-top: 2px solid #dc3545; padding-top: 10px;">
                 <div style="display: flex; justify-content: space-between;">
@@ -1506,7 +1731,7 @@ The ${this.COMPANY_NAME} Team
 A new order has been placed and requires your attention.
 
 Order Details:
-${order.items.map(item => `- ${item.name} x ${item.quantity}: ${this.formatCurrency(item.price * item.quantity, order.currency)}`).join('\n')}
+${order.items.map((item) => `- ${item.name} x ${item.quantity}: ${this.formatCurrency(item.price * item.quantity, order.currency)}`).join("\n")}
 
 Subtotal: ${this.formatCurrency(order.subtotal, order.currency)}
 Delivery Fee: ${this.formatCurrency(order.deliveryFee, order.currency)}
@@ -1519,14 +1744,23 @@ Please review this order in your admin dashboard.
     return { subject, html, text };
   }
 
-  private static generateAdminNewQuotationEmail(payload: EmailPayload): { subject: string; html: string; text: string } {
+  private static generateAdminNewQuotationEmail(payload: EmailPayload): {
+    subject: string;
+    html: string;
+    text: string;
+  } {
     const quotation = payload.quotation;
     if (!quotation) {
-      throw new Error('Quotation data is required for admin new quotation email');
+      throw new Error(
+        "Quotation data is required for admin new quotation email",
+      );
     }
 
     const subject = `New Quotation Request - Quotation #${quotation.quotationId}`;
-    const totalFormatted = this.formatCurrency(quotation.total, quotation.currency);
+    const totalFormatted = this.formatCurrency(
+      quotation.total,
+      quotation.currency,
+    );
 
     const html = `
       <!DOCTYPE html>
@@ -1558,12 +1792,16 @@ Please review this order in your admin dashboard.
             <div class="quote-details">
               <h3>Quotation Details</h3>
               <div class="item-list">
-                ${quotation.items.map(item => `
+                ${quotation.items
+                  .map(
+                    (item) => `
                   <div class="item">
                     <span>${item.name} x ${item.quantity}</span>
                     <span>${this.formatCurrency(item.price * item.quantity, quotation.currency)}</span>
                   </div>
-                `).join('')}
+                `,
+                  )
+                  .join("")}
               </div>
               <div style="border-top: 2px solid #6f42c1; padding-top: 10px;">
                 <div style="display: flex; justify-content: space-between;">
@@ -1574,7 +1812,7 @@ Please review this order in your admin dashboard.
                   Total: ${totalFormatted}
                 </div>
               </div>
-              ${quotation.validityPeriod ? `<p><strong>Requested Validity Period:</strong> ${quotation.validityPeriod}</p>` : ''}
+              ${quotation.validityPeriod ? `<p><strong>Requested Validity Period:</strong> ${quotation.validityPeriod}</p>` : ""}
             </div>
           </div>
         </div>
@@ -1588,12 +1826,12 @@ Please review this order in your admin dashboard.
 A new quotation request has been submitted and requires your attention.
 
 Quotation Details:
-${quotation.items.map(item => `- ${item.name} x ${item.quantity}: ${this.formatCurrency(item.price * item.quantity, quotation.currency)}`).join('\n')}
+${quotation.items.map((item) => `- ${item.name} x ${item.quantity}: ${this.formatCurrency(item.price * item.quantity, quotation.currency)}`).join("\n")}
 
 Subtotal: ${this.formatCurrency(quotation.subtotal, quotation.currency)}
 Total: ${totalFormatted}
 
-${quotation.validityPeriod ? `Requested Validity Period: ${quotation.validityPeriod}\n` : ''}
+${quotation.validityPeriod ? `Requested Validity Period: ${quotation.validityPeriod}\n` : ""}
 
 Please review this quotation request in your admin dashboard.
     `;
@@ -1601,15 +1839,23 @@ Please review this quotation request in your admin dashboard.
     return { subject, html, text };
   }
 
-
-  private static generateQuotationReceivedEmail(payload: EmailPayload): { subject: string; html: string; text: string } {
+  private static generateQuotationReceivedEmail(payload: EmailPayload): {
+    subject: string;
+    html: string;
+    text: string;
+  } {
     const quotation = payload.quotation;
     if (!quotation) {
-      throw new Error('Quotation data is required for quotation received email');
+      throw new Error(
+        "Quotation data is required for quotation received email",
+      );
     }
 
     const subject = `New Quotation Request - Quotation #${quotation.quotationId}`;
-    const totalFormatted = this.formatCurrency(quotation.total, quotation.currency);
+    const totalFormatted = this.formatCurrency(
+      quotation.total,
+      quotation.currency,
+    );
 
     const html = `
       <!DOCTYPE html>
@@ -1641,12 +1887,16 @@ Please review this quotation request in your admin dashboard.
             <div class="quote-details">
               <h3>Quotation Details</h3>
               <div class="item-list">
-                ${quotation.items.map(item => `
+                ${quotation.items
+                  .map(
+                    (item) => `
                   <div class="item">
                     <span>${item.name} x ${item.quantity}</span>
                     <span>${this.formatCurrency(item.price * item.quantity, quotation.currency)}</span>
                   </div>
-                `).join('')}
+                `,
+                  )
+                  .join("")}
               </div>
               <div style="border-top: 2px solid #6f42c1; padding-top: 10px;">
                 <div style="display: flex; justify-content: space-between;">
@@ -1657,7 +1907,7 @@ Please review this quotation request in your admin dashboard.
                   Total: ${totalFormatted}
                 </div>
               </div>
-              ${quotation.validityPeriod ? `<p><strong>Requested Validity Period:</strong> ${quotation.validityPeriod}</p>` : ''}
+              ${quotation.validityPeriod ? `<p><strong>Requested Validity Period:</strong> ${quotation.validityPeriod}</p>` : ""}
             </div>
           </div>
         </div>
@@ -1671,12 +1921,12 @@ Please review this quotation request in your admin dashboard.
 A new quotation request has been submitted and requires your attention.
 
 Quotation Details:
-${quotation.items.map(item => `- ${item.name} x ${item.quantity}: ${this.formatCurrency(item.price * item.quantity, quotation.currency)}`).join('\n')}
+${quotation.items.map((item) => `- ${item.name} x ${item.quantity}: ${this.formatCurrency(item.price * item.quantity, quotation.currency)}`).join("\n")}
 
 Subtotal: ${this.formatCurrency(quotation.subtotal, quotation.currency)}
 Total: ${totalFormatted}
 
-${quotation.validityPeriod ? `Requested Validity Period: ${quotation.validityPeriod}\n` : ''}
+${quotation.validityPeriod ? `Requested Validity Period: ${quotation.validityPeriod}\n` : ""}
 
 Please review this quotation request in your admin dashboard.
     `;
@@ -1686,9 +1936,9 @@ Please review this quotation request in your admin dashboard.
 
   private static formatCurrency(amount: number, currency: string): string {
     try {
-      return formatCurrencyValue(amount, currency || 'RWF');
+      return formatCurrencyValue(amount, currency || "RWF");
     } catch {
-      return `${amount} ${currency || 'RWF'}`;
+      return `${amount} ${currency || "RWF"}`;
     }
   }
 }

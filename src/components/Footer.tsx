@@ -39,11 +39,11 @@ const Footer = () => {
           <Link href="/">
             <Image src={logo} alt="AweGift" width={112} height={40} />
           </Link>
-          <p>{t('tagline')}</p>
+          <p>{t("tagline")}</p>
           <SocialLink />
         </div>
         <div>
-          <Title>{t('quickLinks')}</Title>
+          <Title>{t("quickLinks")}</Title>
           <div className="mt-3 flex flex-col gap-y-2">
             {navigationLinks.map((item) => (
               <Link
@@ -58,7 +58,7 @@ const Footer = () => {
           </div>
         </div>
         <div>
-          <Title>{t('help')}</Title>
+          <Title>{t("help")}</Title>
           <div className="mt-3 flex flex-col gap-y-2">
             {informationLinks.map((item) => (
               <Link
@@ -67,27 +67,31 @@ const Footer = () => {
                 className="flex items-center gap-x-2 text-gray-700 hover:text-theme-color duration-200 font-medium"
               >
                 <GoDotFill size={10} />
-                {item.label === "requestQuote" ? nav(item.label) : pages(item.label)}
+                {item.label === "requestQuote"
+                  ? nav(item.label)
+                  : pages(item.label)}
               </Link>
             ))}
           </div>
         </div>
         <div>
-          <Title>{pages('contactTitle')}</Title>
+          <Title>{pages("contactTitle")}</Title>
           <div className="mt-3">
             <div>
-              <p className="text-sm">{pages('contactIntro')}</p>
-              <p className="text-sm text-gray-600">{contact('phoneLabel')}</p>
+              <p className="text-sm">{pages("contactIntro")}</p>
+              <p className="text-sm text-gray-600">{contact("phoneLabel")}</p>
               <Title>+250 781 990 310</Title>
             </div>
             <div className="mt-3">
               <p className="text-base flex items-center gap-x-3 text-gray-600">
                 <BsEnvelopeAt />
-                <span>{contact('emailLabel')}: support@awegift.com</span>
+                <span>{contact("emailLabel")}: support@aweegift.com</span>
               </p>
               <p className="text-base flex items-center gap-x-3 text-gray-600">
                 <GrLocation />
-                <span>{contact('addressLabel')}: {contact('address')}</span>
+                <span>
+                  {contact("addressLabel")}: {contact("address")}
+                </span>
               </p>
             </div>
           </div>
@@ -95,21 +99,19 @@ const Footer = () => {
       </Container>
       <div className="border-t border-gray-200 mt-8 pt-6">
         <Container className="flex flex-col gap-y-4 md:flex-row md:items-center md:justify-between">
-          <p className="text-sm text-gray-600">
-            © 2026 AweGift. {t('rights')}
-          </p>
+          <p className="text-sm text-gray-600">© 2026 AweGift. {t("rights")}</p>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-gray-600">
             <Link
               href="/privacy-policy"
               className="text-gray-700 hover:text-theme-color transition-colors duration-200"
             >
-            {pages('privacyTitle')}
+              {pages("privacyTitle")}
             </Link>
             <Link
               href="/terms"
               className="text-gray-700 hover:text-theme-color transition-colors duration-200"
             >
-            {pages('termsTitle')}
+              {pages("termsTitle")}
             </Link>
           </div>
         </Container>

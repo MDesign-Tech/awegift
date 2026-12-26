@@ -31,7 +31,7 @@ const TermsPage = () => (
           </p>
           <p>
             If you have any questions about these terms, please reach out to us
-            at support@awegift.com.
+            at support@aweegift.com.
           </p>
         </div>
       </section>

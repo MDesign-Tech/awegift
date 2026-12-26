@@ -78,15 +78,18 @@ export default function PrivacyPolicyPage() {
                 </a>{" "}
                 and related account, order, quote, and customer-support
                 interactions. We aim to handle personal information in
-                accordance with applicable law, including Rwanda&apos;s Law
-                No. 058/2021 relating to the Protection of Personal Data and
+                accordance with applicable law, including Rwanda&apos;s Law No.
+                058/2021 relating to the Protection of Personal Data and
                 Privacy. This policy does not replace the privacy notices of
                 third-party services you use, including a payment provider or
                 WhatsApp.
               </p>
             </section>
 
-            <section id="information-we-collect" className={`${sectionClass} pt-8 sm:pt-10`}>
+            <section
+              id="information-we-collect"
+              className={`${sectionClass} pt-8 sm:pt-10`}
+            >
               <h2 className={headingClass}>2. Information We Collect</h2>
               <p className={paragraphClass}>
                 The information collected depends on how you use AweGift. It may
@@ -98,10 +101,11 @@ export default function PrivacyPolicyPage() {
                     Account and profile information:
                   </strong>{" "}
                   name, email address, password hash for password-based
-                  accounts, profile image,                   phone number, saved addresses, account preferences, and (if
-                  enabled) two-factor authentication enrollment information. If
-                  you choose Google sign-in, Google provides account details
-                  needed to authenticate you.
+                  accounts, profile image, phone number, saved addresses,
+                  account preferences, and (if enabled) two-factor
+                  authentication enrollment information. If you choose Google
+                  sign-in, Google provides account details needed to
+                  authenticate you.
                 </li>
                 <li>
                   <strong className="text-gray-900 dark:text-gray-100">
@@ -143,56 +147,81 @@ export default function PrivacyPolicyPage() {
               </p>
             </section>
 
-            <section id="how-we-use-information" className={`${sectionClass} pt-8 sm:pt-10`}>
+            <section
+              id="how-we-use-information"
+              className={`${sectionClass} pt-8 sm:pt-10`}
+            >
               <h2 className={headingClass}>3. How We Use Your Information</h2>
               <p className={paragraphClass}>We use information to:</p>
               <ul className={listClass}>
-                <li>create and administer accounts and authenticate sign-ins;</li>
+                <li>
+                  create and administer accounts and authenticate sign-ins;
+                </li>
                 <li>process orders, quotes, delivery, and payment status;</li>
                 <li>respond to customer questions and service requests;</li>
-                <li>send account verification, order, payment, and service messages;</li>
-                <li>maintain order, quote, and support records for authorized M Design personnel;</li>
-                <li>protect the website, prevent abuse, and troubleshoot service issues; and</li>
-                <li>meet applicable legal, accounting, and dispute-resolution obligations.</li>
+                <li>
+                  send account verification, order, payment, and service
+                  messages;
+                </li>
+                <li>
+                  maintain order, quote, and support records for authorized M
+                  Design personnel;
+                </li>
+                <li>
+                  protect the website, prevent abuse, and troubleshoot service
+                  issues; and
+                </li>
+                <li>
+                  meet applicable legal, accounting, and dispute-resolution
+                  obligations.
+                </li>
               </ul>
               <p className={paragraphClass}>
                 The application includes internal sales and order reporting for
                 authorized administrators. We did not identify client-side
-                advertising pixels or a third-party web analytics tracker in
-                the application code reviewed for this policy.
+                advertising pixels or a third-party web analytics tracker in the
+                application code reviewed for this policy.
               </p>
               <p className={paragraphClass}>
                 Account verification, order confirmations, payment or service
                 updates are transactional messages, not marketing. We did not
                 identify an automated promotional campaign sender in the
-                application flows reviewed. If M Design sends promotions
-                through a separate channel, it should provide any required
-                choice and a way to opt out.
+                application flows reviewed. If M Design sends promotions through
+                a separate channel, it should provide any required choice and a
+                way to opt out.
               </p>
             </section>
 
-            <section id="whatsapp-notifications" className={`${sectionClass} pt-8 sm:pt-10`}>
-              <h2 className={headingClass}>4. WhatsApp and Order Notifications</h2>
+            <section
+              id="whatsapp-notifications"
+              className={`${sectionClass} pt-8 sm:pt-10`}
+            >
+              <h2 className={headingClass}>
+                4. WhatsApp and Order Notifications
+              </h2>
               <p className={paragraphClass}>
                 When an order is placed, AweGift can send an operational order
                 notification through the WhatsApp Cloud API to an internal
-                WhatsApp recipient used by M Design. The message may include
-                the order number and date, customer name, phone and email,
-                delivery address and instructions, items and quantities, and
-                payment method, payment status, and order totals.
+                WhatsApp recipient used by M Design. The message may include the
+                order number and date, customer name, phone and email, delivery
+                address and instructions, items and quantities, and payment
+                method, payment status, and order totals.
               </p>
               <p className={paragraphClass}>
                 This integration is used to alert M Design personnel so they can
-                process the order. It is not a promotional WhatsApp campaign
-                and is not a message sent to the customer through this
-                integration. Meta/WhatsApp processes the message and related
-                delivery information under its own terms. Customer order
-                confirmations and other account/service messages may also be
-                sent by email or through the website.
+                process the order. It is not a promotional WhatsApp campaign and
+                is not a message sent to the customer through this integration.
+                Meta/WhatsApp processes the message and related delivery
+                information under its own terms. Customer order confirmations
+                and other account/service messages may also be sent by email or
+                through the website.
               </p>
             </section>
 
-            <section id="sharing-information" className={`${sectionClass} pt-8 sm:pt-10`}>
+            <section
+              id="sharing-information"
+              className={`${sectionClass} pt-8 sm:pt-10`}
+            >
               <h2 className={headingClass}>5. How We Share Your Information</h2>
               <p className={paragraphClass}>
                 We do not sell personal information. We share it only as needed
@@ -234,7 +263,10 @@ export default function PrivacyPolicyPage() {
               </p>
             </section>
 
-            <section id="storage-security" className={`${sectionClass} pt-8 sm:pt-10`}>
+            <section
+              id="storage-security"
+              className={`${sectionClass} pt-8 sm:pt-10`}
+            >
               <h2 className={headingClass}>6. Data Storage and Security</h2>
               <p className={paragraphClass}>
                 Account, order, quote, contact, notification, and payment
@@ -254,7 +286,10 @@ export default function PrivacyPolicyPage() {
               </p>
             </section>
 
-            <section id="data-retention" className={`${sectionClass} pt-8 sm:pt-10`}>
+            <section
+              id="data-retention"
+              className={`${sectionClass} pt-8 sm:pt-10`}
+            >
               <h2 className={headingClass}>7. Data Retention</h2>
               <p className={paragraphClass}>
                 We retain information for as long as reasonably necessary to
@@ -270,31 +305,34 @@ export default function PrivacyPolicyPage() {
                 You may request information about a particular record or ask us
                 to delete information, subject to applicable legal and business
                 record-keeping requirements. M Design should confirm and
-                implement a formal retention schedule for each record
-                category.
+                implement a formal retention schedule for each record category.
               </p>
             </section>
 
             <section id="cookies" className={`${sectionClass} pt-8 sm:pt-10`}>
-              <h2 className={headingClass}>8. Cookies and Similar Technologies</h2>
+              <h2 className={headingClass}>
+                8. Cookies and Similar Technologies
+              </h2>
               <p className={paragraphClass}>
                 AweGift uses cookies required for sign-in and security,
                 including session, callback, and CSRF-related cookies. The
                 website also uses browser local storage to remember your
-                selected currency and session storage for limited checkout
-                retry state. These browser storage items support site
-                functionality.
+                selected currency and session storage for limited checkout retry
+                state. These browser storage items support site functionality.
               </p>
               <p className={paragraphClass}>
-                We did not identify optional advertising or analytics cookies
-                in the application code reviewed. The site loads fonts from
-                Google Fonts, which may receive technical request information
-                such as your IP address and browser details when the font files
-                are requested.
+                We did not identify optional advertising or analytics cookies in
+                the application code reviewed. The site loads fonts from Google
+                Fonts, which may receive technical request information such as
+                your IP address and browser details when the font files are
+                requested.
               </p>
             </section>
 
-            <section id="privacy-rights" className={`${sectionClass} pt-8 sm:pt-10`}>
+            <section
+              id="privacy-rights"
+              className={`${sectionClass} pt-8 sm:pt-10`}
+            >
               <h2 className={headingClass}>9. Your Privacy Rights</h2>
               <p className={paragraphClass}>
                 Depending on applicable law, you may have the right to request
@@ -309,9 +347,9 @@ export default function PrivacyPolicyPage() {
                 To exercise a right or ask a question, email{" "}
                 <a
                   className="font-semibold text-theme-color underline decoration-orange-300 underline-offset-4 hover:decoration-theme-color"
-                  href="mailto:support@awegift.com"
+                  href="mailto:support@aweegift.com"
                 >
-                  support@awegift.com
+                  support@aweegift.com
                 </a>{" "}
                 or use our{" "}
                 <Link
@@ -324,7 +362,10 @@ export default function PrivacyPolicyPage() {
               </p>
             </section>
 
-            <section id="childrens-privacy" className={`${sectionClass} pt-8 sm:pt-10`}>
+            <section
+              id="childrens-privacy"
+              className={`${sectionClass} pt-8 sm:pt-10`}
+            >
               <h2 className={headingClass}>10. Children&apos;s Privacy</h2>
               <p className={paragraphClass}>
                 AweGift is a general shopping and business service and is not
@@ -335,8 +376,13 @@ export default function PrivacyPolicyPage() {
               </p>
             </section>
 
-            <section id="third-party-services" className={`${sectionClass} pt-8 sm:pt-10`}>
-              <h2 className={headingClass}>11. Third-Party Websites and Services</h2>
+            <section
+              id="third-party-services"
+              className={`${sectionClass} pt-8 sm:pt-10`}
+            >
+              <h2 className={headingClass}>
+                11. Third-Party Websites and Services
+              </h2>
               <p className={paragraphClass}>
                 AweGift relies on third-party services, including Google
                 sign-in, Firebase/Google Cloud, Google Fonts, Cloudinary,
@@ -344,34 +390,42 @@ export default function PrivacyPolicyPage() {
                 PawaPay, Gmail email delivery, and Meta&apos;s WhatsApp Cloud
                 API. When store personnel use the product-description feature,
                 selected product images are sent to Google&apos;s AI service to
-                suggest catalog text. If you follow a link to another website
-                or use a provider-hosted service, that provider&apos;s terms and
+                suggest catalog text. If you follow a link to another website or
+                use a provider-hosted service, that provider&apos;s terms and
                 privacy notice apply to its processing. We do not control the
                 privacy practices of external websites.
               </p>
             </section>
 
-            <section id="international-transfers" className={`${sectionClass} pt-8 sm:pt-10`}>
+            <section
+              id="international-transfers"
+              className={`${sectionClass} pt-8 sm:pt-10`}
+            >
               <h2 className={headingClass}>12. International Data Transfers</h2>
               <p className={paragraphClass}>
                 Some service providers may process or store information outside
                 Rwanda. The location can depend on the provider, service, and
-                configuration. Where information is transferred
-                internationally, the transfer must be handled in accordance
-                with applicable data-protection requirements. M Design should
-                confirm the providers&apos; processing locations and the
-                safeguards or contractual arrangements that apply.
+                configuration. Where information is transferred internationally,
+                the transfer must be handled in accordance with applicable
+                data-protection requirements. M Design should confirm the
+                providers&apos; processing locations and the safeguards or
+                contractual arrangements that apply.
               </p>
             </section>
 
-            <section id="policy-changes" className={`${sectionClass} pt-8 sm:pt-10`}>
-              <h2 className={headingClass}>13. Changes to This Privacy Policy</h2>
+            <section
+              id="policy-changes"
+              className={`${sectionClass} pt-8 sm:pt-10`}
+            >
+              <h2 className={headingClass}>
+                13. Changes to This Privacy Policy
+              </h2>
               <p className={paragraphClass}>
                 We may update this policy to reflect changes to AweGift,
                 applicable law, or our data practices. The “Last updated” date
-                at the top indicates when this version was revised. If a
-                change materially affects how information is handled, we will
-                take steps to provide notice where required by law.
+                at the top indicates when this version was revised. If a change
+                materially affects how information is handled, we will take
+                steps to provide notice where required by law.
               </p>
             </section>
 
@@ -389,9 +443,9 @@ export default function PrivacyPolicyPage() {
                   Email:{" "}
                   <a
                     className="font-semibold text-theme-color underline decoration-orange-300 underline-offset-4 hover:decoration-theme-color"
-                    href="mailto:support@awegift.com"
+                    href="mailto:support@aweegift.com"
                   >
-                    support@awegift.com
+                    support@aweegift.com
                   </a>
                 </p>
                 <p className="mt-1 text-gray-700 dark:text-gray-300">

@@ -5,6 +5,7 @@ A modern, full-featured e-commerce platform built with Next.js 15 and Firebase, 
 ## ✨ Features
 
 ### 🛍️ Shopping Experience
+
 - **Product Catalog**: Browse gifts by categories (personalized, luxury, birthday, anniversary, etc.)
 - **Advanced Search & Filters**: Find gifts by price, brand, category, and more
 - **Product Details**: High-quality images, descriptions, reviews, and specifications
@@ -12,12 +13,14 @@ A modern, full-featured e-commerce platform built with Next.js 15 and Firebase, 
 - **Wishlist**: Save favorite items for later
 
 ### 👤 User Management
+
 - **Authentication**: Secure login/signup with NextAuth.js
 - **User Profiles**: Manage addresses, payment methods, and preferences
 - **Order History**: Track past orders and reorder easily
 - **Account Settings**: Update profile, change password, enable 2FA
 
 ### 🛒 Checkout & Payments
+
 - **Secure Checkout**: Multi-step checkout process
 - **Payment Options**: PawaPay MTN MoMo and Airtel Money deposits
 - **Order Tracking**: Real-time order status updates
@@ -150,6 +153,7 @@ uploaded to this application's configured Cloudinary account. Generated text
 must be reviewed by an administrator before saving.
 
 ### 📊 Admin Dashboard
+
 - **Product Management**: Add, edit, delete products and categories
 - **Order Management**: Process orders, update status, handle returns
 - **User Management**: View and manage customer accounts
@@ -157,6 +161,7 @@ must be reviewed by an administrator before saving.
 - **Quote System**: Handle custom quote requests
 
 ### 🔍 SEO & Performance
+
 - **Server-Side Rendering**: Optimized for search engines
 - **Meta Tags**: Complete Open Graph and Twitter Card support
 - **Sitemap**: Automatic sitemap generation
@@ -166,12 +171,14 @@ must be reviewed by an administrator before saving.
 ## 🛠️ Tech Stack
 
 ### Frontend
+
 - **Next.js 15** - React framework with App Router
 - **TypeScript** - Type-safe development
 - **Tailwind CSS** - Utility-first CSS framework
 - **React Icons** - Beautiful icon library
 
 ### Backend & Database
+
 - **Firebase** - Backend-as-a-Service
   - Firestore (Database)
   - Firebase Auth (Authentication)
@@ -179,11 +186,13 @@ must be reviewed by an administrator before saving.
   - Cloud Storage (File uploads)
 
 ### Payments & Integrations
+
 - **PawaPay** - Hosted mobile-money checkout
 - **Cloudinary** - Image hosting and optimization
 - **NextAuth.js** - Authentication provider
 
 ### Development Tools
+
 - **ESLint** - Code linting
 - **Prettier** - Code formatting
 - **Next Sitemap** - SEO sitemap generation
@@ -191,6 +200,7 @@ must be reviewed by an administrator before saving.
 ## 🚀 Getting Started
 
 ### Prerequisites
+
 - Node.js 20.9+
 - npm or yarn
 - Firebase project
@@ -199,18 +209,21 @@ must be reviewed by an administrator before saving.
 ### Installation
 
 1. **Clone the repository**
+
    ```bash
    git clone <repository-url>
    cd awegift
    ```
 
 2. **Install dependencies**
+
    ```bash
    npm install
    ```
 
 3. **Environment Setup**
    Create `.env.local` file with:
+
    ```env
    # Firebase Configuration
    NEXT_PUBLIC_FIREBASE_API_KEY=your_api_key
@@ -250,6 +263,7 @@ must be reviewed by an administrator before saving.
    - Set up Firestore security rules
 
 5. **Run the development server**
+
    ```bash
    npm run dev
    ```
@@ -298,17 +312,20 @@ awegift/
 ## 🌐 Deployment
 
 ### Firebase Hosting
+
 1. Install Firebase CLI: `npm install -g firebase-tools`
 2. Login: `firebase login`
 3. Initialize: `firebase init`
 4. Deploy: `firebase deploy`
 
 ### Vercel (Recommended)
+
 1. Connect GitHub repository to Vercel
 2. Add environment variables
 3. Deploy automatically on push
 
 ### Hostinger
+
 Configure the same Firebase Admin credentials used by Vercel in Hostinger's
 environment variables. Set `NEXT_PUBLIC_API_BASE_URL` to the Hostinger site's
 canonical HTTPS origin (for example, `https://your-domain.com`), not the Vercel
@@ -328,7 +345,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 📞 Support
 
-For support, email support@awegift.com or join our Discord community.
+For support, email support@aweegift.com or join our Discord community.
 
 ## 🙏 Acknowledgments
 
